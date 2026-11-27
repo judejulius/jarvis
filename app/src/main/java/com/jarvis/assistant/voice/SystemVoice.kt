@@ -14,13 +14,16 @@ class SystemVoice(context: Context) : VoiceEngine {
     private val pending = ConcurrentHashMap<String, () -> Unit>()
     private var initDone = false
     private var ready = false
+    private var generation = 0
+    var playbackFailed = false
+        private set
     private val queued = mutableListOf<Pair<String, () -> Unit>>()
 
     private val tts: TextToSpeech = TextToSpeech(context.applicationContext) { status ->
         main.post {
             initDone = true
             ready = status == TextToSpeech.SUCCESS
-            queued.forEach { (t, cb) -> if (ready) speak(t, cb) else cb() }
+            queued.forEach { (t, cb) -> if (ready) speak(t, cb) else { playbackFailed = true; cb() } }
             queued.clear()
         }
     }
@@ -30,35 +33,39 @@ class SystemVoice(context: Context) : VoiceEngine {
             override fun onStart(utteranceId: String?) = Unit
             override fun onDone(utteranceId: String?) = finish(utteranceId)
             @Deprecated("Deprecated in Java")
-            override fun onError(utteranceId: String?) = finish(utteranceId)
-            override fun onError(utteranceId: String?, errorCode: Int) = finish(utteranceId)
+            override fun onError(utteranceId: String?) = finish(utteranceId, failed = true)
+            override fun onError(utteranceId: String?, errorCode: Int) = finish(utteranceId, failed = true)
         })
     }
 
-    private fun finish(id: String?) {
+    private fun finish(id: String?, failed: Boolean = false) {
         val cb = id?.let { pending.remove(it) } ?: return
-        main.post(cb)
+        main.post { playbackFailed = failed; cb() }
     }
 
     override fun speak(text: String, onDone: () -> Unit) {
+        val ticket = generation
         main.post {
+            if (generation != ticket) return@post
+            playbackFailed = false
             if (!initDone) { queued += text to onDone; return@post }
-            if (!ready) { onDone(); return@post }
+            if (!ready) { playbackFailed = true; onDone(); return@post }
             val id = UUID.randomUUID().toString()
             pending[id] = onDone
-            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id)
+            if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.ERROR) finish(id, failed = true)
         }
     }
 
     /** Stops speaking. Callbacks for the interrupted speech are dropped. */
     fun stop() {
+        generation++
         pending.clear()
         queued.clear()
         tts.stop()
     }
 
     override fun shutdown() {
-        tts.stop()
+        stop()
         tts.shutdown()
     }
 }

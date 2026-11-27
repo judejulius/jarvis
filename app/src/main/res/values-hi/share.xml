@@ -1,0 +1,22 @@
+<resources>
+    <string name="share_to_jarvis">जार्विस के साथ साझा करें</string>
+    <string name="share_passage">साझा किया गया टेक्स्ट</string>
+    <string name="share_read">पढ़कर सुनाएँ</string>
+    <string name="share_summarize">सारांश बनाएँ</string>
+    <string name="share_reply">जवाब का मसौदा बनाएँ</string>
+    <string name="share_summary">सारांश</string>
+    <string name="share_draft">जवाब का मसौदा</string>
+    <string name="share_copy">कॉपी करें</string>
+    <string name="share_copied">कॉपी हो गया।</string>
+    <string name="share_empty">किसी दूसरे ऐप में टेक्स्ट चुनें और जार्विस के साथ साझा करें।</string>
+    <string name="share_too_long">अधिकतम 64,000 अक्षर चुनें और फिर से साझा करें।</string>
+    <string name="share_unlock">जारी रखने के लिए फ़ोन अनलॉक करें।</string>
+    <string name="share_need_voice">ऑफ़लाइन पढ़कर सुनाने के लिए जार्विस सेटिंग्स में कोकोरो वॉइस डाउनलोड करें।</string>
+    <string name="share_voice_failed">वॉइस यह टेक्स्ट नहीं पढ़ पाई। जार्विस की वॉइस सेटिंग्स देखें।</string>
+    <string name="share_reading">पढ़कर सुना रहा हूँ…</string>
+    <string name="share_summarizing">सारांश बना रहा हूँ…</string>
+    <string name="share_drafting">जवाब का मसौदा बना रहा हूँ…</string>
+    <string name="share_need_model">फ़ोन पर मौजूद मॉडल जवाब नहीं दे सका। जार्विस सेटिंग्स में जाँचें कि मॉडल चालू और डाउनलोड है, या छोटा टेक्स्ट चुनें।</string>
+    <string name="share_model_failed">किसी मॉडल से जवाब नहीं मिला। मॉडल सेटिंग्स जाँचें या छोटा टेक्स्ट चुनें।</string>
+    <string name="share_stopped">रोक दिया गया।</string>
+</resources>

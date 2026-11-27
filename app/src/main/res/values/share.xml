@@ -1,0 +1,22 @@
+<resources>
+    <string name="share_to_jarvis">Share to Jarvis</string>
+    <string name="share_passage">Shared text</string>
+    <string name="share_read">Read aloud</string>
+    <string name="share_summarize">Summarize</string>
+    <string name="share_reply">Draft a reply</string>
+    <string name="share_summary">Summary</string>
+    <string name="share_draft">Reply draft</string>
+    <string name="share_copy">Copy</string>
+    <string name="share_copied">Copied.</string>
+    <string name="share_empty">Select some text in another app and share it with Jarvis.</string>
+    <string name="share_too_long">Select up to 64,000 characters and share again.</string>
+    <string name="share_unlock">Unlock your phone to continue.</string>
+    <string name="share_need_voice">Download the Kokoro voice in Jarvis Settings to read aloud in Offline mode.</string>
+    <string name="share_voice_failed">The voice couldn’t read this text. Check your voice settings in Jarvis.</string>
+    <string name="share_reading">Reading aloud…</string>
+    <string name="share_summarizing">Summarizing…</string>
+    <string name="share_drafting">Drafting a reply…</string>
+    <string name="share_need_model">The on-device model couldn’t answer. Check that it is enabled and downloaded in Jarvis Settings, or try a shorter selection.</string>
+    <string name="share_model_failed">No model returned an answer. Check your model settings or try a shorter selection.</string>
+    <string name="share_stopped">Stopped.</string>
+</resources>

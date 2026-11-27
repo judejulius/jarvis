@@ -250,7 +250,7 @@ class JarvisService : Service() {
 
     /** Wires up the on-device runtime: progress text, and the first-time model download (Wi-Fi unless you allowed mobile data). */
     private fun setupRuntime() {
-        runtime.attachService()
+        runtime.attach(this)
         if (!settings.embeddedRuntimeEnabled) return
         runtime.onStatus = { s -> main.post { onRuntimeStatus(s) } }
         if (runtime.isSupported() && settings.aiMode != AiMode.OFFLINE) runtime.startDownloadIfNeeded(settings.downloadModelOnMobile)
@@ -294,7 +294,7 @@ class JarvisService : Service() {
             speaker.shutdown()
         }
         runtime.onStatus = null
-        runtime.stop("service destroyed", detach = true)
+        runtime.detach(this)
         history.interruptAll()
         worker.shutdownNow()
         super.onDestroy()

@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * downloaded once, with progress, resume and verification.
  *
  * Android does not promise that any background process survives. This is a supervisor inside the app's own process,
- * so it lives exactly as long as the Jarvis service does; if Android kills the app, the next use starts it again.
+ * shared by the assistant service and foreground text requests. The last owner releases the child.
  * Call the blocking methods from a worker thread.
  */
 class EmbeddedRuntime private constructor(context: Context) {
@@ -36,7 +36,7 @@ class EmbeddedRuntime private constructor(context: Context) {
 
     @Volatile private var process: Process? = null
     @Volatile private var socketFile: File? = null
-    @Volatile private var serviceActive = false
+    private val owners = mutableSetOf<Any>()
     private val socketFactory = RuntimeSocketFactory { socketFile?.path?.takeIf { process?.isAlive == true } }
     internal val client = OkHttpClient.Builder()
         .proxy(Proxy.NO_PROXY)
@@ -48,7 +48,13 @@ class EmbeddedRuntime private constructor(context: Context) {
         .retryOnConnectionFailure(false)
         .build()
 
-    fun attachService() { synchronized(lock) { serviceActive = true } }
+    fun attach(owner: Any) { synchronized(lock) { owners.add(owner) } }
+
+    fun detach(owner: Any) {
+        synchronized(lock) {
+            if (owners.remove(owner) && owners.isEmpty()) stop("last owner finished")
+        }
+    }
 
     @Volatile private var supervisor: Thread? = null
     @Volatile private var lastUse = SystemClock.elapsedRealtime()
@@ -147,7 +153,7 @@ class EmbeddedRuntime private constructor(context: Context) {
         val bin = binary() ?: run { set(Status(Phase.NO_BINARY, "This build has no on-device runtime.")); return false }
         if (!hasModel()) { set(Status(Phase.NO_MODEL, status.detail)); return false }
         val child = synchronized(lock) {
-            if (!serviceActive) return false
+            if (owners.isEmpty()) return false
             if (RuntimePolicy.giveUp(crashes)) {
                 set(Status(Phase.FAILED, "The on-device model keeps crashing. See ${logFile().name} in the app's files."))
                 return false
@@ -247,7 +253,7 @@ class EmbeddedRuntime private constructor(context: Context) {
                             Log.w(TAG, "server exited: restarting (crash $crashes)")
                             Thread.sleep(RuntimePolicy.restartDelayMs(crashes))
                             synchronized(lock) {
-                                if (Thread.currentThread() !== supervisor || !serviceActive) return@Thread
+                                if (Thread.currentThread() !== supervisor || owners.isEmpty()) return@Thread
                                 binary()?.let { if (process?.isAlive != true) spawn(it) }
                             }
                         }
@@ -261,10 +267,9 @@ class EmbeddedRuntime private constructor(context: Context) {
     }
 
     /** Stops the server and frees its memory. It starts again on the next use. */
-    fun stop(reason: String = "requested", detach: Boolean = false) {
+    fun stop(reason: String = "requested") {
         synchronized(lock) {
             Log.i(TAG, "stopping the on-device runtime ($reason)")
-            if (detach) serviceActive = false
             supervisor?.interrupt()
             supervisor = null
             process?.destroyForcibly()
