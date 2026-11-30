@@ -1,0 +1,14 @@
+<resources>
+    <string name="guide_topics">Try “show me how to change text size”, “use dark mode”, or “change notifications for Clock”.</string>
+    <string name="guide_name_app">Name the app you want to change. For example, “Show me how to change notifications for Clock”.</string>
+    <string name="guide_dark">Tap the highlighted Dark theme control to change its setting.</string>
+    <string name="guide_dark_find">Scroll to Dark theme or Dark mode in Display.</string>
+    <string name="guide_font_page">Tap the highlighted row to open text size settings.</string>
+    <string name="guide_font_find">Look for Font size or Display size and text. Scroll if necessary.</string>
+    <string name="guide_font_slider">Drag the highlighted Font size slider until the preview is comfortable to read.</string>
+    <string name="guide_notifications">Tap the highlighted switch to allow or silence notifications for this app.</string>
+    <string name="guide_notifications_find">Look for the main switch for this app’s notifications.</string>
+    <string name="guide_changed">Setting changed. You can adjust it again on this screen.</string>
+    <string name="guide_unavailable">I couldn’t open that Settings page on this phone.</string>
+    <string name="guide_ended">Guide ended.</string>
+</resources>

@@ -113,6 +113,26 @@ class FastActionExecutor(
         is FastCommand.Flashlight -> flashlight(cmd)
         is FastCommand.Media -> media(cmd.action)
         is FastCommand.WebSearch -> webSearch(cmd)
+        is FastCommand.Guide -> {
+            if (cmd.topic == null) Result(true, true, app.getString(R.string.guide_topics))
+            else withPhoneControl { svc ->
+                val target = if (cmd.topic != GuideTopic.NOTIFICATIONS) null else {
+                    val apps = installedApps()
+                    if (cmd.appName == "this app") {
+                        val foreground = svc.rootInActiveWindow?.packageName?.toString()
+                        val home = app.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
+                            PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
+                        apps.singleOrNull { it.packageName == foreground && it.packageName != home }
+                    }
+                    else apps.singleOrNull { Lexicon.normalize(it.label) == cmd.appName }
+                }
+                if (cmd.topic == GuideTopic.NOTIFICATIONS && target == null) Result(true, false, app.getString(R.string.guide_name_app))
+                else {
+                    val outcome = com.jarvis.assistant.accessibility.SettingsGuide(svc).run(cmd.topic, target?.packageName, canAct)
+                    Result(true, outcome == R.string.guide_changed, app.getString(outcome))
+                }
+            }
+        }
         is FastCommand.OpenSettings -> openSettings(cmd)
         FastCommand.OpenCamera -> {
             val ok = startIntent(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))

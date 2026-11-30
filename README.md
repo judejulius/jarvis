@@ -70,6 +70,10 @@ Phone assistants can answer questions, but most of them can't use your apps for 
 - Asks you a spoken question when it needs to, for example *"Which Sarah, Sarah Jones or Sarah Lee?"*
 - Wakes the screen and asks you to unlock when the phone is locked.
 
+### Show me how
+
+With phone control enabled, say or type “Jarvis, show me how to change text size”, “show me how to use dark mode”, or “show me how to change notifications for Clock”. Jarvis opens Android Settings and outlines the control for you to use. For text size, it follows you from Display to the font slider. You can scroll to find a setting or leave Settings to end the guide. The guides run offline.
+
 ### Share to Jarvis
 
 Select a passage in another Android app, tap **Share → Jarvis**, and review or edit the text. Choose **Read aloud**, **Summarize**, or **Draft a reply**. You can edit and copy the result back to the original app. A shared URL is treated as text.

@@ -1,0 +1,14 @@
+<resources>
+    <string name="guide_topics">“Show me how to change text size”, “use dark mode” या “change notifications for Clock” कहकर देखें।</string>
+    <string name="guide_name_app">ऐप का नाम बताएं। उदाहरण के लिए “Show me how to change notifications for Clock” कहें।</string>
+    <string name="guide_dark">गहरे रंग वाली थीम बदलने के लिए हाइलाइट किए गए कंट्रोल पर टैप करें।</string>
+    <string name="guide_dark_find">डिसप्ले में स्क्रोल करके गहरे रंग वाली थीम या डार्क मोड ढूंढें।</string>
+    <string name="guide_font_page">टेक्स्ट का आकार खोलने के लिए हाइलाइट की गई पंक्ति पर टैप करें।</string>
+    <string name="guide_font_find">फ़ॉन्ट का आकार या डिसप्ले और टेक्स्ट का आकार ढूंढें। ज़रूरत हो तो स्क्रोल करें।</string>
+    <string name="guide_font_slider">हाइलाइट किए गए स्लाइडर को खिसकाकर टेक्स्ट का आकार चुनें।</string>
+    <string name="guide_notifications">इस ऐप की सूचनाएं चालू या बंद करने के लिए हाइलाइट किए गए स्विच पर टैप करें।</string>
+    <string name="guide_notifications_find">इस ऐप की सूचनाओं का मुख्य स्विच ढूंढें।</string>
+    <string name="guide_changed">सेटिंग बदल गई। आप इसे इसी स्क्रीन पर फिर बदल सकते हैं।</string>
+    <string name="guide_unavailable">इस फ़ोन पर यह सेटिंग नहीं खुल सकी।</string>
+    <string name="guide_ended">गाइड समाप्त।</string>
+</resources>

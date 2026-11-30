@@ -23,6 +23,8 @@
 
     <!-- Lets open_app see every launchable app on Android 11+ -->
     <queries>
+        <intent><action android:name="android.settings.DISPLAY_SETTINGS" /></intent>
+        <intent><action android:name="android.settings.APP_NOTIFICATION_SETTINGS" /></intent>
         <package android:name="com.termux" />
         <intent>
             <action android:name="android.intent.action.MAIN" />

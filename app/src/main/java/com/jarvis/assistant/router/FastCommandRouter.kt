@@ -89,6 +89,7 @@ object FastCommandRouter {
     fun parse(raw: String): FastCommand? {
         val t = Lexicon.clean(raw)
         if (t.isEmpty()) return null
+        GuideTopic.parse(t)?.let { return it }
         val words = t.split(' ')
         if (words.size > MAX_WORDS) return null
         return mode(t) ?: language(t, words) ?: runtime(t)
