@@ -28,6 +28,9 @@
             <Button android:id="@+id/reply" style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/share_reply" />
 
+            <Button android:id="@+id/createEvent" style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/plan_create" />
+
             <TextView android:id="@+id/status" style="@style/Jarvis.Body" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="8dp" android:accessibilityLiveRegion="polite" />
             <Button android:id="@+id/stop" style="@style/Widget.Material3.Button.TextButton"

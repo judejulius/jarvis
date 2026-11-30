@@ -80,6 +80,8 @@ Select a passage in another Android app, tap **Share → Jarvis**, and review or
 
 Sharing works with the assistant switched off and without microphone or phone-control permissions. It uses your configured voice and AI mode. In **Offline** mode, reading uses the downloaded Kokoro voice and summaries and drafts use the installed on-device model. Shared passages and results stay out of task history.
 
+**Turn a message into a plan.** Share “Dinner Friday at 7 at Priya’s, bring the charger” and tap **Create event**. Review the title, place and packing list, confirm which Friday, and choose a local time. **Open event in calendar** opens a draft to save. **Draft packing reminder** opens a separate calendar entry 30 minutes earlier. Choose the alert and save each entry in your calendar. Planning works offline without a model. Automatic extraction recognizes common English dates and times. You can fill in every field yourself.
+
 ### Personal routines
 
 In **Home → Routines**, run **Study time** to set media volume to 20% and ask your clock app to start a 25-minute timer. Tap the routine name to edit it. **Add your notes app** lets you choose which installed app should open next.

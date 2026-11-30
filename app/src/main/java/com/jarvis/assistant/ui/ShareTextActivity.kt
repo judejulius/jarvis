@@ -20,17 +20,20 @@ import com.jarvis.assistant.ai.AiRouter
 import com.jarvis.assistant.ai.LocalServerManager
 import com.jarvis.assistant.databinding.ActivityShareTextBinding
 import com.jarvis.assistant.runtime.EmbeddedRuntime
+import com.jarvis.assistant.share.MessagePlan
 import com.jarvis.assistant.share.SharedTextRequest
 import com.jarvis.assistant.share.TextAction
 import com.jarvis.assistant.share.sharedText
 import com.jarvis.assistant.voice.Speaker
 import com.jarvis.assistant.voice.SpeechChunks
+import java.time.LocalDate
 import java.util.concurrent.CancellationException
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 
 /** Only the reviewed text and output survive rotation. Opening the screen never starts work. */
 internal class ShareDraft : ViewModel() {
+    var plan: MessagePlan? = null
     var passage: String? = null
     var output = ""
     var action: TextAction? = null
@@ -71,6 +74,7 @@ class ShareTextActivity : AppCompatActivity() {
         showResult()
         ui.passage.doAfterTextChanged {
             draft.passage = it.toString()
+            draft.plan = null
             draft.action = null
             draft.output = ""
             ui.result.text?.clear()
@@ -82,6 +86,12 @@ class ShareTextActivity : AppCompatActivity() {
         ui.read.setOnClickListener { if (canStart()) readAloud() }
         ui.summarize.setOnClickListener { if (canStart()) generate(TextAction.SUMMARY) }
         ui.reply.setOnClickListener { if (canStart()) generate(TextAction.REPLY) }
+        ui.createEvent.setOnClickListener {
+            if (canStart() && supportFragmentManager.findFragmentByTag("plan") == null) {
+                if (draft.plan == null) draft.plan = MessagePlan.extract(ui.passage.text.toString(), LocalDate.now())
+                PlanDialog().show(supportFragmentManager, "plan")
+            }
+        }
         ui.stop.setOnClickListener { stopWork() }
         ui.copy.setOnClickListener {
             if (locked || draft.output.isBlank()) return@setOnClickListener
@@ -98,7 +108,9 @@ class ShareTextActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         stopWork()
         setIntent(intent)
+        (supportFragmentManager.findFragmentByTag("plan") as? PlanDialog)?.dismissAllowingStateLoss()
         draft.passage = null
+        draft.plan = null
         draft.action = null
         draft.output = ""
         recreate()
@@ -112,6 +124,7 @@ class ShareTextActivity : AppCompatActivity() {
 
     private fun buttons() {
         val enabled = !busy && !ui.passage.text.isNullOrBlank()
+        ui.createEvent.isEnabled = enabled
         ui.read.isEnabled = enabled
         ui.summarize.isEnabled = enabled
         ui.reply.isEnabled = enabled

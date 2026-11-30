@@ -1,0 +1,19 @@
+<resources>
+    <string name="plan_create">Create event</string>
+    <string name="plan_review">Review your plan</string>
+    <string name="plan_title">Event title</string>
+    <string name="plan_place">Location</string>
+    <string name="plan_packing">Things to bring</string>
+    <string name="plan_choose_date">Choose date</string>
+    <string name="plan_choose_time">Choose local time</string>
+    <string name="plan_confirm_date">Confirm date · %1$s</string>
+    <string name="plan_confirm_time">Choose local time for “%1$s”</string>
+    <string name="plan_open">Open event in calendar</string>
+    <string name="plan_reminder">Draft packing reminder · 30 min before</string>
+    <string name="plan_bring">Bring %1$s</string>
+    <string name="plan_calendar_review">Review each draft, choose any alert, and save in your calendar.</string>
+    <string name="plan_no_calendar">No calendar app could open this draft. Your edits are still here.</string>
+    <string name="plan_clock_gap">The clocks skip this local time. Choose another time.</string>
+    <string name="plan_clock_overlap">This time occurs twice. Choose its UTC offset.</string>
+    <string name="plan_reopen">Open Create event again to review the message.</string>
+</resources>

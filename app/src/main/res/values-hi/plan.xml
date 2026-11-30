@@ -1,0 +1,19 @@
+<resources>
+    <string name="plan_create">इवेंट बनाएं</string>
+    <string name="plan_review">अपनी योजना की समीक्षा करें</string>
+    <string name="plan_title">इवेंट का नाम</string>
+    <string name="plan_place">जगह</string>
+    <string name="plan_packing">साथ लाने का सामान</string>
+    <string name="plan_choose_date">तारीख चुनें</string>
+    <string name="plan_choose_time">स्थानीय समय चुनें</string>
+    <string name="plan_confirm_date">तारीख की पुष्टि करें · %1$s</string>
+    <string name="plan_confirm_time">“%1$s” के लिए स्थानीय समय चुनें</string>
+    <string name="plan_open">कैलेंडर में इवेंट खोलें</string>
+    <string name="plan_reminder">सामान का रिमाइंडर बनाएं · 30 मिनट पहले</string>
+    <string name="plan_bring">%1$s साथ लाएं</string>
+    <string name="plan_calendar_review">कैलेंडर में हर ड्राफ़्ट की समीक्षा करें, अलर्ट चुनें और सेव करें।</string>
+    <string name="plan_no_calendar">कोई कैलेंडर ऐप यह ड्राफ़्ट खोल नहीं सका। आपके बदलाव यहीं हैं।</string>
+    <string name="plan_clock_gap">इस तारीख पर यह स्थानीय समय उपलब्ध नहीं है। दूसरा समय चुनें।</string>
+    <string name="plan_clock_overlap">यह समय दो बार आता है। UTC ऑफ़सेट चुनें।</string>
+    <string name="plan_reopen">संदेश देखने के लिए फिर से इवेंट बनाएं खोलें।</string>
+</resources>

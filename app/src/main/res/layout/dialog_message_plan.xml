@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingVertical="8dp"
+        android:focusableInTouchMode="true">
+        <com.google.android.material.textfield.TextInputLayout style="@style/Jarvis.Field"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/plan_title">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/eventTitle"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:importantForAutofill="no"
+                android:saveEnabled="false" android:inputType="textCapSentences" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.textfield.TextInputLayout style="@style/Jarvis.Field"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/plan_place">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/place"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:importantForAutofill="no"
+                android:saveEnabled="false" android:inputType="textCapSentences" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.textfield.TextInputLayout style="@style/Jarvis.Field"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/plan_packing">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/packing"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:importantForAutofill="no"
+                android:saveEnabled="false" android:inputType="textCapSentences" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <Button android:id="@+id/date" style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/plan_choose_date" />
+        <Button android:id="@+id/time" style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/plan_choose_time" />
+        <Button android:id="@+id/openEvent" style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/plan_open" />
+        <Button android:id="@+id/openReminder" style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/plan_reminder" />
+        <TextView android:id="@+id/status" style="@style/Jarvis.Body"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite"
+            android:text="@string/plan_calendar_review" />
+    </LinearLayout>
+</ScrollView>
