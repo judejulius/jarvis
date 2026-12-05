@@ -73,7 +73,7 @@ class OnboardingActivity : AppCompatActivity() {
         Step.PHONE_CONTROL -> Setup.isDone(this, Setup.Item.PHONE_CONTROL)
         Step.BACKGROUND -> Setup.isDone(this, Setup.Item.BACKGROUND)
         Step.DOWNLOADS -> DOWNLOADS.all { Setup.isDone(this, it) }
-        Step.MODEL -> settings.primary() != null
+        Step.MODEL -> !Setup.needsModelProfile(settings)
         else -> false
     }
 
@@ -120,8 +120,12 @@ class OnboardingActivity : AppCompatActivity() {
             Step.MODEL -> {
                 val primary = settings.primary()
                 show(R.drawable.ic_memory, R.string.ob_model_title,
-                    if (primary == null) getString(R.string.ob_model_body_none) else getString(R.string.ob_model_body, primary.name),
-                    if (primary == null) R.string.add_a_model else R.string.continue_)
+                    when {
+                        primary != null -> getString(R.string.ob_model_body, primary.name)
+                        settings.embeddedRuntimeEnabled -> getString(R.string.ob_model_body_local)
+                        else -> getString(R.string.ob_model_body_none)
+                    },
+                    if (Setup.needsModelProfile(settings)) R.string.add_a_model else R.string.continue_)
             }
             Step.DONE -> show(0, R.string.ob_done_title, getString(R.string.ob_done_body), R.string.turn_on_jarvis)
         }

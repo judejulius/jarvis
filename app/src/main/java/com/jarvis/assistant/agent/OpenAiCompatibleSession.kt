@@ -26,6 +26,7 @@ class OpenAiCompatibleSession(
     private val config: ProviderConfig,
     system: String,
     toolSpecs: List<ToolSpec>,
+    private val maxOutputTokens: Int? = null,
 ) : ChatSession {
 
     /** A server on this phone: fail fast when it is down, give it time when it is busy reading a long prompt. */
@@ -160,7 +161,7 @@ class OpenAiCompatibleSession(
     private fun buildBody(stream: Boolean): JSONObject = JSONObject()
         .put("model", config.model)
         .put("messages", JSONArray(trimmedHistory()))
-        .put("max_tokens", maxTokens())
+        .put("max_tokens", maxOutputTokens ?: maxTokens())
         .apply {
             if (stream) put("stream", true)
             if (tools.length() > 0) {

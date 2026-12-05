@@ -14,6 +14,7 @@
     <string name="api_key_optional">API key (optional)</string>
     <string name="server_address">Server address</string>
     <string name="add_a_model">Add a model</string>
+    <string name="on_device_model">On-device model</string>
     <string name="voice">Voice</string>
     <string name="model">Model</string>
     <string name="nav_home">Home</string>
@@ -181,6 +182,7 @@
     <string name="download_all">Download all (175 MB)</string>
     <string name="ob_model_title">Connect my brain</string>
     <string name="ob_model_body_none">Choose the AI that does the thinking: Claude, OpenAI, or a model on your own computer with LM Studio or Ollama. You can add more later and pick a primary one.</string>
+    <string name="ob_model_body_local">Jarvis can use its built-in on-device model. It downloads automatically on Wi-Fi; you can add a cloud model later if you want.</string>
     <string name="ob_model_body">I\'ll think with %1$s. You can add more models and change the primary one on the Models page.</string>
     <string name="ob_done_title">All systems online</string>
     <string name="ob_done_body">Say \"Hey Jarvis\" any time, or tap the mic in the app. Try: \"Hey Jarvis, message my wife on WhatsApp and tell her I love her.\"</string>

@@ -14,6 +14,7 @@
     <string name="api_key_optional">API कुंजी (वैकल्पिक)</string>
     <string name="server_address">सर्वर पता</string>
     <string name="add_a_model">मॉडल जोड़ें</string>
+    <string name="on_device_model">डिवाइस पर मॉडल</string>
     <string name="voice">आवाज़</string>
     <string name="model">मॉडल</string>
     <string name="nav_home">होम</string>
@@ -181,6 +182,7 @@
     <string name="download_all">सब डाउनलोड करें (175 MB)</string>
     <string name="ob_model_title">मेरा दिमाग़ जोड़ें</string>
     <string name="ob_model_body_none">सोचने का काम करने वाला AI चुनें: Claude, OpenAI, या आपके अपने कंप्यूटर पर LM Studio या Ollama वाला मॉडल। आप बाद में और मॉडल जोड़कर किसी एक को मुख्य चुन सकते हैं।</string>
+    <string name="ob_model_body_local">Jarvis डिवाइस पर मौजूद मॉडल का उपयोग कर सकता है। यह Wi-Fi पर अपने आप डाउनलोड होगा; चाहें तो बाद में क्लाउड मॉडल जोड़ें।</string>
     <string name="ob_model_body">मैं %1$s से सोचूंगा। आप मॉडल पेज पर और मॉडल जोड़ सकते हैं और मुख्य मॉडल बदल सकते हैं।</string>
     <string name="ob_done_title">सभी सिस्टम चालू</string>
     <string name="ob_done_body">कभी भी \"Hey Jarvis\" कहें, या ऐप में माइक पर टैप करें। बोलकर देखें: \"Hey Jarvis, message my wife on WhatsApp and tell her I love her.\"</string>

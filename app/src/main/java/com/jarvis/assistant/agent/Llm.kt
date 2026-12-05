@@ -52,15 +52,18 @@ object Llm {
     /** Sends a tiny request to check the address, key and model. Returns the reply text; throws on failure. */
     fun test(config: ProviderConfig): String {
         val ping = ToolSpec("ping", "Reply received.", obj("ok" to bool("Always true."), required = listOf("ok")))
-        val turn = newSession(config, "You are being tested. Reply with the single word OK.", listOf(ping)).send("Say OK.", emptyList())
+        val turn = newSession(config, "You are being tested. Reply with the single word OK.", listOf(ping), TEST_MAX_OUTPUT_TOKENS)
+            .send("Say OK.", emptyList())
         return turn.text.ifBlank { if (turn.toolCalls.isNotEmpty()) "OK (tool call)" else turn.stopNote ?: "OK" }
     }
 
-    fun newSession(config: ProviderConfig, system: String, tools: List<ToolSpec>): ChatSession {
+    fun newSession(config: ProviderConfig, system: String, tools: List<ToolSpec>, maxOutputTokens: Int? = null): ChatSession {
         require(config.runtimeClient != null || Endpoints.secure(config.baseUrl)) { "Update this model to use HTTPS before connecting." }
         return when (config.preset.kind) {
-            ApiKind.ANTHROPIC -> AnthropicSession(config, system, tools)
-            ApiKind.OPENAI_COMPATIBLE -> OpenAiCompatibleSession(config, system, tools)
+            ApiKind.ANTHROPIC -> AnthropicSession(config, system, tools, maxOutputTokens = maxOutputTokens)
+            ApiKind.OPENAI_COMPATIBLE -> OpenAiCompatibleSession(config, system, tools, maxOutputTokens)
         }
     }
+
+    private const val TEST_MAX_OUTPUT_TOKENS = 16
 }

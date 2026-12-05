@@ -57,6 +57,31 @@ class AppFlowTest {
     }
 
     @Test
+    fun builtInLocalModelDoesNotRequireAddingAProvider() {
+        ActivityScenario.launch(OnboardingActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.findViewById<android.view.View>(R.id.primaryButton).performClick()
+                repeat(4) {
+                    activity.findViewById<android.view.View>(R.id.skipButton).performClick()
+                    ShadowLooper.idleMainLooper()
+                }
+
+                assertNull(settings.primary())
+                assertEquals(android.view.View.GONE, activity.findViewById<android.view.View>(R.id.skipButton).visibility)
+                assertEquals(android.view.View.VISIBLE, activity.findViewById<android.view.View>(R.id.stepDone).visibility)
+                assertEquals(
+                    activity.getString(R.string.continue_),
+                    activity.findViewById<android.widget.Button>(R.id.primaryButton).text.toString(),
+                )
+                assertEquals(
+                    activity.getString(R.string.ob_model_body_local),
+                    activity.findViewById<android.widget.TextView>(R.id.stepBody).text.toString(),
+                )
+            }
+        }
+    }
+
+    @Test
     fun allPagesOpen() {
         settings.onboarded = true
         settings.saveProfile(ModelProfile(name = "Claude", providerId = "anthropic", baseUrl = "https://api.anthropic.com", apiKey = "k", model = "claude-opus-5-5"))

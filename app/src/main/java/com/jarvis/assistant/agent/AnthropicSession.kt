@@ -26,6 +26,7 @@ internal class AnthropicSession(
     private val system: String,
     toolSpecs: List<ToolSpec>,
     private val transport: AnthropicTransport = AnthropicTransport(config.apiKey),
+    private val maxOutputTokens: Int? = null,
 ) : ChatSession {
 
     private val client: AnthropicClient = AnthropicClientImpl(ClientOptions.builder()
@@ -89,7 +90,7 @@ internal class AnthropicSession(
 
         val params = MessageCreateParams.builder()
             .model(config.model)
-            .maxTokens(16000L)
+            .maxTokens((maxOutputTokens ?: 16000).toLong())
             .system(system)
             .messages(history)
             // Top-level auto caching: the growing history is re-sent every step, so cache it.

@@ -26,6 +26,7 @@ import androidx.core.content.ContextCompat
 import com.jarvis.assistant.R
 import com.jarvis.assistant.accessibility.JarvisAccessibilityService
 import com.jarvis.assistant.databinding.ItemCheckBinding
+import com.jarvis.assistant.Settings
 import com.jarvis.assistant.voice.Kokoro
 import com.jarvis.assistant.voice.ModelDownloader
 import com.jarvis.assistant.voice.SpeechModel
@@ -53,6 +54,9 @@ object Setup {
         add(Manifest.permission.RECORD_AUDIO)
         if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
     }.toTypedArray()
+
+    fun needsModelProfile(settings: Settings): Boolean =
+        settings.primary() == null && !settings.embeddedRuntimeEnabled
 
     fun isDone(context: Context, item: Item): Boolean = when (item) {
         Item.MICROPHONE -> ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
