@@ -19,6 +19,8 @@
     <string name="nav_home">होम</string>
     <string name="accessibility_description">जब आप आवाज़ से आदेश देते हैं, तो इससे Jarvis स्क्रीन पर दिख रही चीज़ें पढ़ पाता है और आपके लिए टैप, टाइप और स्क्रॉल कर पाता है। स्क्रीन की सामग्री Jarvis ऐप में आपके चुने गए AI प्रदाता को भेजी जाती है।</string>
     <string name="notif_stop_task">काम रोकें</string>
+    <string name="notif_hide_island">आइलैंड छिपाएं</string>
+    <string name="notif_show_island">आइलैंड दिखाएं</string>
     <string name="crash_banner">पिछली बार Jarvis अचानक बंद हो गया था। रिपोर्ट भेजने से इसे ठीक करने में मदद मिलती है।</string>
     <string name="crash_share">रिपोर्ट भेजें</string>
     <string name="crash_share_title">क्रैश रिपोर्ट भेजें</string>
@@ -57,7 +59,7 @@
     <string name="about_you_example">जैसे: मेरी पत्नी WhatsApp में \"Amaka\" नाम से सेव हैं</string>
     <string name="app_tips_hint">ऐप्स के लिए सुझाव</string>
     <string name="app_tips_example">हर लाइन में एक, जैसे WhatsApp: खोज का आइकन ऊपर दाईं ओर है</string>
-    <string name="show_island">Jarvis के काम करते समय ऊपर टास्क आइलैंड दिखाएं</string>
+    <string name="show_island">Jarvis के काम करते समय ऊपर टास्क आइलैंड दिखाएं। काम के दौरान इसे Jarvis की सूचना से भी छिपा या दिखा सकते हैं।</string>
     <string name="allow_screenshots">विज़न मॉडल को स्क्रीनशॉट देखने दें</string>
     <string name="max_steps">हर काम के लिए ज़्यादा से ज़्यादा कदम</string>
     <string name="rerun_setup">सेटअप गाइड फिर से चलाएं</string>

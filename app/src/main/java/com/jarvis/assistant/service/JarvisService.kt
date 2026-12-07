@@ -150,6 +150,15 @@ class JarvisService : Service() {
     private val privacyPrefs by lazy { getSharedPreferences("jarvis", MODE_PRIVATE) }
     private val modeChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == "ai_mode" && !destroyed) endPrivateWork()
+        // The island switch (Settings or the notification) takes effect at once, also in the middle of a task.
+        if (key == "island" && !destroyed) applyIslandSetting()
+    }
+
+    /** Shows or hides the island to match the setting. Hiding it never stops the task; it only stops being shown. */
+    private fun applyIslandSetting() {
+        if (!settings.showIsland) JarvisAccessibilityService.instance?.island?.hide()
+        else if (state == State.WORKING) island { it.working(board.foreground()?.text) }
+        update(status)
     }
     private val screenOff = object : BroadcastReceiver() {
         // The conversation (kept in memory for ten minutes) survives the screen going off, so "now search for..."
@@ -238,6 +247,7 @@ class JarvisService : Service() {
                 }
             }
             ACTION_LISTEN -> if (state == State.IDLE) onWakeWord()
+            ACTION_TOGGLE_ISLAND -> settings.showIsland = !settings.showIsland // applied by the preference listener
         }
         return START_STICKY
     }
@@ -1198,8 +1208,12 @@ class JarvisService : Service() {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(open)
-            .addAction(0, getString(R.string.talk), action(ACTION_LISTEN, 1))
-            .addAction(0, getString(R.string.notif_stop_task), action(ACTION_STOP_TASK, 2))
+            // Android shows three buttons at most: Talk when idle, Stop task while busy, then the island switch and Turn off.
+            .apply {
+                if (state == State.IDLE) addAction(0, getString(R.string.talk), action(ACTION_LISTEN, 1))
+                else addAction(0, getString(R.string.notif_stop_task), action(ACTION_STOP_TASK, 2))
+            }
+            .addAction(0, getString(if (settings.showIsland) R.string.notif_hide_island else R.string.notif_show_island), action(ACTION_TOGGLE_ISLAND, 4))
             .addAction(0, getString(R.string.turn_off), action(ACTION_SHUTDOWN, 3))
             .build()
     }
@@ -1214,6 +1228,7 @@ class JarvisService : Service() {
         const val ACTION_LISTEN = "com.jarvis.assistant.LISTEN"
         const val ACTION_STOP_TASK = "com.jarvis.assistant.STOP_TASK"
         const val ACTION_SHUTDOWN = "com.jarvis.assistant.SHUTDOWN"
+        const val ACTION_TOGGLE_ISLAND = "com.jarvis.assistant.TOGGLE_ISLAND"
         const val EXTRA_TASK = "task"
         /** Exchanges kept so follow-ups ("now open the first video") continue the same task. */
         private const val MAX_EXCHANGES = 6
