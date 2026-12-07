@@ -5,6 +5,7 @@ import android.util.Log
 import android.os.SystemClock
 import com.jarvis.assistant.ProviderConfig
 import com.jarvis.assistant.ai.Endpoints
+import com.jarvis.assistant.ai.GeminiModels
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Call
 import okhttp3.OkHttpClient
@@ -46,6 +47,9 @@ class OpenAiCompatibleSession(
         )
         .build()
 
+    /** The model asked for. "auto" for Gemini becomes a real model on the first request (see [GeminiModels]). */
+    private var model = config.model
+
     private val cancelled = AtomicBoolean(false)
     private val activeCall = AtomicReference<Call?>(null)
 
@@ -60,7 +64,7 @@ class OpenAiCompatibleSession(
 
     override fun seedHistory(exchanges: List<Pair<String, String>>) {
         if (messages.size != 1) return
-        exchanges.takeLast(3).forEach { (user, assistant) ->
+        exchanges.takeLast(6).forEach { (user, assistant) ->
             messages += JSONObject().put("role", "user").put("content", user)
             messages += JSONObject().put("role", "assistant").put("content", assistant)
         }
@@ -88,24 +92,9 @@ class OpenAiCompatibleSession(
             messages += JSONObject().put("role", "user").put("content", if (images.isEmpty()) userText else parts)
         }
 
-        val body = buildBody(stream = false)
-
-        val bodyText = body.toString()
-        Log.i("JarvisTiming", "request provider=${config.preset.label} local=$onPhone promptChars=${bodyText.length}")
-        val request = Request.Builder()
-            .url(config.baseUrl.trimEnd('/') + "/chat/completions")
-            .apply { if (config.apiKey.isNotBlank()) header("Authorization", "Bearer ${config.apiKey}") }
-            .post(bodyText.toRequestBody("application/json".toMediaType()))
-            .build()
-
-        if (cancelled.get()) throw IOException("Cancelled")
-        val call = http.newCall(request)
-        activeCall.set(call)
-        if (cancelled.get()) call.cancel()
-
         val requestStartedAt = SystemClock.elapsedRealtime()
         val json = try {
-            val response = call.execute()
+            val response = execute(stream = false)
             val headersAt = SystemClock.elapsedRealtime()
             response.use { resp ->
                 val text = resp.body?.string().orEmpty()
@@ -118,7 +107,7 @@ class OpenAiCompatibleSession(
                 val parsedAt = SystemClock.elapsedRealtime()
                 Log.i(
                     "JarvisTiming",
-                    "provider=${config.preset.label} model=${config.model} " +
+                    "provider=${config.preset.label} model=$model " +
                         "headers=${headersAt - requestStartedAt}ms " +
                         "body=${bodyReadAt - headersAt}ms " +
                         "json=${parsedAt - bodyReadAt}ms " +
@@ -127,7 +116,7 @@ class OpenAiCompatibleSession(
                 parsed
             }
         } finally {
-            activeCall.compareAndSet(call, null)
+            activeCall.set(null)
         }
 
         val choice = json.getJSONArray("choices").getJSONObject(0)
@@ -158,7 +147,7 @@ class OpenAiCompatibleSession(
     }
 
     private fun buildBody(stream: Boolean): JSONObject = JSONObject()
-        .put("model", config.model)
+        .put("model", model)
         .put("messages", JSONArray(trimmedHistory()))
         .put("max_tokens", maxTokens())
         .apply {
@@ -179,24 +168,12 @@ class OpenAiCompatibleSession(
         // A reply with tool calls is only usable whole, so anything involving tools is not streamed.
         if (tools.length() > 0 || toolOutputs.isNotEmpty() || userText == null) return super.send(userText, toolOutputs, onText)
         messages += JSONObject().put("role", "user").put("content", userText)
-        val bodyText = buildBody(stream = true).toString()
-        Log.i("JarvisTiming", "stream request provider=${config.preset.label} local=$onPhone promptChars=${bodyText.length}")
-        val request = Request.Builder()
-            .url(config.baseUrl.trimEnd('/') + "/chat/completions")
-            .apply { if (config.apiKey.isNotBlank()) header("Authorization", "Bearer ${config.apiKey}") }
-            .post(bodyText.toRequestBody("application/json".toMediaType()))
-            .build()
-
-        if (cancelled.get()) throw IOException("Cancelled")
-        val call = http.newCall(request)
-        activeCall.set(call)
-        if (cancelled.get()) call.cancel()
 
         val startedAt = SystemClock.elapsedRealtime()
         var firstTokenAt = 0L
         val text = StringBuilder()
         try {
-            call.execute().use { resp ->
+            execute(stream = true).use { resp ->
                 if (!resp.isSuccessful) {
                     val err = resp.body?.string().orEmpty()
                     Log.e("JarvisAPI", "HTTP ${resp.code}: $err")
@@ -216,12 +193,49 @@ class OpenAiCompatibleSession(
                 }
             }
         } finally {
-            activeCall.compareAndSet(call, null)
+            activeCall.set(null)
         }
         val now = SystemClock.elapsedRealtime()
         Log.i("JarvisTiming", "stream provider=${config.preset.label} firstToken=${if (firstTokenAt > 0) firstTokenAt - startedAt else -1}ms total=${now - startedAt}ms chars=${text.length}")
         messages += JSONObject().put("role", "assistant").put("content", text.toString())
         return AssistantTurn(text.toString(), emptyList(), null)
+    }
+
+    /**
+     * Sends the conversation and returns the response, still open. For Gemini, "auto" is resolved first, and a model that
+     * no longer exists (HTTP 404) is swapped for a supported one and the request is sent once more.
+     */
+    private fun execute(stream: Boolean): okhttp3.Response {
+        val gemini = GeminiModels.isGemini(config)
+        if (gemini && GeminiModels.isAuto(model)) model = GeminiModels.resolve(http, config)
+        var retried = false
+        while (true) {
+            val bodyText = buildBody(stream).toString()
+            Log.i("JarvisTiming", "request provider=${config.preset.label} model=$model stream=$stream local=$onPhone promptChars=${bodyText.length}")
+            val request = Request.Builder()
+                .url(config.baseUrl.trimEnd('/') + "/chat/completions")
+                .apply { if (config.apiKey.isNotBlank()) header("Authorization", "Bearer ${config.apiKey}") }
+                .post(bodyText.toRequestBody("application/json".toMediaType()))
+                .build()
+            if (cancelled.get()) throw IOException("Cancelled")
+            val call = http.newCall(request)
+            activeCall.set(call)
+            if (cancelled.get()) call.cancel()
+            val response = call.execute()
+            if (response.code == 404 && gemini && !retried) {
+                val retired = model
+                GeminiModels.forget(config)
+                val replacement = runCatching { GeminiModels.resolve(http, config) }.getOrNull()
+                if (replacement != null && replacement != retired) {
+                    response.close()
+                    Log.w("JarvisAPI", "Gemini model $retired is unavailable; using $replacement")
+                    model = replacement
+                    retried = true
+                    continue
+                }
+            }
+            return response
+        }
     }
 
     private fun maxTokens(): Int = when {

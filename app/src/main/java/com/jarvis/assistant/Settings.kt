@@ -27,7 +27,8 @@ val PROVIDERS = listOf(
     ProviderPreset("lmstudio", "LM Studio (local)", ApiKind.OPENAI_COMPATIBLE, "https://192.168.1.100:1234/v1", "local-model", false),
     ProviderPreset("ollama", "Ollama (local)", ApiKind.OPENAI_COMPATIBLE, "https://192.168.1.100:11434/v1", "qwen2.5:14b", false),
     ProviderPreset("openrouter", "OpenRouter", ApiKind.OPENAI_COMPATIBLE, "https://openrouter.ai/api/v1", "anthropic/claude-opus-5-5", true),
-    ProviderPreset("gemini", "Google Gemini", ApiKind.OPENAI_COMPATIBLE, "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash", true),
+    // "auto": Jarvis picks the newest supported Gemini model for the key (see GeminiModels); a model ID can still be typed.
+    ProviderPreset("gemini", "Google Gemini", ApiKind.OPENAI_COMPATIBLE, "https://generativelanguage.googleapis.com/v1beta/openai", "auto", true),
     ProviderPreset("groq", "Groq", ApiKind.OPENAI_COMPATIBLE, "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile", true),
     ProviderPreset("custom", "Custom (OpenAI-compatible)", ApiKind.OPENAI_COMPATIBLE, "https://localhost:8080/v1", "", false),
 )
@@ -64,8 +65,11 @@ data class ModelProfile(
         fun fromJson(o: JSONObject) = ModelProfile(
             o.getString("id"), o.optString("name"), o.optString("provider", "custom"), o.optString("base"),
             o.optString("key").takeIf {
-                o.optString("keyProvider") == o.optString("provider") &&
-                    o.optString("keyOrigin") == Endpoints.credentialOrigin(o.optString("base"))
+                // Models saved before keys were tied to their provider and address have neither field; their key was
+                // saved with this provider and address, so it is kept (it was silently dropped, which made a working
+                // Gemini model report "no API key" after updating).
+                !o.has("keyProvider") || (o.optString("keyProvider") == o.optString("provider") &&
+                    o.optString("keyOrigin") == Endpoints.credentialOrigin(o.optString("base")))
             }.orEmpty(), o.optString("model"), o.optString("effort", "medium"),
         )
     }
@@ -183,7 +187,7 @@ class Settings(context: Context) {
             if (key.isBlank() && (p.needsKey || model == null)) return@mapNotNull null
             ModelProfile(
                 name = p.label.substringBefore(" ("), providerId = p.id,
-                baseUrl = prefs.getString("p.${p.id}.base", null) ?: p.defaultBaseUrl, apiKey = "",
+                baseUrl = prefs.getString("p.${p.id}.base", null) ?: p.defaultBaseUrl, apiKey = key,
                 model = model ?: p.defaultModel, effort = prefs.getString("p.${p.id}.effort", "medium")!!.ifEmpty { "medium" },
             )
         }

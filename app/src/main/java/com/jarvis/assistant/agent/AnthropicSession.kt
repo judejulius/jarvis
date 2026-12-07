@@ -56,7 +56,7 @@ internal class AnthropicSession(
 
     override fun seedHistory(exchanges: List<Pair<String, String>>) {
         if (history.isNotEmpty()) return
-        exchanges.takeLast(3).forEach { (user, assistant) ->
+        exchanges.takeLast(6).forEach { (user, assistant) ->
             history += MessageParam.builder()
                 .role(MessageParam.Role.USER)
                 .content(user)

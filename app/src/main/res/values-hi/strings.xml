@@ -157,7 +157,7 @@
     <string name="help_lmstudio">अपने कंप्यूटर पर: LM Studio खोलें → Developer → सर्वर शुरू करें और \"Serve on Local Network\" चालू करें। नीचे अपने कंप्यूटर का IP पता डालें और tool calling सपोर्ट करने वाला मॉडल लोड करें (जैसे Qwen)।</string>
     <string name="help_ollama">अपने कंप्यूटर पर Ollama को OLLAMA_HOST=0.0.0.0 के साथ शुरू करें ताकि फ़ोन उस तक पहुंच सके, फिर नीचे अपने कंप्यूटर का IP पता डालें। tool calling सपोर्ट करने वाला मॉडल इस्तेमाल करें।</string>
     <string name="help_openrouter">openrouter.ai/keys पर API कुंजी बनाएं। साइट पर दी गई कोई भी मॉडल ID इस्तेमाल करें।</string>
-    <string name="help_gemini">aistudio.google.com → Get API key पर API कुंजी बनाएं।</string>
+    <string name="help_gemini">aistudio.google.com → Get API key पर API कुंजी बनाएं। मॉडल को auto रहने दें, Jarvis आपकी कुंजी के लिए सबसे नया समर्थित Gemini मॉडल खुद चुनेगा; या खुद चुनने के लिए मॉडल ID लिखें।</string>
     <string name="help_groq">console.groq.com/keys पर API कुंजी बनाएं।</string>
     <string name="help_custom">OpenAI-संगत /chat/completions endpoint और tool calling वाला कोई भी सर्वर।</string>
     <string name="skip_for_now">अभी छोड़ें</string>

@@ -5,6 +5,7 @@ import android.view.View
 import androidx.core.widget.doAfterTextChanged
 import com.jarvis.assistant.ai.AiMode
 import com.jarvis.assistant.ai.Endpoints
+import com.jarvis.assistant.ai.GeminiModels
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.jarvis.assistant.ApiKind
@@ -105,7 +106,8 @@ class ModelEditActivity : AppCompatActivity() {
         }
         ui.baseUrlLayout.error = null
         val key = if (preset.needsKey || preset.id == "custom") ui.apiKey.text.toString().trim() else ""
-        val model = ui.model.text.toString().trim()
+        // Gemini picks its own model when the field is left empty or says "auto".
+        val model = ui.model.text.toString().trim().ifBlank { if (preset.id == "gemini") GeminiModels.AUTO else "" }
         if (preset.needsKey && key.isBlank()) { ui.apiKeyLayout.error = getString(R.string.paste_api_key); return null }
         if (model.isBlank()) { ui.model.error = getString(R.string.enter_model_id); return null }
         return ModelProfile(

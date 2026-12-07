@@ -157,7 +157,7 @@
     <string name="help_lmstudio">On your computer: open LM Studio → Developer → start the server and turn on \"Serve on Local Network\". Enter your computer\'s IP address below and load a model that supports tool calling (e.g. Qwen).</string>
     <string name="help_ollama">On your computer, start Ollama with OLLAMA_HOST=0.0.0.0 so the phone can reach it, then enter your computer\'s IP address below. Use a model that supports tool calling.</string>
     <string name="help_openrouter">Get an API key at openrouter.ai/keys. Use any model ID listed on the site.</string>
-    <string name="help_gemini">Get an API key at aistudio.google.com → Get API key.</string>
+    <string name="help_gemini">Get an API key at aistudio.google.com → Get API key. Leave the model as auto and Jarvis picks the newest supported Gemini model for your key, or type a model ID to choose one yourself.</string>
     <string name="help_groq">Get an API key at console.groq.com/keys.</string>
     <string name="help_custom">Any server with an OpenAI-compatible /chat/completions endpoint and tool calling.</string>
     <string name="skip_for_now">Skip for now</string>
