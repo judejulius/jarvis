@@ -21,4 +21,16 @@ class SensitiveActionsTest {
         for (a in listOf("yes", "Yeah go ahead", "ok send it", "haan", "theek hai", "हाँ", "हां कर दो")) assertTrue(a, SensitiveActions.isYes(a))
         for (a in listOf(null, "", "no", "no don't send it", "yes no wait", "maybe", "nahi", "नहीं", "hmm let me think")) assertFalse(a.toString(), SensitiveActions.isYes(a))
     }
+
+    @Test fun searchBoxesAreRecognised() {
+        for (t in listOf("com.google.android.youtube:id/search_edit_text", "Search YouTube", "खोजें")) assertTrue(t, SensitiveActions.looksLikeSearch(t))
+        for (t in listOf("com.whatsapp:id/entry", "Message", "Type a message")) assertFalse(t, SensitiveActions.looksLikeSearch(t))
+    }
+
+    @Test fun phoneControlCanSearchAndAsksBeforeSending() {
+        val prompt = PhoneAgent.staticPrompt(onPhone = false, confirmSensitive = true)
+        assertTrue(prompt.contains("press_enter true"))
+        assertTrue(prompt.contains("use ask_user to confirm the recipient"))
+        assertFalse(PhoneAgent.staticPrompt(onPhone = true, confirmSensitive = false).contains("confirm the recipient"))
+    }
 }

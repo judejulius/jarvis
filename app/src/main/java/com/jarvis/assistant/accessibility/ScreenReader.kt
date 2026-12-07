@@ -23,8 +23,10 @@ object ScreenReader {
     fun capture(service: AccessibilityService, maxElements: Int = MAX_ELEMENTS): ScreenSnapshot {
         val elements = LinkedHashMap<Int, AccessibilityNodeInfo>()
         val out = StringBuilder()
-        val window = service.windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.isActive }
-            ?: return ScreenSnapshot("No active application window.", elements, null)
+        // The app in front; while it is opening there may be no active window for a moment, so take the top one then.
+        val apps = runCatching { service.windows }.getOrDefault(emptyList()).filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+        val window = apps.firstOrNull { it.isActive } ?: apps.maxByOrNull { it.layer }
+            ?: return ScreenSnapshot("No application window is open yet. Wait a moment and look again.", elements, null)
         val root = window.root ?: return ScreenSnapshot("Window unavailable.", elements, null)
         val foreground = root.packageName?.toString()
         if (foreground == null || foreground == service.packageName || containsSensitiveContent(root)) {
@@ -100,16 +102,23 @@ object ScreenReader {
         return node.isPassword || passwordInput || (Build.VERSION.SDK_INT >= 34 && node.isAccessibilityDataSensitive)
     }
 
-    // A parent may repeat a child's text. Withhold the window if inspection is incomplete.
+    /**
+     * A window with a password field is withheld whole, because a parent may repeat a child's text. Large screens (a
+     * YouTube feed has well over a thousand views) used to be withheld too, which left phone control blind in them; now
+     * only the first [MAX_INSPECTED] views are inspected, and password fields beyond them are still skipped by [walk].
+     */
     internal fun containsSensitiveContent(root: AccessibilityNodeInfo): Boolean {
         val pending = ArrayDeque<AccessibilityNodeInfo>()
         pending.add(root)
         var visited = 0
-        while (pending.isNotEmpty()) {
+        while (pending.isNotEmpty() && visited < MAX_INSPECTED) {
             val node = pending.removeLast()
-            if (++visited > 1600 || sensitive(node) || node.childCount > 1600 - pending.size) return true
-            for (i in 0 until node.childCount) pending.add(node.getChild(i) ?: return true)
+            visited++
+            if (sensitive(node)) return true
+            for (i in 0 until node.childCount) node.getChild(i)?.let(pending::add)
         }
         return false
     }
+
+    private const val MAX_INSPECTED = 4000
 }

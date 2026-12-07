@@ -1,6 +1,9 @@
 package com.jarvis.assistant.accessibility
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.GestureDescription
+import android.graphics.Path
+import android.graphics.Rect
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -69,9 +72,14 @@ class JarvisAccessibilityService : AccessibilityService() {
         requireUnlocked()
         val seen = snapshot ?: error("Read the screen again.")
         val node = seen.elements[id] ?: error("Element unavailable.")
-        check(node.refresh() && node.isVisibleToUser && node.isEnabled &&
-            node.windowId == seen.windowId && rootInActiveWindow?.windowId == node.windowId) { "The screen changed." }
+        check(node.refresh() && node.isVisibleToUser && node.windowId == seen.windowId) { "The screen changed. Use the new screen list." }
         return node
+    }
+
+    /** The text or description of element [id] on the last screen read ("" if unknown). */
+    fun labelOf(id: Int): String {
+        val n = snapshot?.elements?.get(id) ?: return ""
+        return (n.text ?: n.contentDescription)?.toString().orEmpty()
     }
 
     /** Screenshot as JPEG, scaled so its width is at most [maxWidth]. Returns bytes and the scale used. */
@@ -109,15 +117,45 @@ class JarvisAccessibilityService : AccessibilityService() {
 
     // ---- Actions ----
 
-    fun tap(id: Int, canAct: () -> Boolean): String {
+    /**
+     * Taps element [id]. A control that sends, calls, pays or deletes is only tapped when [confirmed] (the person said
+     * yes in this task, or turned off "Ask before calls and messages"); otherwise the person is asked to tap it themselves.
+     */
+    fun tap(id: Int, canAct: () -> Boolean, confirmed: Boolean = false): String {
         val node = element(id)
         val label = node.text?.toString()?.ifBlank { null } ?: node.contentDescription?.toString().orEmpty()
         if (!canAct()) return "Task stopped."
         if (node.isEditable) {
-            return if (node.performAction(AccessibilityNodeInfo.ACTION_FOCUS)) "Tapped text field." else "Could not focus field."
+            return if (node.performAction(AccessibilityNodeInfo.ACTION_FOCUS) || node.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                "Tapped text field." else "Could not focus field."
         }
-        if (!SensitiveActions.canNavigate(label, false) || !node.isClickable) return waitForUserTap(node, label, canAct)
-        return if (node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) "Tapped control." else "Tap failed."
+        if (SensitiveActions.needsConfirmation(label) && !confirmed) return waitForUserTap(node, label, canAct)
+        // Lists often make the row clickable, not the text inside it.
+        var target: AccessibilityNodeInfo? = node
+        while (target != null && !target.isClickable) target = target.parent
+        if (target != null && target.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return "Tapped [$id]."
+        val b = Rect().also { node.getBoundsInScreen(it) }
+        return if (tapAt(b.exactCenterX(), b.exactCenterY())) "Tapped [$id]." else "Tap on [$id] failed."
+    }
+
+    /** A plain tap at a screen point, for controls that ignore the accessibility click. */
+    private fun tapAt(x: Float, y: Float): Boolean = gesture(Path().apply { moveTo(x, y); lineTo(x + 1, y + 1) }, 60)
+
+    private fun swipe(x1: Float, y1: Float, x2: Float, y2: Float, durationMs: Long): Boolean =
+        gesture(Path().apply { moveTo(x1, y1); lineTo(x2, y2) }, durationMs)
+
+    private fun gesture(path: Path, durationMs: Long): Boolean {
+        requireUnlocked()
+        val latch = CountDownLatch(1)
+        var ok = false
+        val desc = GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(path, 0, durationMs)).build()
+        val dispatched = dispatchGesture(desc, object : GestureResultCallback() {
+            override fun onCompleted(gestureDescription: GestureDescription?) { ok = true; latch.countDown() }
+            override fun onCancelled(gestureDescription: GestureDescription?) { latch.countDown() }
+        }, null)
+        if (!dispatched) return false
+        latch.await(durationMs + 3000, TimeUnit.MILLISECONDS)
+        return ok
     }
 
     /** The person performs the final click. A matching event resumes observation exactly once. */
@@ -151,19 +189,26 @@ class JarvisAccessibilityService : AccessibilityService() {
         return if (node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) "Tapped video." else "Tap failed."
     }
 
-    fun typeText(id: Int?, text: String, submit: Boolean): String {
-        if (submit) return SensitiveActions.MANUAL
-        val seen = snapshot
-        val fresh = readScreen()
-        check(fresh.foregroundPackage != null && (id == null || seen?.text == fresh.text)) { "Read the field again." }
-        val target = id ?: fresh.elements.entries.firstOrNull { it.value.isFocused && it.value.isEditable }?.key
-            ?: error("No text field is focused.")
+    /**
+     * Types [text] into element [id] (or the focused field). [submit] presses Enter, which is done for search boxes only:
+     * in a chat, Enter can send the message, which needs the person's confirmation like the Send button.
+     */
+    fun typeText(id: Int?, text: String, submit: Boolean, confirmed: Boolean = false): String {
+        val target = id ?: readScreen().elements.entries.firstOrNull { it.value.isFocused && it.value.isEditable }?.key
+            ?: findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.let { focused -> snapshot?.elements?.entries?.firstOrNull { it.value == focused }?.key }
+            ?: error("No text field is focused. Tap the field first, or pass its element_id.")
         val node = element(target)
-        check(node.isEditable) { "Select an editable field." }
+        check(node.isEditable) { "Element [$target] is not a text field." }
         if (!node.isFocused) node.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
         val args = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text) }
         if (!node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) return "Could not type into that element (is it a text field?)."
-        return "Typed text."
+        if (!submit) return "Typed text."
+        if (!confirmed && !SensitiveActions.isSearchField(node)) {
+            return "Typed text. Enter was not pressed because this may send it; tap the search or send button instead."
+        }
+        val entered = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+            node.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
+        return if (entered) "Typed text and pressed enter." else "Typed text, but could not press enter; tap the search button instead."
     }
 
     fun scroll(id: Int?, direction: String): String {
@@ -176,7 +221,20 @@ class JarvisAccessibilityService : AccessibilityService() {
         }
         val scrollable = readScreen().elements.values.firstOrNull { it.isScrollable }
         val action = if (direction in setOf("down", "right")) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
-        return if (scrollable?.performAction(action) == true) "Scrolled $direction." else "Scroll unavailable."
+        if (scrollable?.performAction(action) == true) return "Scrolled $direction."
+        // Some apps (feeds drawn by their own views) only respond to a finger: swipe in the middle of the screen.
+        val m = resources.displayMetrics
+        val cx = m.widthPixels / 2f
+        val cy = m.heightPixels / 2f
+        val dy = m.heightPixels * 0.3f
+        val dx = m.widthPixels * 0.35f
+        val ok = when (direction) {
+            "down" -> swipe(cx, cy + dy, cx, cy - dy, 350)
+            "up" -> swipe(cx, cy - dy, cx, cy + dy, 350)
+            "right" -> swipe(cx + dx, cy, cx - dx, cy, 350)
+            else -> swipe(cx - dx, cy, cx + dx, cy, 350)
+        }
+        return if (ok) "Swiped to scroll $direction." else "Scroll unavailable."
     }
 
     fun pressKey(key: String): String {
@@ -258,7 +316,8 @@ class JarvisAccessibilityService : AccessibilityService() {
         val seen = readScreen()
         val matches = seen.elements.filterValues { (it.text ?: it.contentDescription)?.toString().equals(text, ignoreCase = true) }
         val id = matches.keys.singleOrNull() ?: return "Choose the control on your phone."
-        return tap(id, canAct)
+        // The person said "tap <label>" themselves, which is their confirmation even for Send.
+        return tap(id, canAct, confirmed = true)
     }
 
     companion object {
