@@ -319,10 +319,11 @@ class JarvisService : Service() {
     /**
      * Speaks [text]. If [interruptible] (and the user allows it), the microphone stays open and
      * talking over Jarvis stops it and becomes the next command; otherwise the microphone is muted
-     * so Jarvis never hears itself.
+     * so Jarvis never hears itself. While the phone is locked only [public] lines are spoken (the time, the volume,
+     * "I didn't catch that"); answers that may hold private details wait for an unlock.
      */
-    private fun say(text: String, interruptible: Boolean = false, then: () -> Unit = {}) {
-        if (locked && text != UNLOCK_PROMPT) { main.post(then); return }
+    private fun say(text: String, interruptible: Boolean = false, public: Boolean = false, then: () -> Unit = {}) {
+        if (locked && !public && text != UNLOCK_PROMPT) { main.post(then); return }
         val id = ++speechId
         val bargeIn = interruptible && settings.interruptByTalking && voice.canTranscribe && voice.isListening
         if (bargeIn) voice.listenWhileSpeaking(text) { stop -> onBargeIn(stop) } else voice.muted = true
@@ -463,7 +464,7 @@ class JarvisService : Service() {
             text.isNullOrBlank() -> {
                 state = State.IDLE
                 update("Didn't catch that")
-                say("Sorry, I didn't catch that.", interruptible = true) { island { it.hide() }; resumeListening() }
+                say("Sorry, I didn't catch that.", interruptible = true, public = true) { island { it.hide() }; resumeListening() }
             }
             VoiceInput.isStopCommand(text) -> {
                 val said = cancelForeground()
@@ -472,7 +473,7 @@ class JarvisService : Service() {
                 state = State.IDLE
                 island { it.hide() }
                 update(said ?: "Okay")
-                if (said != null && said != "Cancelled.") say(said, interruptible = true) { resumeListening() } else resumeListening()
+                if (said != null && said != "Cancelled.") say(said, interruptible = true, public = true) { resumeListening() } else resumeListening()
             }
             else -> runTask(text)
         }
@@ -965,7 +966,7 @@ class JarvisService : Service() {
             // Finished while the user moved on: say so when Jarvis is free, without taking over the conversation.
             tracked?.background == true -> { announceBackground(tracked.text, result0); return }
             // An instant command that ran next to a longer task: answer it briefly; the longer task is still in front.
-            tracked?.type == TaskType.INSTANT && board.foreground() != null -> { say(result0.summary, interruptible = true); return }
+            tracked?.type == TaskType.INSTANT && board.foreground() != null -> { say(result0.summary, interruptible = true, public = via == "instant"); return }
             // The user is talking to Jarvis right now: do not talk over them. Spoken afterwards, or dropped if they say something new.
             state == State.LISTENING_COMMAND -> { heldDelivery = { deliverNow(task, id, result0, keepInHistory, via) }; return }
         }
@@ -1001,7 +1002,8 @@ class JarvisService : Service() {
         } else {
             island { it.finish(result.success, result.summary) }
             update(result.summary)
-            say(result.summary, interruptible = true) {
+            // Instant commands that ran while locked (time, volume, flashlight) only ever say something harmless.
+            say(result.summary, interruptible = true, public = via == "instant") {
                 state = State.IDLE
                 afterReply()
             }

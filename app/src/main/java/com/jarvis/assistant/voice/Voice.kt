@@ -50,12 +50,15 @@ class Speaker(context: Context, private val offlineOnly: Boolean = false) {
         configurationError = null
         speakingWithSystem = false
         speakingWithKokoro = false
-        if (offlineOnly || settings.aiMode == AiMode.OFFLINE) {
+        if (offlineOnly) {
             if (kokoroReady) {
                 speakingWithKokoro = true
                 Kokoro.speak(app, text, settings.kokoroSpeaker, settings.voiceSpeed, onDone)
             }
             else android.os.Handler(android.os.Looper.getMainLooper()).post(onDone)
+        } else if (settings.aiMode == AiMode.OFFLINE) {
+            // No cloud voice offline, but never silence either: Kokoro, or Android's own voice when Kokoro can't speak.
+            speakLocally(text, onDone)
         } else if (config != null && Endpoints.secure(config.baseUrl)) {
             usedCloud = true
             measurable = true
@@ -67,18 +70,24 @@ class Speaker(context: Context, private val offlineOnly: Boolean = false) {
     }
 
     private fun speakLocally(text: String, onDone: () -> Unit) {
-        if (offlineOnly || settings.aiMode == AiMode.OFFLINE) { speak(text, onDone); return }
+        if (offlineOnly) { speak(text, onDone); return }
         // Kokoro when chosen, or as the fallback for a cloud voice; otherwise Android's voice.
         if (kokoroReady && settings.voiceEngine != "system") {
             measurable = true
             speakingWithKokoro = true
-            Kokoro.speak(app, text, settings.kokoroSpeaker, settings.voiceSpeed, onDone)
+            // If Kokoro fails on this sentence (it could not load, or ran out of memory), Android's voice says it instead.
+            Kokoro.speak(app, text, settings.kokoroSpeaker, settings.voiceSpeed, onDone) { speakWithSystem(text, onDone) }
         } else {
-            usedSystem = true
-            speakingWithSystem = true
-            measurable = false
-            system.speak(text, onDone)
+            speakWithSystem(text, onDone)
         }
+    }
+
+    private fun speakWithSystem(text: String, onDone: () -> Unit) {
+        usedSystem = true
+        speakingWithKokoro = false
+        speakingWithSystem = true
+        measurable = false
+        system.speak(text, onDone)
     }
 
     /**

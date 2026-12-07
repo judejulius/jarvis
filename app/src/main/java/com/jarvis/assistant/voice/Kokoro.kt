@@ -33,6 +33,8 @@ object Kokoro {
     const val SAMPLE_RATE = 24000
     // Kept for 10 minutes so a conversation never pays the reload; freed at once if Android reports memory pressure.
     private const val IDLE_UNLOAD_MS = 600_000L
+    /** After a failed load, how long to use another voice before trying Kokoro again. */
+    private const val RETRY_LOAD_MS = 60_000L
     const val MODEL_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-en-v0_19.tar.bz2"
     val STOCK_PHRASES = listOf(
         "Yes?", "On it.", "Please unlock your phone and I'll get started.",
@@ -68,9 +70,13 @@ object Kokoro {
     @Volatile var lastError: String? = null
         private set
 
-    /** Set when the model can't load on this phone, so callers fall back to the system voice. */
-    @Volatile var failed = false
-        private set
+    /**
+     * Set when the model couldn't load, so callers fall back to the system voice. A failed load is usually a passing
+     * shortage of memory (the on-device model was loaded at the same time), so loading is tried again after a while
+     * instead of leaving Kokoro off until the app restarts.
+     */
+    val failed get() = failedAt != 0L && SystemClock.elapsedRealtime() - failedAt < RETRY_LOAD_MS
+    @Volatile private var failedAt = 0L
 
     /** Start loading in the background so the next reply has no delay. Safe to call often. */
     fun warmUp(context: Context) {
@@ -83,7 +89,7 @@ object Kokoro {
      * Speak [text]. Anything already being said is cut off. [onDone] runs on the main thread when
      * playback finishes (not if it was interrupted by newer speech).
      */
-    fun speak(context: Context, text: String, speaker: Int, speed: Float, onDone: () -> Unit) {
+    fun speak(context: Context, text: String, speaker: Int, speed: Float, onDone: () -> Unit, onFailed: (() -> Unit)? = null) {
         val app = context.applicationContext
         lastError = null
         val queuedAt = SystemClock.elapsedRealtime()
@@ -99,6 +105,7 @@ object Kokoro {
         } ?: start(app, text, speaker, speed, playing = true).also { wasPrepared = false }
         player.execute {
             var firstAudioAt = 0L
+            var failedHere = false
             try {
                 val out = AudioOut.Playback(ticket)
                 speech.pacer.startPlaying()
@@ -118,11 +125,14 @@ object Kokoro {
             } catch (e: Throwable) {
                 Log.e(TAG, "playback failed", e)
                 lastError = "Speaking failed: $e"
+                failedHere = true
             }
             if (!AudioOut.isCurrent(ticket)) speech.cancelled = true // stop making what nobody will hear
             Log.i(TAG, "timing firstAudio=${if (firstAudioAt == 0L) -1 else firstAudioAt - queuedAt}ms " +
                 "total=${SystemClock.elapsedRealtime() - queuedAt}ms prepared=$wasPrepared chars=${text.length}")
-            if (AudioOut.isCurrent(ticket)) main.post(onDone)
+            // Nothing was heard because Kokoro failed: let the caller say it with another voice instead of staying silent.
+            val silent = firstAudioAt == 0L && (failedHere || speech.failed)
+            if (AudioOut.isCurrent(ticket)) main.post(if (silent && onFailed != null) onFailed else onDone)
         }
     }
 
@@ -157,6 +167,8 @@ object Kokoro {
     private class Speech(val pacer: SpeechPacer) {
         val audio = LinkedBlockingQueue<FloatArray>()
         @Volatile var cancelled = false
+        /** Making the audio failed (the model couldn't load or run). */
+        @Volatile var failed = false
     }
 
     private val END = FloatArray(0)
@@ -200,6 +212,7 @@ object Kokoro {
             } catch (e: Throwable) {
                 Log.e(TAG, "speak failed", e)
                 lastError = "Speaking failed: $e"
+                speech.failed = true
             } finally {
                 speech.audio += END
                 scheduleUnload()
@@ -269,7 +282,7 @@ object Kokoro {
         } catch (e: Throwable) { // native errors included: never crash, fall back to the system voice
             Log.e(TAG, "load failed", e)
             lastError = "Loading failed: $e"
-            failed = true
+            failedAt = SystemClock.elapsedRealtime().coerceAtLeast(1L)
             null
         }
     }

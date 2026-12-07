@@ -4,6 +4,9 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Fixed (regressions from the 30 November update)
+- **Jarvis speaks again when Kokoro can't.** If Kokoro failed to load once (usually a moment of low memory while the on-device model was loaded), it stayed off until the app restarted, and in Offline mode replies were then not spoken at all. Kokoro is now tried again after a minute, a sentence it fails to say is spoken by Android's voice instead of being skipped, and Offline mode uses Android's voice when Kokoro isn't available. Harmless answers to commands that work on the lock screen (the time, volume, flashlight) are spoken again while the phone is locked; anything that may be private still waits for an unlock.
+
 ### Added
 - **The app in Hindi.** Every screen (Home, Models, Settings, setup, memories, task history, the task island and the notification buttons) is translated. Jarvis follows the phone's language, and on Android 13 and newer it can be set per app in *Settings → Apps → Jarvis → Language*. What Jarvis says aloud stays in English, because the voice speaks English only. All interface text now lives in string resources, so other languages can be added without code changes.
 - **Per-app tips.** The first time an app is in front during a task, the model gets a few short notes about how that app is laid out. WhatsApp, YouTube, Chrome, Gmail, Google Maps, Settings, Google Messages, Telegram, Spotify and the Play Store have built-in tips. Add your own in **Settings > About you > Tips for apps**, one per line as `App name: tip`. Your tips come before the built-in ones, and each app's tips are sent once per task.

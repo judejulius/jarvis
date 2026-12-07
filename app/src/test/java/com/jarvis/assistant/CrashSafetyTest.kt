@@ -21,6 +21,8 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowTextToSpeech
+import android.speech.tts.TextToSpeech
 import org.robolectric.annotation.Config
 import java.io.File
 import java.time.Duration
@@ -75,9 +77,14 @@ class CrashSafetyTest {
         assertTrue(speaker.usingKokoro)
         var done = false
         speaker.speak("Hello there.") { done = true }
-        assertTrue("onDone still fires so the conversation can continue", waitFor { done })
-        assertTrue(Kokoro.failed)
+        assertTrue(waitFor { Kokoro.failed })
         assertFalse("switches to the system voice", speaker.usingKokoro)
+        // The sentence Kokoro could not say is spoken by Android's voice instead of being skipped.
+        assertTrue(waitFor { ShadowTextToSpeech.getLastTextToSpeechInstance() != null })
+        val tts = ShadowTextToSpeech.getLastTextToSpeechInstance()
+        shadowOf(tts).onInitListener.onInit(TextToSpeech.SUCCESS)
+        assertTrue(waitFor { shadowOf(tts).lastSpokenText == "Hello there." })
+        assertTrue("onDone still fires so the conversation can continue", waitFor { done })
     }
 
     @Test
