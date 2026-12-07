@@ -110,12 +110,13 @@ object FastCommandRouter {
      */
     fun earlyAcceptDelayMs(raw: String): Long? = when (parse(raw)) {
         null -> null
-        is FastCommand.OpenApp -> 800L
+        // "Open YouTube" is very often the first step of more ("..., search for X and play the first video"), so it gets
+        // the full end-of-speech pause: acting on it after a breath cut people off mid-request.
+        is FastCommand.OpenApp, is FastCommand.OpenCamera, is FastCommand.OpenSettings -> null
         is FastCommand.Press, is FastCommand.Scroll, is FastCommand.Flashlight, is FastCommand.Media,
-        is FastCommand.Ask, is FastCommand.SetMode, is FastCommand.SetLanguage, is FastCommand.OpenSettings, is FastCommand.RuntimeControl,
-        FastCommand.Screenshot, FastCommand.LockScreen, FastCommand.OpenCamera,
-        -> 600L
-        is FastCommand.Volume -> 600L
+        is FastCommand.Ask, is FastCommand.SetMode, is FastCommand.SetLanguage, is FastCommand.RuntimeControl,
+        FastCommand.Screenshot, FastCommand.LockScreen, is FastCommand.Volume,
+        -> 1000L
         else -> null
     }
 

@@ -210,8 +210,9 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
                             enableEndpoint = true,
                             endpointConfig = EndpointConfig(
                                 rule1 = EndpointRule(false, 2.4f, 0f),
-                                rule2 = EndpointRule(true, 1.2f, 0f),
-                                rule3 = EndpointRule(false, 0f, 20f),
+                                // A pause of under two seconds is part of the sentence ("open YouTube ... and search for").
+                                rule2 = EndpointRule(true, END_OF_SPEECH_MS / 1000f, 0f),
+                                rule3 = EndpointRule(false, 0f, MAX_COMMAND_MS / 1000f),
                             ),
                         ),
                     )
@@ -545,12 +546,13 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
         }
         val ms = { s: Long -> s * 1000 / SAMPLE_RATE }
         val quietFor = ms(session.samples - session.lastChangeAt)
+        // "Open YouTube and ..." is not finished, however long the pause: the model's own end-of-speech is ignored then.
+        val continuing = endsMidSentence(text)
         val done = when {
             text.isEmpty() -> ms(session.samples) >= session.silenceTimeoutMs        // nobody spoke
-            asr.isEndpoint(session.stream) -> true                                   // model heard the end
-            quietFor >= END_OF_SPEECH_MS -> true                                     // words stopped changing
-            earlyAccept?.invoke(text)?.let { quietFor >= it } == true -> true        // a short, complete command
             ms(session.samples) >= MAX_COMMAND_MS -> true
+            !continuing && asr.isEndpoint(session.stream) -> true                    // model heard the end
+            quietFor >= silenceNeededMs(text, earlyAccept?.invoke(text)) -> true     // words stopped changing
             else -> false
         }
         if (!done) return
@@ -563,7 +565,26 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
     companion object {
         private const val TAG = "VoiceInput"
         const val SAMPLE_RATE = 16000
-        private const val END_OF_SPEECH_MS = 1300L
+        /** Quiet needed after a sentence before it is acted on. Shorter pauses happen between the steps of one request. */
+        const val END_OF_SPEECH_MS = 2000L
+        /** Quiet needed when the words so far end mid-sentence ("... and", "... then", "search for"). */
+        const val CONTINUATION_MS = 3500L
+        /** Words after which a sentence is not finished. */
+        private val CONTINUES = setOf("and", "then", "also", "plus", "but", "after", "before", "so", "to", "for", "with",
+            "the", "a", "an", "of", "in", "on", "into", "aur", "phir", "fir", "uske", "baad", "ke")
+
+        /** True when [text] stops in the middle of a sentence, so more is coming. */
+        fun endsMidSentence(text: String): Boolean = words(text).lastOrNull() in CONTINUES
+
+        /**
+         * How long the user must have been quiet before [text] is complete: longer when it ends mid-sentence, shorter for a
+         * short, complete command ([early], from the command router) that cannot be the start of something longer.
+         */
+        fun silenceNeededMs(text: String, early: Long?): Long = when {
+            endsMidSentence(text) -> CONTINUATION_MS
+            early != null -> minOf(early, END_OF_SPEECH_MS)
+            else -> END_OF_SPEECH_MS
+        }
         private const val MAX_READ_ERRORS = 10
         private const val ECHO_HOLD_MS = 1200L
         private const val SILENT_READS = 50          // 5 s of exact zeros = the microphone is blocked
@@ -619,7 +640,8 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
         private const val MIN_SPEECH_LEVEL = 0.02f
 
         private fun rms(x: FloatArray) = MicGain.rms(x)
-        private const val MAX_COMMAND_MS = 20_000L
+        /** The longest command: long enough for several steps said in one go. */
+        const val MAX_COMMAND_MS = 30_000L
 
         private val LEADING_YES = Regex("^(?i)yes[,.!?]*\\s+")
 
