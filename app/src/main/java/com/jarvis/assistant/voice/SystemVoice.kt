@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
@@ -18,6 +19,10 @@ class SystemVoice(context: Context) : VoiceEngine {
     var playbackFailed = false
         private set
     private val queued = mutableListOf<Pair<String, () -> Unit>>()
+
+    /** The language to speak in. Left unset, Android uses its default voice, which on a phone set to Hindi is a Hindi voice. */
+    @Volatile var locale: Locale? = null
+    private var appliedLocale: Locale? = null
 
     private val tts: TextToSpeech = TextToSpeech(context.applicationContext) { status ->
         main.post {
@@ -50,6 +55,10 @@ class SystemVoice(context: Context) : VoiceEngine {
             playbackFailed = false
             if (!initDone) { queued += text to onDone; return@post }
             if (!ready) { playbackFailed = true; onDone(); return@post }
+            locale?.takeIf { it != appliedLocale }?.let { wanted ->
+                appliedLocale = wanted
+                if (tts.isLanguageAvailable(wanted) >= TextToSpeech.LANG_AVAILABLE) tts.language = wanted
+            }
             val id = UUID.randomUUID().toString()
             pending[id] = onDone
             if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.ERROR) finish(id, failed = true)

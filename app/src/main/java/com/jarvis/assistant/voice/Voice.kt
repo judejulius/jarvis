@@ -5,6 +5,7 @@ import com.jarvis.assistant.CLOUD_VOICES
 import com.jarvis.assistant.Settings
 import com.jarvis.assistant.ai.AiMode
 import com.jarvis.assistant.ai.Endpoints
+import com.jarvis.assistant.persona.ReplyLanguage
 
 interface VoiceEngine {
     /** Speak [text], replacing anything currently being said. [onDone] runs on the main thread. */
@@ -87,6 +88,8 @@ class Speaker(context: Context, private val offlineOnly: Boolean = false) {
         speakingWithKokoro = false
         speakingWithSystem = true
         measurable = false
+        // Replies are in English, so read them with an English voice whatever the phone's language is.
+        system.locale = java.util.Locale.forLanguageTag(ReplyLanguage.englishTag())
         system.speak(text, onDone)
     }
 

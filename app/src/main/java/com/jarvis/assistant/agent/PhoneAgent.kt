@@ -10,6 +10,7 @@ import com.jarvis.assistant.ai.Endpoints
 import com.jarvis.assistant.ai.ModelGate
 import com.jarvis.assistant.ai.SettingsModelGate
 import com.jarvis.assistant.ai.TaskKind
+import com.jarvis.assistant.persona.ReplyLanguage
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -244,6 +245,7 @@ class PhoneAgent(
         val memory = gate.memoryContext(task, profile)
         return buildString {
             append("Current date/time: $now.\n")
+            append(ReplyLanguage.instruction(settings.speechLanguage)).append(" This applies to finish summaries and ask_user questions.\n")
             if (notes.isNotEmpty()) append("User notes:\n$notes\n")
             if (memory.isNotEmpty()) append(memory).append('\n')
             append('\n')

@@ -150,6 +150,11 @@ class FastCommandRouterTest {
         assertEquals(FastCommand.SetLanguage("hi"), p("hindi mode"))
         assertEquals(FastCommand.SetLanguage("hi"), p("listen in hindi"))
         assertEquals(FastCommand.SetLanguage("en"), p("english mode"))
+        assertEquals(FastCommand.SetLanguage("en"), p("speak in english"))
+        assertEquals(FastCommand.SetLanguage("hi"), p("hindi mein bolo"))
+        // Only an explicit request switches the language.
+        assertNull(p("hindi mein"))
+        assertNull(p("english me"))
         assertNull(p("hindi"))
     }
 

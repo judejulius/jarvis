@@ -42,6 +42,7 @@ import com.jarvis.assistant.memory.MemoryStore
 import com.jarvis.assistant.persona.DailyGreeting
 import com.jarvis.assistant.persona.GreetingStore
 import com.jarvis.assistant.persona.Persona
+import com.jarvis.assistant.persona.ReplyLanguage
 import com.jarvis.assistant.runtime.EmbeddedRuntime
 import com.jarvis.assistant.tasks.Interrupt
 import com.jarvis.assistant.tasks.TaskHistory
@@ -444,7 +445,7 @@ class JarvisService : Service() {
     /** Offline English recognition, unless the user chose Hindi/Hinglish (then Google's recognizer is used). */
     private val useOfflineAsr get() = voice.canTranscribe && settings.speechLanguage == "en"
 
-    private fun googleLanguage(): String? = if (settings.speechLanguage == "hi") "hi-IN" else null
+    private fun googleLanguage(): String = ReplyLanguage.recognizerTag(settings.speechLanguage)
 
     private fun onHeard(text: String?, followUp: Boolean = false, interrupted: Boolean = false) {
         if (state != State.LISTENING_COMMAND) return
@@ -537,7 +538,7 @@ class JarvisService : Service() {
                 val memory = aiRouter.memoryContext(task, profile)
                 val message = if (memory.isEmpty()) task else "$memory\n\n$task"
 
-                val session = Llm.newSession(config, CHAT_PROMPT, emptyList())
+                val session = Llm.newSession(config, chatPrompt(settings.speechLanguage), emptyList())
 
                 session.seedHistory(earlier)
                 activeSession = session
@@ -603,7 +604,7 @@ class JarvisService : Service() {
             Thread({
                 try {
                     if (runtime.ensureRunning(20_000)) {
-                        LocalWarmup.warmAsync(runtime, RuntimeConfig.MODEL_NAME, CHAT_PROMPT)
+                        LocalWarmup.warmAsync(runtime, RuntimeConfig.MODEL_NAME, chatPrompt(settings.speechLanguage))
                     }
                 } finally {
                     prestarting = false
@@ -1186,8 +1187,9 @@ class JarvisService : Service() {
         private const val RETRY_LEARN_MS = 20_000L
         private const val TRIM_RUNNING_CRITICAL = 15 // ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
 
-        private const val CHAT_PROMPT = "You are Jarvis, a helpful Android phone assistant. " +
-            "Reply naturally and concisely in the user's language, including Hindi or Hinglish. " +
+        /** The chat model's system prompt. It changes only with the language setting, so it stays cacheable. */
+        fun chatPrompt(speechLanguage: String) = "You are Jarvis, a helpful Android phone assistant. " +
+            "Reply naturally and concisely. ${ReplyLanguage.instruction(speechLanguage)} " +
             "You are in conversation mode and cannot operate the phone in this mode. " +
             "Never claim you performed a phone action."
 
