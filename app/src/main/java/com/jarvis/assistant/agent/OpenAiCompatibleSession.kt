@@ -211,7 +211,11 @@ class OpenAiCompatibleSession(
     private fun execute(stream: Boolean): okhttp3.Response {
         val gemini = GeminiModels.isGemini(config)
         if (gemini && GeminiModels.isAuto(model)) model = GeminiModels.resolve(http, config)
+        // A model that hit its limit earlier (today's allowance, or this minute's) is skipped, not asked again.
+        else if (gemini && GeminiModels.isLimited(config, model)) runCatching { GeminiModels.alternative(http, config, model) }.getOrNull()?.let { model = it }
         var retried = false
+        var switches = 0
+        var waits = 0
         while (true) {
             val bodyText = buildBody(stream).toString()
             Log.i("JarvisTiming", "request provider=${config.preset.label} model=$model stream=$stream local=$onPhone promptChars=${bodyText.length}")
@@ -237,7 +241,49 @@ class OpenAiCompatibleSession(
                     continue
                 }
             }
+            if (response.code == 429) {
+                val body = runCatching { response.peekBody(64 * 1024).string() }.getOrDefault("")
+                val limit = GeminiModels.parseLimit(body, response.header("Retry-After"))
+                if (gemini && switches < MAX_MODEL_SWITCHES) {
+                    // Each Gemini model has its own allowance: move to another one instead of stopping.
+                    GeminiModels.markLimited(config, model, if (limit.perDay) GeminiModels.untilDailyReset() else limit.retryAfterMs ?: 60_000L)
+                    val other = runCatching { GeminiModels.alternative(http, config, model) }.getOrNull()
+                    if (other != null) {
+                        response.close()
+                        Log.w("JarvisAPI", "Gemini model $model hit its limit; using $other")
+                        status?.invoke("$model reached its limit, switching to $other…")
+                        model = other
+                        switches++
+                        continue
+                    }
+                }
+                val wait = limit.retryAfterMs ?: DEFAULT_RATE_WAIT_MS
+                if (!limit.perDay && waits == 0 && wait <= MAX_RATE_WAIT_MS) {
+                    response.close()
+                    status?.invoke("Rate limit reached, trying again in ${(wait + 999) / 1000} seconds…")
+                    pause(wait)
+                    waits++
+                    continue
+                }
+                response.close()
+                throw RateLimited(
+                    if (gemini) GeminiModels.limitMessage(limit)
+                    else "${config.preset.label} is getting too many requests from your key right now. Give it a minute and try again.",
+                )
+            }
             return response
+        }
+    }
+
+    @Volatile private var status: ((String) -> Unit)? = null
+    override fun onStatus(listener: (String) -> Unit) { status = listener }
+
+    /** Waits [ms], giving up at once if the request is cancelled. */
+    private fun pause(ms: Long) {
+        val end = System.nanoTime() + ms * 1_000_000
+        while (System.nanoTime() < end) {
+            if (cancelled.get()) throw IOException("Cancelled")
+            Thread.sleep(200)
         }
     }
 
@@ -267,6 +313,11 @@ class OpenAiCompatibleSession(
 
     companion object {
         private const val KEEP_FULL_OBSERVATIONS = 3
+        /** How many other Gemini models to try when one hits its limit. */
+        private const val MAX_MODEL_SWITCHES = 3
+        /** The longest wait for a per-minute limit before giving up; the user is waiting for an answer. */
+        private const val MAX_RATE_WAIT_MS = 30_000L
+        private const val DEFAULT_RATE_WAIT_MS = 10_000L
         const val SCREEN_MARKER = "=== SCREEN"
         private val SHARED_CLIENT: OkHttpClient by lazy { OkHttpClient.Builder().build() }
 

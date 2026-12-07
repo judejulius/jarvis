@@ -33,6 +33,7 @@ import com.jarvis.assistant.agent.PhoneAgent
 import com.jarvis.assistant.agent.Llm
 import com.jarvis.assistant.agent.AgentResult
 import com.jarvis.assistant.agent.ChatSession
+import com.jarvis.assistant.agent.RateLimited
 import com.jarvis.assistant.ai.AiMode
 import com.jarvis.assistant.ai.AiRouter
 import com.jarvis.assistant.ai.Endpoints
@@ -267,7 +268,11 @@ class JarvisService : Service() {
         runtime.attach(this)
         if (!settings.embeddedRuntimeEnabled) return
         runtime.onStatus = { s -> main.post { onRuntimeStatus(s) } }
-        if (runtime.isSupported() && settings.aiMode != AiMode.OFFLINE) runtime.startDownloadIfNeeded(settings.downloadModelOnMobile)
+        // The on-device model (about 1 GB) is fetched in the background only when it is the only brain Jarvis has. With
+        // a cloud model saved it is a fallback, downloaded from Settings when wanted.
+        if (runtime.isSupported() && settings.aiMode != AiMode.OFFLINE && !aiRouter.hasCloudModel()) {
+            runtime.startDownloadIfNeeded(settings.downloadModelOnMobile)
+        }
     }
 
     private fun onRuntimeStatus(s: EmbeddedRuntime.Status) {
@@ -511,6 +516,9 @@ class JarvisService : Service() {
         }
 
         var lastError = ""
+        var limitMessage: String? = null
+        // The first model's problem is the one worth saying, not that a fallback after it wasn't ready.
+        fun note(error: String) { if (lastError.isEmpty()) lastError = error }
         for ((index, profile) in models.withIndex()) {
             if (isStale(id)) {
                 return AgentResult(false, "Cancelled.")
@@ -518,7 +526,7 @@ class JarvisService : Service() {
 
             val config = profile.toConfig()
             if (config.preset.needsKey && config.apiKey.isBlank()) {
-                lastError = "${profile.name} has no API key"
+                note("${profile.name} has no API key")
                 continue
             }
 
@@ -527,7 +535,7 @@ class JarvisService : Service() {
                 main.post { if (!isStale(id) && !destroyed) update(text) }
             }
             if (!usable) {
-                lastError = if (Endpoints.isLoopback(profile.baseUrl)) aiRouter.localFailureHint() else "${profile.name} isn't reachable"
+                note(if (Endpoints.isLoopback(profile.baseUrl)) aiRouter.localFailureHint() else "${profile.name} isn't reachable")
                 continue
             }
 
@@ -542,6 +550,7 @@ class JarvisService : Service() {
                 val message = if (memory.isEmpty()) task else "$memory\n\n$task"
 
                 val session = Llm.newSession(config, chatPrompt(settings.speechLanguage), emptyList())
+                session.onStatus { text -> main.post { if (!isStale(id) && !destroyed) update(text) } }
 
                 session.seedHistory(earlier)
                 activeSession = session
@@ -563,7 +572,7 @@ class JarvisService : Service() {
                     if (activeSession === session) activeSession = null
                 }
                 if (turn.toolCalls.isNotEmpty()) {
-                    lastError = "${profile.name} unexpectedly returned a tool call"
+                    note("${profile.name} unexpectedly returned a tool call")
                     continue
                 }
 
@@ -576,7 +585,7 @@ class JarvisService : Service() {
                 }
                 dropStreamer()
 
-                lastError = turn.stopNote ?: "${profile.name} returned an empty reply"
+                note(turn.stopNote ?: "${profile.name} returned an empty reply")
             } catch (e: Throwable) {
                 history.step(id, "The model request failed.")
                 if (isStale(id)) {
@@ -585,12 +594,13 @@ class JarvisService : Service() {
                 dropStreamer()
                 aiRouter.report(profile, false)
                 Log.e(TAG, "chat failed with ${profile.name}", e)
-                lastError = e.message ?: "Connection failed"
+                if (e is RateLimited) limitMessage = e.message
+                note(e.message ?: "Connection failed")
             }
         }
 
         return AgentResult(
-            false, "I couldn't reach any of your AI models. $lastError"
+            false, limitMessage ?: "I couldn't reach any of your AI models. $lastError"
         )
     }
 
@@ -600,7 +610,8 @@ class JarvisService : Service() {
      * make a following chat question wait. Never starts the server.
      */
     private fun warmLocalModel() {
-        if (settings.aiMode == AiMode.ONLINE) return
+        // Loading it on every "Hey Jarvis" took memory and time even when the cloud model was going to answer.
+        if (settings.aiMode == AiMode.ONLINE || !aiRouter.localFirst()) return
         // The on-device model: bring it up now if it was stopped, then warm it. Starting is safe to ask for repeatedly.
         if (settings.embeddedRuntimeEnabled && runtime.isSupported() && runtime.hasModel() && !prestarting) {
             prestarting = true

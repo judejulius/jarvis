@@ -83,14 +83,15 @@ class PhoneAgent(
         }
 
         var lastError = ""
+        var limitMessage: String? = null
         for ((index, profile) in models.withIndex()) {
             val config = profile.toConfig()
             if (config.preset.needsKey && config.apiKey.isBlank()) {
-                lastError = "${profile.name} has no API key"
+                if (lastError.isEmpty()) lastError = "${profile.name} has no API key"
                 continue
             }
             if (!gate.ready(profile, hasAlternative = index < models.lastIndex) { host.status(it) }) {
-                lastError = "${profile.name} isn't running"
+                if (lastError.isEmpty()) lastError = "${profile.name} isn't running"
                 continue
             }
             if (index > 0) host.status("${models[index - 1].name} failed, switching to ${profile.name}…")
@@ -101,16 +102,18 @@ class PhoneAgent(
                 }
                 is Outcome.ModelFailed -> {
                     gate.report(profile, false)
-                    lastError = outcome.message
+                    // The first model's problem is the one worth saying, not that a fallback wasn't ready.
+                    if (lastError.isEmpty() || outcome.limited) lastError = outcome.message
+                    if (outcome.limited) limitMessage = outcome.message
                 }
             }
         }
-        return AgentResult(false, "I couldn't reach any of your AI models. $lastError")
+        return AgentResult(false, limitMessage ?: "I couldn't reach any of your AI models. $lastError")
     }
 
     private sealed interface Outcome {
         data class Done(val result: AgentResult) : Outcome
-        data class ModelFailed(val message: String) : Outcome
+        data class ModelFailed(val message: String, val limited: Boolean = false) : Outcome
     }
 
     private fun runWith(a11y: JarvisAccessibilityService, task: String, profile: ModelProfile, config: ProviderConfig, takingOver: Boolean): Outcome {
@@ -118,6 +121,7 @@ class PhoneAgent(
         compact = Endpoints.isLoopback(config.baseUrl)
         val sessionStartedAt = android.os.SystemClock.elapsedRealtime()
         val session = Llm.newSession(config, staticPrompt(compact, settings.confirmSensitive), toolSpecs(compact, canScreenshot))
+        session.onStatus { host.status(it) }
         Log.i(TAG, "session_create=${android.os.SystemClock.elapsedRealtime() - sessionStartedAt}ms")
         host.attachSession(session)
         host.recordStep("Started phone control with $name.")
@@ -147,7 +151,8 @@ class PhoneAgent(
                     return Outcome.Done(AgentResult(false, "Okay, I stopped."))
                 }
                 Log.e(TAG, "model call failed", e)
-                return Outcome.ModelFailed("$name: ${e.message?.take(200)}")
+                return if (e is RateLimited) Outcome.ModelFailed(e.message.orEmpty(), limited = true)
+                else Outcome.ModelFailed("$name: ${e.message?.take(200)}")
             }
             Log.i(TAG, "step=$step model=${android.os.SystemClock.elapsedRealtime() - modelStartedAt}ms tool_calls=${turn.toolCalls.size}")
             userText = null

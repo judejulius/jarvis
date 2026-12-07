@@ -30,7 +30,13 @@ data class AssistantTurn(
  * One agent conversation. Each implementation keeps its history in the provider's native
  * format, which matters for providers (like Claude) whose responses must be replayed verbatim.
  */
+/** The provider refused because of its request limits; the message says so in words the user can act on. */
+class RateLimited(message: String) : java.io.IOException(message)
+
 interface ChatSession {
+    /** Progress worth showing while a request waits (a rate limit, a switch to another model). */
+    fun onStatus(listener: (String) -> Unit) {}
+
     /** Cancel an in-flight request when supported by the provider. */
     fun cancel() {}
 

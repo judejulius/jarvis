@@ -100,12 +100,9 @@ object RoutePolicy {
         val ordered = when (mode) {
             AiMode.OFFLINE -> local
             AiMode.ONLINE -> if (online) cloud + local else local.ifEmpty { cloud }
-            AiMode.AUTO -> when {
-                !online -> local.ifEmpty { cloud }
-                kind == TaskKind.AGENT -> cloud + local
-                preferLocalForChat(text) -> local + cloud
-                else -> cloud + local
-            }
+            // Online, your cloud model answers everything, as in the first versions; the on-device model is the fallback.
+            // Sending short questions to it first made Jarvis load a 1 GB model on the phone and answer slower and worse.
+            AiMode.AUTO -> if (!online) local.ifEmpty { cloud } else cloud + local
         }
         if (breaker == null) return ordered
         // A tripped breaker only demotes a provider. If everything is tripped, all of them are still tried.

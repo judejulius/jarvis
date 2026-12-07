@@ -71,8 +71,11 @@ class AiRouter(
                 status("Download the on-device model in Settings to use Offline mode.")
                 return false
             }
-            rt.startDownloadIfNeeded(settings.downloadModelOnMobile)
-            status(rt.status.detail.ifBlank { "The on-device model is still downloading." })
+            // Only download it unasked when it is the only brain Jarvis has; as a fallback it waits until it is wanted.
+            if (!hasCloudModel()) {
+                rt.startDownloadIfNeeded(settings.downloadModelOnMobile)
+                status(rt.status.detail.ifBlank { "The on-device model is still downloading." })
+            }
             return false
         }
         if (rt.health() == ServerHealth.State.OK) { rt.touch(); return true }
@@ -87,6 +90,13 @@ class AiRouter(
         status("Starting my on-device model…")
         return rt.ensureRunning()
     }
+
+    /** True when a cloud model is saved, so the on-device model is only a fallback. */
+    fun hasCloudModel(): Boolean =
+        settings.modelsInOrder().any { it.id != RuntimeConfig.BUILTIN_PROFILE_ID && !Endpoints.isLocal(it.baseUrl) }
+
+    /** Whether the on-device model is the one that will answer first, so loading it ahead of time pays off. */
+    fun localFirst(): Boolean = settings.aiMode == AiMode.OFFLINE || !Connectivity.isOnline(context) || !hasCloudModel()
 
     /** Why the local model could not be used, for the spoken error message. */
     fun localFailureHint(): String {
