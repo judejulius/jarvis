@@ -80,6 +80,8 @@
     <string name="elevenlabs_voice_hint">A voice ID from your ElevenLabs voice library. The default is George, a warm British voice.</string>
     <string name="fish_key_hint">Get a key at fish.audio → API keys.</string>
     <string name="fish_voice_hint">The ID of a voice on fish.audio (open the voice and copy the ID from its page). Leave empty for the default voice.</string>
+    <string name="gemini_voice_key_hint">Get a key at aistudio.google.com → Get API key. If you\'ve added a Gemini model, its key is used automatically.</string>
+    <string name="gemini_voice_voice_hint">A Gemini voice name, such as Charon, Kore, Puck, Fenrir, Orus or Aoede. The model can stay auto.</string>
     <string name="custom_voice_key_hint">Any server with an OpenAI-compatible /audio/speech endpoint, such as Kokoro-FastAPI on your computer. A key is optional.</string>
     <string name="custom_voice_voice_hint">The voice name your server expects.</string>
     <string name="section_assistant">Assistant</string>

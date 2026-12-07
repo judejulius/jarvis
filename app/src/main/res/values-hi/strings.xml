@@ -80,6 +80,8 @@
     <string name="elevenlabs_voice_hint">आपकी ElevenLabs वॉइस लाइब्रेरी से किसी आवाज़ की ID। डिफ़ॉल्ट George है, एक गर्मजोशी भरी ब्रिटिश आवाज़।</string>
     <string name="fish_key_hint">fish.audio → API keys पर कुंजी बनाएं।</string>
     <string name="fish_voice_hint">fish.audio पर किसी आवाज़ की ID (आवाज़ खोलें और उसके पेज से ID कॉपी करें)। डिफ़ॉल्ट आवाज़ के लिए खाली छोड़ दें।</string>
+    <string name="gemini_voice_key_hint">aistudio.google.com → Get API key पर कुंजी बनाएं। अगर आपने Gemini मॉडल जोड़ा है, तो उसकी कुंजी अपने-आप इस्तेमाल होती है।</string>
+    <string name="gemini_voice_voice_hint">Gemini की किसी आवाज़ का नाम, जैसे Charon, Kore, Puck, Fenrir, Orus या Aoede। मॉडल auto रह सकता है।</string>
     <string name="custom_voice_key_hint">OpenAI-संगत /audio/speech endpoint वाला कोई भी सर्वर, जैसे आपके कंप्यूटर पर Kokoro-FastAPI। कुंजी वैकल्पिक है।</string>
     <string name="custom_voice_voice_hint">आवाज़ का वह नाम जो आपका सर्वर मांगता है।</string>
     <string name="section_assistant">सहायक</string>

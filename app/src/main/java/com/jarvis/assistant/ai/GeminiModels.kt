@@ -56,6 +56,13 @@ object GeminiModels {
     private val cache = ConcurrentHashMap<String, Pair<String, Long>>()
     private const val CACHE_MS = 6 * 60 * 60_000L
 
+    /** The speech model already picked for [apiKey], if it was picked recently. */
+    fun cachedSpeech(apiKey: String): String? =
+        cache["tts:" + apiKey.hashCode()]?.takeIf { SystemClock.elapsedRealtime() - it.second < CACHE_MS }?.first
+
+    /** Forgets the speech model picked for [apiKey] (it stopped working). */
+    fun forgetSpeech(apiKey: String) { cache.remove("tts:" + apiKey.hashCode()) }
+
     /** Forgets the model picked for [config]'s key (it stopped working), so the next [resolve] asks Google again. */
     fun forget(config: ProviderConfig) { cache.remove(config.apiKey.hashCode().toString()) }
 
@@ -64,9 +71,40 @@ object GeminiModels {
         val cacheKey = config.apiKey.hashCode().toString()
         cache[cacheKey]?.let { (model, at) -> if (SystemClock.elapsedRealtime() - at < CACHE_MS) return model }
         // The OpenAI-compatible address ends in /openai; the model list with each model's abilities is next to it.
-        val url = config.baseUrl.trimEnd('/').removeSuffix("/openai") + "/models?pageSize=1000"
-        val request = Request.Builder().url(url).header("x-goog-api-key", config.apiKey).get().build()
-        val ids = http.newCall(request).execute().use { resp ->
+        val ids = listModels(http, config.baseUrl.trimEnd('/').removeSuffix("/openai"), config.apiKey)
+        val model = pick(ids) ?: throw IOException("None of the Gemini models for this key can chat.")
+        cache[cacheKey] = model to SystemClock.elapsedRealtime()
+        return model
+    }
+
+    /**
+     * The best speech model among [ids] ("gemini-2.5-flash-preview-tts"): stable before preview, the newest version, then
+     * Flash (quicker to start talking) before Pro.
+     */
+    fun pickSpeech(ids: List<String>): String? = ids
+        .map { it.removePrefix("models/").trim() }
+        .filter { it.startsWith("gemini-") && "tts" in it }
+        .distinct()
+        .sortedWith(
+            compareBy<String> { if ("preview" in it) 1 else 0 }
+                .thenByDescending { version(it) }
+                .thenBy { tier(it) },
+        )
+        .firstOrNull()
+
+    /** The speech model for a Gemini voice whose model is "auto". [base] is the API address (…/v1beta). */
+    fun resolveSpeech(http: OkHttpClient, base: String, apiKey: String): String {
+        val cacheKey = "tts:" + apiKey.hashCode()
+        cache[cacheKey]?.let { (model, at) -> if (SystemClock.elapsedRealtime() - at < CACHE_MS) return model }
+        val model = pickSpeech(listModels(http, base.trimEnd('/'), apiKey)) ?: throw IOException("This Gemini key has no speech model.")
+        cache[cacheKey] = model to SystemClock.elapsedRealtime()
+        return model
+    }
+
+    /** The names of the models [apiKey] can use to generate content, from the API at [base] (…/v1beta). */
+    private fun listModels(http: OkHttpClient, base: String, apiKey: String): List<String> {
+        val request = Request.Builder().url("$base/models?pageSize=1000").header("x-goog-api-key", apiKey).get().build()
+        return http.newCall(request).execute().use { resp ->
             val text = resp.body?.string().orEmpty()
             if (!resp.isSuccessful) throw IOException("Couldn't list Gemini models (HTTP ${resp.code}): ${text.take(300)}")
             val models = JSONObject(text).optJSONArray("models") ?: throw IOException("Gemini returned no models.")
@@ -75,8 +113,5 @@ object GeminiModels {
                 methods == null || (0 until methods.length()).any { methods.optString(it) == "generateContent" }
             }.map { it.optString("name") }
         }
-        val model = pick(ids) ?: throw IOException("None of the Gemini models for this key can chat.")
-        cache[cacheKey] = model to SystemClock.elapsedRealtime()
-        return model
     }
 }

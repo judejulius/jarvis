@@ -202,7 +202,7 @@ class Settings(context: Context) {
 
     /**
      * "kokoro" (natural on-device neural voice), "system" (Android text-to-speech), or the id of a
-     * cloud voice in [CLOUD_VOICES] ("openai", "elevenlabs", "fish", "custom").
+     * cloud voice in [CLOUD_VOICES] ("openai", "gemini", "elevenlabs", "fish", "custom").
      */
     var voiceEngine: String
         get() = prefs.getString("voice_engine", "kokoro")!!
@@ -222,7 +222,13 @@ class Settings(context: Context) {
         val preset = CLOUD_VOICES.first { it.id == id }
         return CloudVoiceConfig(
             id = id,
-            apiKey = prefs.getString("tts_${id}_key", "")!!.ifEmpty { if (id == "openai") openAiKeyFromModels() else "" },
+            apiKey = prefs.getString("tts_${id}_key", "")!!.ifEmpty {
+                when (id) {
+                    "openai" -> keyFromModels("openai")
+                    "gemini" -> keyFromModels("gemini")
+                    else -> ""
+                }
+            },
             model = prefs.getString("tts_${id}_model", "")!!.ifEmpty { preset.defaultModel },
             voice = prefs.getString("tts_${id}_voice", null) ?: preset.defaultVoice,
             baseUrl = if (preset.editableUrl) prefs.getString("tts_${id}_url", "")!!.ifEmpty { preset.defaultBaseUrl } else preset.defaultBaseUrl,
@@ -238,9 +244,9 @@ class Settings(context: Context) {
             .apply()
     }
 
-    /** Re-use the key of an OpenAI model the user already added, so they don't have to paste it twice. */
-    private fun openAiKeyFromModels(): String =
-        modelsInOrder().filter { it.providerId == "openai" }.firstNotNullOfOrNull { it.toConfig().apiKey.ifBlank { null } }.orEmpty()
+    /** Re-use the key of an OpenAI or Gemini model the user already added, so they don't have to paste it twice. */
+    private fun keyFromModels(provider: String): String =
+        modelsInOrder().filter { it.providerId == provider }.firstNotNullOfOrNull { it.toConfig().apiKey.ifBlank { null } }.orEmpty()
 
     // ---- Conversation ----
 
@@ -352,6 +358,12 @@ val CLOUD_VOICES = listOf(
         "openai", "OpenAI", "gpt-4o-mini-tts", "onyx", "https://api.openai.com/v1",
         keyHint = R.string.openai_key_hint,
         voiceHint = R.string.openai_voice_hint,
+    ),
+    CloudVoicePreset(
+        // Gemini's own voices. "auto" picks the newest speech model for the key; the key of a Gemini model is reused.
+        "gemini", "Google Gemini", "auto", "Charon", "https://generativelanguage.googleapis.com/v1beta",
+        keyHint = R.string.gemini_voice_key_hint,
+        voiceHint = R.string.gemini_voice_voice_hint,
     ),
     CloudVoicePreset(
         "elevenlabs", "ElevenLabs", "eleven_flash_v2_5", "JBFqnCBsd6RMkjVDRZzb", "https://api.elevenlabs.io/v1",

@@ -4,6 +4,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import com.jarvis.assistant.CloudVoiceConfig
+import com.jarvis.assistant.ai.GeminiModels
 import okhttp3.Call
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -41,6 +42,23 @@ class CloudVoice(client: OkHttpClient = OkHttpClient()) {
     fun speak(config: CloudVoiceConfig, text: String, speed: Float, onDone: () -> Unit, onFail: (String) -> Unit) {
         val ticket = AudioOut.interrupt()
         call?.cancel()
+        if (config.id == "gemini" && GeminiModels.isAuto(config.model)) {
+            val known = GeminiModels.cachedSpeech(config.apiKey)
+            if (known != null) return speak(config.copy(model = known), text, speed, onDone, onFail)
+            // The first time, ask Google which speech model the key can use (off the main thread), then speak with it.
+            worker.execute {
+                val picked = runCatching { GeminiModels.resolveSpeech(http, config.baseUrl, config.apiKey) }
+                main.post {
+                    if (!AudioOut.isCurrent(ticket)) return@post
+                    picked.onSuccess { speak(config.copy(model = it), text, speed, onDone, onFail) }.onFailure {
+                        val error = "${name(config)}: couldn't pick a speech model. ${it.message.orEmpty()}".trim()
+                        lastError = error
+                        onFail(error)
+                    }
+                }
+            }
+            return
+        }
         val (request, rate) = try {
             request(config, text, speed)
         } catch (e: Exception) {
@@ -64,13 +82,22 @@ class CloudVoice(client: OkHttpClient = OkHttpClient()) {
                 onFail(error)
             }
         }
-        main.postDelayed(timeout, FIRST_AUDIO_TIMEOUT_MS)
+        main.postDelayed(timeout, if (config.id == "gemini") GEMINI_FIRST_AUDIO_TIMEOUT_MS else FIRST_AUDIO_TIMEOUT_MS)
         worker.execute {
             val failure = try {
                 if (!AudioOut.isCurrent(ticket) || c.isCanceled()) return@execute
                 c.execute().use { response ->
                     if (!response.isSuccessful) {
                         problem(config, response.code, response.body?.string().orEmpty())
+                    } else if (config.id == "gemini") {
+                        // Gemini sends the whole clip at once, as base64 inside JSON.
+                        val (pcm, clipRate) = geminiAudio(response.body?.string().orEmpty())
+                        if (pcm.isEmpty()) "${name(config)} returned no audio."
+                        else {
+                            if (!waitingForAudio.compareAndSet(true, false) || !AudioOut.isCurrent(ticket)) return@execute
+                            play(pcm.inputStream(), clipRate ?: rate, ticket, c)
+                            null
+                        }
                     } else if (response.body?.source()?.request(2) != true) {
                         "${name(config)} returned no audio."
                     } else {
@@ -125,6 +152,19 @@ class CloudVoice(client: OkHttpClient = OkHttpClient()) {
         }
         val json = "application/json".toMediaType()
         return when (c.id) {
+            "gemini" -> {
+                val body = JSONObject()
+                    .put("contents", org.json.JSONArray().put(JSONObject().put("parts", org.json.JSONArray().put(JSONObject().put("text", text)))))
+                    .put("generationConfig", JSONObject()
+                        .put("responseModalities", org.json.JSONArray().put("AUDIO"))
+                        .put("speechConfig", JSONObject().put("voiceConfig", JSONObject()
+                            .put("prebuiltVoiceConfig", JSONObject().put("voiceName", c.voice.ifBlank { "Charon" })))))
+                Request.Builder()
+                    .url("${c.baseUrl}/models/${c.model}:generateContent")
+                    .header("x-goog-api-key", c.apiKey)
+                    .post(body.toString().toRequestBody(json))
+                    .build() to 24000
+            }
             "elevenlabs" -> {
                 val body = JSONObject()
                     .put("text", text)
@@ -169,6 +209,7 @@ class CloudVoice(client: OkHttpClient = OkHttpClient()) {
     }
 
     private fun problem(c: CloudVoiceConfig, code: Int, body: String): String {
+        if (c.id == "gemini" && code == 404) GeminiModels.forgetSpeech(c.apiKey)
         val detail = runCatching {
             val o = JSONObject(body)
             o.optJSONObject("error")?.optString("message")?.takeIf { it.isNotBlank() }
@@ -190,6 +231,23 @@ class CloudVoice(client: OkHttpClient = OkHttpClient()) {
 
     companion object {
         private const val FIRST_AUDIO_TIMEOUT_MS = 1500L
+        /** Gemini makes the whole clip before sending any of it, so its first sound comes later. */
+        private const val GEMINI_FIRST_AUDIO_TIMEOUT_MS = 8000L
+
+        /** The 16-bit PCM in a Gemini speech response, and its sample rate when the response gives one. */
+        fun geminiAudio(body: String): Pair<ByteArray, Int?> {
+            val parts = runCatching {
+                JSONObject(body).getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts")
+            }.getOrNull() ?: return ByteArray(0) to null
+            val out = java.io.ByteArrayOutputStream()
+            var rate: Int? = null
+            for (i in 0 until parts.length()) {
+                val data = parts.getJSONObject(i).optJSONObject("inlineData") ?: continue
+                rate = rate ?: Regex("""rate=(\d+)""").find(data.optString("mimeType"))?.groupValues?.get(1)?.toIntOrNull()
+                out.write(android.util.Base64.decode(data.optString("data"), android.util.Base64.DEFAULT))
+            }
+            return out.toByteArray() to rate
+        }
         private const val TAG = "CloudVoice"
         /** How gpt-4o voices are asked to sound. */
         const val JARVIS_STYLE = "Speak like a calm, composed British butler: warm, clear and concise, with a hint of dry wit."

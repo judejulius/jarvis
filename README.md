@@ -60,7 +60,7 @@ Phone assistants can answer questions, but most of them can't use your apps for 
 - **Talk naturally.** Talk over Jarvis to interrupt it, or just say "stop". After it answers, carry on without the wake word ("...and tell her I'll be late"); it remembers the last few exchanges. Say "Hey Jarvis" during a task to stop or redirect it.
 - **One-breath commands.** "Hey Jarvis, turn on the flashlight" works without waiting for a prompt. If you pause after "Hey Jarvis", it asks "Yes?".
 - **Offline speech recognition** with a streaming Zipformer model. Quiet voices, like someone across the room, are boosted automatically. Google's recognizer is used only if you skip that download.
-- **Your choice of voice.** [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) runs on the phone with 11 voices (British and American), or stream a cloud voice from **OpenAI**, **ElevenLabs**, **Fish Audio** or any OpenAI-compatible server. If a cloud voice can't be reached, Jarvis falls back to Kokoro or the phone's own voice.
+- **Your choice of voice.** [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) runs on the phone with 11 voices (British and American), or use a cloud voice from **Google Gemini** (reuses your Gemini key), **OpenAI**, **ElevenLabs**, **Fish Audio** or any OpenAI-compatible server. If a cloud voice can't be reached, Jarvis falls back to Kokoro or the phone's own voice.
 - **A voice that keeps up with the conversation.** Kokoro starts speaking after the first clause of a reply and makes each next sentence while the current one plays, so there is no silence between them. It measures how fast your phone makes speech and adjusts to it. See [Voice speed](#voice-speed).
 - Jarvis uses the phone's echo cancellation and tells its own voice apart from yours, so it doesn't interrupt itself.
 
@@ -244,7 +244,7 @@ app/src/main/java/com/jarvis/assistant/
 │   ├── SpeechChunks.kt       # cuts text into short pieces so speech starts sooner
 │   ├── SpeechPacer.kt        # sizes each piece to how fast this phone makes speech
 │   ├── Cpu.kt                # how many threads the voice model uses (the phone's fast cores)
-│   ├── CloudVoice.kt         # OpenAI, ElevenLabs, Fish Audio and OpenAI-compatible voices, streamed
+│   ├── CloudVoice.kt         # Gemini, OpenAI, ElevenLabs, Fish Audio and OpenAI-compatible voices
 │   ├── AudioOut.kt           # shared speaker output, interruption and loudness for the island
 │   ├── Voice.kt, SystemVoice.kt
 │   ├── CommandListener.kt    # Google speech recognizer fallback
