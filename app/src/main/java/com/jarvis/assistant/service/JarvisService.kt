@@ -26,6 +26,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.jarvis.assistant.R
 import com.jarvis.assistant.accessibility.JarvisAccessibilityService
+import com.jarvis.assistant.apps.YouTubeAction
 import com.jarvis.assistant.Settings
 import com.jarvis.assistant.agent.AgentHost
 import com.jarvis.assistant.agent.PhoneAgent
@@ -150,10 +151,12 @@ class JarvisService : Service() {
         if (key == "ai_mode" && !destroyed) endPrivateWork()
     }
     private val screenOff = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = endPrivateWork()
+        // The conversation (kept in memory for ten minutes) survives the screen going off, so "now search for..."
+        // after unlocking still continues the task. It is never used while the phone is locked.
+        override fun onReceive(context: Context, intent: Intent) = endPrivateWork(keepConversation = true)
     }
 
-    private fun endPrivateWork() {
+    private fun endPrivateWork(keepConversation: Boolean = false) {
         board.running().forEach { board.cancel(it.id); history.finish(it.id, "Cancelled") }
         cancelForeground()
         dropStreamer()
@@ -161,7 +164,7 @@ class JarvisService : Service() {
         voice.cancelCommand()
         interruptSpeech()
         backgroundDone.clear()
-        conversation.clear()
+        if (!keepConversation) conversation.clear()
         interruptedWork = false
         heldDelivery = null
         lastTask = null
@@ -756,7 +759,14 @@ class JarvisService : Service() {
         }
         // A bare name must not intercept built-in commands such as "offline mode" or "forget my note".
         val memoryIntent = if (explicitRoutine) null else MemoryIntentParser.parse(task)
-        val fast = if (!explicitRoutine && memoryIntent == null) FastCommandRouter.parse(task) else null
+        val parsed = if (!explicitRoutine && memoryIntent == null) FastCommandRouter.parse(task) else null
+        // "Search for X" right after "open YouTube" searches YouTube; in another app Jarvis opened, phone control searches it.
+        val searchInApp = parsed is FastCommand.WebSearch && searchesAppInFront(parsed, task)
+        val fast = when {
+            !searchInApp -> parsed
+            foregroundPackage() == YouTubeAction.packageName -> (parsed as FastCommand.WebSearch).copy(site = "youtube")
+            else -> null
+        }
         val routine = when {
             resume -> pausedRoutine?.takeIf { it.routine in routines.all() }
             memoryIntent != null || fast != null -> null
@@ -779,7 +789,7 @@ class JarvisService : Service() {
             routineRequest || memoryIntent != null -> TaskType.PHONE
             fast != null && locked && needsUnlock(fast) -> TaskType.PHONE
             fast != null -> typeOf(fast)
-            isPhoneAction(task) -> TaskType.PHONE
+            searchInApp || isPhoneAction(task) -> TaskType.PHONE
             else -> TaskType.CHAT
         }
 
@@ -922,7 +932,9 @@ class JarvisService : Service() {
                 if (phoneAction) {
                     withUi(true, AgentResult(false, "I'm still finishing the previous task. Please try again in a moment.")) {
                         if (!waitForUnlock(id)) return@withUi AgentResult(false, UNLOCK_PROMPT)
-                        PhoneAgent(settings, hostFor(id), aiRouter).run(task, earlier)
+                        // Tapping through apps doesn't count as using the phone, so without this the screen timed out
+                        // and locked part way through a longer task, which stopped it after the first steps.
+                        keepScreenOn { PhoneAgent(settings, hostFor(id), aiRouter).run(task, earlier) }
                     }
                 } else {
                     if (waitForUnlock(id)) runChatTask(task, earlier, id) else AgentResult(false, UNLOCK_PROMPT)
@@ -1020,13 +1032,15 @@ class JarvisService : Service() {
             say(line, interruptible = true) { afterReply() }
             return
         }
-        if (settings.followUp && useOfflineAsr) listen(promptIfQuiet = false, followUp = true)
+        // Follow-ups without the wake word, with offline recognition or (online, unlocked) Google's.
+        val canListen = useOfflineAsr || (!locked && settings.aiMode != AiMode.OFFLINE && android.speech.SpeechRecognizer.isRecognitionAvailable(this))
+        if (settings.followUp && canListen) listen(promptIfQuiet = false, followUp = true)
         else resumeListening()
     }
 
     private fun remember(task: String, reply: String) {
         conversation.addLast(task to reply)
-        while (conversation.size > 3) conversation.removeFirst()
+        while (conversation.size > MAX_EXCHANGES) conversation.removeFirst()
         lastExchangeAt = System.currentTimeMillis()
     }
 
@@ -1050,6 +1064,41 @@ class JarvisService : Service() {
                 else -> { voice.start(); update("Say \"${settings.wakePromptPhrase}\"") }
             }
         }
+    }
+
+    /** Runs [block] with the screen kept on (at most [PHONE_TASK_SCREEN_MS]). */
+    @Suppress("DEPRECATION")
+    private fun <T> keepScreenOn(block: () -> T): T {
+        val lock = getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK, "jarvis:task").apply { setReferenceCounted(false) }
+        lock.acquire(PHONE_TASK_SCREEN_MS)
+        try {
+            return block()
+        } finally {
+            if (lock.isHeld) lock.release()
+        }
+    }
+
+    private fun foregroundPackage(): String? =
+        runCatching { JarvisAccessibilityService.instance?.rootInActiveWindow?.packageName?.toString() }.getOrNull()
+
+    /**
+     * True when a search that names no site ("search for a CCNA course") belongs to the app in front rather than Google:
+     * YouTube is in front, or the last exchange was moments ago and left an ordinary app (not the home screen, a
+     * browser or Jarvis) open.
+     */
+    private fun searchesAppInFront(search: FastCommand.WebSearch, task: String): Boolean {
+        if (search.site != "google" || "google" in task.lowercase()) return false
+        val front = foregroundPackage() ?: return false
+        if (front == YouTubeAction.packageName) return true
+        if (System.currentTimeMillis() - lastExchangeAt > IN_APP_SEARCH_MS || conversation.isEmpty()) return false
+        if (front == packageName || front == "com.android.systemui") return false
+        val pm = packageManager
+        val home = pm.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)
+            ?.activityInfo?.packageName
+        val browser = pm.resolveActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.google.com")), PackageManager.MATCH_DEFAULT_ONLY)
+            ?.activityInfo?.packageName
+        return front != home && front != browser
     }
 
     /** Accessibility services can't act behind the lock screen, so wake the screen and wait for an unlock. */
@@ -1175,12 +1224,18 @@ class JarvisService : Service() {
         const val ACTION_STOP_TASK = "com.jarvis.assistant.STOP_TASK"
         const val ACTION_SHUTDOWN = "com.jarvis.assistant.SHUTDOWN"
         const val EXTRA_TASK = "task"
+        /** Exchanges kept so follow-ups ("now open the first video") continue the same task. */
+        private const val MAX_EXCHANGES = 6
+        /** A search that names no site, this soon after the last exchange, is about the app Jarvis left in front. */
+        private const val IN_APP_SEARCH_MS = 3 * 60_000L
         /** How long to wait for a follow-up after a reply. */
         private const val FOLLOW_UP_MS = 6000L
         /** The same sentence starting again within this time of the first is one request heard twice (a double wake-up or an echo). */
         private const val DUPLICATE_WINDOW_MS = 1200L
         /** A new screen task waits this long for the one it replaces to let go of the screen. */
         private const val UI_LOCK_WAIT_MS = 5000L
+        /** The longest a phone task keeps the screen on. */
+        private const val PHONE_TASK_SCREEN_MS = 5 * 60_000L
         /** An answer that takes longer than this gets one short acknowledgement. */
         private const val ACK_DELAY_MS = 1500L
         /** A repeated command within this time after a failed one can teach Jarvis the first (mis-heard) name. */

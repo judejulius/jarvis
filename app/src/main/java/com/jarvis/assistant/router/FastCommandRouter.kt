@@ -84,6 +84,8 @@ object FastCommandRouter {
 
     private val OPEN_A = Regex("""^(?:open|launch|start|run|go to|switch to|kholo)(?: karo| up)?(?: the)? (.+?)(?: app| application| ko)?$""")
     private val OPEN_B = Regex("""^(.+?)(?: app| application)? (?:kholo|khol do|khol de|kholna|khol dena|chalao|chala do|chalu karo|chalu kar do|open karo|open kar do|launch karo|start karo|dikhao|dikha do)$""")
+    private val ON_SCREEN = setOf("first", "second", "third", "fourth", "fifth", "last", "next", "previous", "top",
+        "video", "videos", "result", "results", "link", "links", "song", "post", "message", "chat", "email", "article", "pehla", "pehli")
     private val OPEN_BLOCKED = setOf("it", "this", "that", "something", "anything", "a", "an", "one", "up")
 
     /** Returns the command if [raw] is a complete simple command, otherwise null. */
@@ -93,6 +95,13 @@ object FastCommandRouter {
         GuideTopic.parse(t)?.let { return it }
         val words = t.split(' ')
         if (words.size > MAX_WORDS) return null
+        // Several actions in one request go to phone control as a whole. "Open YouTube and play X" is the one two-step
+        // request done directly.
+        when (MultiStep.count(raw)) {
+            1 -> Unit
+            2 -> return playYouTube(t)
+            else -> return null
+        }
         return mode(t) ?: language(t, words) ?: runtime(t)
             ?: press(t) ?: screenshotOrLock(t) ?: scroll(words)
             ?: volume(t, words) ?: flashlight(words) ?: media(words)
@@ -299,6 +308,8 @@ object FastCommandRouter {
         if (target.isEmpty() || tw.size > 4 || target in OPEN_BLOCKED) return null
         if (tw.any { it.all(Char::isDigit) }) return null
         if (" and " in " $target " || " aur " in " $target ") return null
+        // "open the first video", "open that link": something on the screen, not an app.
+        if (tw.any { it in ON_SCREEN }) return null
         return FastCommand.OpenApp(target)
     }
 

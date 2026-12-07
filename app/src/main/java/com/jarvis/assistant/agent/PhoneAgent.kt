@@ -64,7 +64,9 @@ class PhoneAgent(
         earlier = if (conversation.isEmpty()) "" else
             "Earlier in this conversation (oldest first):\n" +
                 conversation.joinToString("\n") { (asked, replied) -> "- The person asked: \"$asked\". You replied: \"$replied\"" } +
-                "\nUse this only to understand what the new request refers to. Don't redo earlier tasks.\n\n"
+                "\nUse this to understand what the new request refers to. Don't redo earlier tasks. If the new request " +
+                "continues the earlier one (for example \"search for X\" or \"open the first video\" after an app was opened), " +
+                "carry on from the current screen in that app instead of starting over.\n\n"
         val a11y = JarvisAccessibilityService.instance
             ?: return AgentResult(false, "I can't control the phone yet. Please turn on phone control in the Jarvis app.")
         val models = gate.plan(task, TaskKind.AGENT)
