@@ -23,21 +23,38 @@ object ScreenReader {
     fun capture(service: AccessibilityService, maxElements: Int = MAX_ELEMENTS): ScreenSnapshot {
         val elements = LinkedHashMap<Int, AccessibilityNodeInfo>()
         val out = StringBuilder()
-        // The app in front; while it is opening there may be no active window for a moment, so take the top one then.
-        val apps = runCatching { service.windows }.getOrDefault(emptyList()).filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
-        val window = apps.firstOrNull { it.isActive } ?: apps.maxByOrNull { it.layer }
-            ?: return ScreenSnapshot("No application window is open yet. Wait a moment and look again.", elements, null)
-        val root = window.root ?: return ScreenSnapshot("Window unavailable.", elements, null)
-        val foreground = root.packageName?.toString()
-        if (foreground == null || foreground == service.packageName || containsSensitiveContent(root)) {
-            return ScreenSnapshot("This window is private.", elements, null)
+        // Every window, top first, as in the first versions: the app, and also the keyboard, permission prompts,
+        // "Open with" sheets and the notification shade, which are separate windows. Reading only the app window left
+        // phone control blind to them. Jarvis's own windows are skipped, and so is any window with a password field.
+        val windows = runCatching { service.windows }.getOrDefault(emptyList()).sortedByDescending { it.layer }
+        val roots = windows.mapNotNull { w ->
+            if (w.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY) return@mapNotNull null
+            val root = w.root ?: return@mapNotNull null
+            if (root.packageName?.toString() == service.packageName) return@mapNotNull null
+            Triple(w, root, containsSensitiveContent(root))
         }
+        val app = roots.firstOrNull { it.first.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.first.isActive }
+            ?: roots.firstOrNull { it.first.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+        val foreground = app?.second?.packageName?.toString()
+        if (roots.isEmpty()) return ScreenSnapshot("No window is open yet. Wait a moment and look again.", elements, null)
 
         val screen = Rect().also { service.resources.displayMetrics.let { m -> it.set(0, 0, m.widthPixels, m.heightPixels) } }
         out.append("Screen size: ${screen.width()}x${screen.height()}. Foreground app: ${foreground ?: "unknown"}\n")
-        walk(root, 0, elements, out, screen, maxElements)
-        if (elements.size >= maxElements) out.append("(more elements not shown; scroll to see more)\n")
-        return ScreenSnapshot(out.toString(), elements, foreground, window.id)
+        for ((w, root, private) in roots) {
+            out.append("-- ${windowType(w.type)} window: ${w.title ?: root.packageName} --\n")
+            if (private) { out.append("(private: this window has a password field, so its contents are not shown)\n"); continue }
+            walk(root, 0, elements, out, screen, maxElements)
+        }
+        if (elements.size >= maxElements) out.append("(more elements not shown; scroll or use look_at_screen)\n")
+        return ScreenSnapshot(out.toString(), elements, foreground, app?.first?.id)
+    }
+
+    private fun windowType(type: Int) = when (type) {
+        AccessibilityWindowInfo.TYPE_APPLICATION -> "App"
+        AccessibilityWindowInfo.TYPE_INPUT_METHOD -> "Keyboard"
+        AccessibilityWindowInfo.TYPE_SYSTEM -> "System"
+        AccessibilityWindowInfo.TYPE_SPLIT_SCREEN_DIVIDER -> "Divider"
+        else -> "Overlay"
     }
 
     private fun walk(

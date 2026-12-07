@@ -72,7 +72,7 @@ class JarvisAccessibilityService : AccessibilityService() {
         requireUnlocked()
         val seen = snapshot ?: error("Read the screen again.")
         val node = seen.elements[id] ?: error("Element unavailable.")
-        check(node.refresh() && node.isVisibleToUser && node.windowId == seen.windowId) { "The screen changed. Use the new screen list." }
+        check(node.refresh() && node.isVisibleToUser) { "The screen changed. Use the new screen list." }
         return node
     }
 
@@ -83,15 +83,15 @@ class JarvisAccessibilityService : AccessibilityService() {
     }
 
     /** Screenshot as JPEG, scaled so its width is at most [maxWidth]. Returns bytes and the scale used. */
-    @RequiresApi(34)
+    @RequiresApi(Build.VERSION_CODES.R)
     fun screenshot(maxWidth: Int = 720): Pair<ByteArray, Float> {
+        requireUnlocked()
+        check(Settings(this).allowScreenshots) { "Screenshots are turned off in Settings." }
         val latch = CountDownLatch(1)
         var result: Pair<ByteArray, Float>? = null
         var error: String? = null
-        val before = readScreen()
-        val window = before.windowId ?: error("Window unavailable.")
-        check(Settings(this).allowScreenshots)
-        takeScreenshotOfWindow(window, mainExecutor, object : TakeScreenshotCallback {
+        // The whole display, like the element list, so dialogs and the keyboard are in the picture too.
+        takeScreenshot(android.view.Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
             override fun onSuccess(shot: ScreenshotResult) {
                 val hw = Bitmap.wrapHardwareBuffer(shot.hardwareBuffer, shot.colorSpace)
                 val full = hw?.copy(Bitmap.Config.ARGB_8888, false)
@@ -110,8 +110,6 @@ class JarvisAccessibilityService : AccessibilityService() {
             }
         })
         latch.await(5, TimeUnit.SECONDS)
-        val after = readScreen()
-        check(before.windowId == after.windowId && before.text == after.text && Settings(this).allowScreenshots) { "Window changed during capture." }
         return result ?: throw IllegalStateException(error ?: "screenshot timed out")
     }
 
@@ -141,7 +139,28 @@ class JarvisAccessibilityService : AccessibilityService() {
     /** A plain tap at a screen point, for controls that ignore the accessibility click. */
     private fun tapAt(x: Float, y: Float): Boolean = gesture(Path().apply { moveTo(x, y); lineTo(x + 1, y + 1) }, 60)
 
-    private fun swipe(x1: Float, y1: Float, x2: Float, y2: Float, durationMs: Long): Boolean =
+    /** The label of the smallest listed element under the point (x, y), for checking what a tap there would press. */
+    fun labelAt(x: Float, y: Float): String {
+        val r = Rect()
+        val hit = snapshot?.elements?.values?.filter { n -> n.getBoundsInScreen(r); r.contains(x.toInt(), y.toInt()) }
+            ?.minByOrNull { n -> n.getBoundsInScreen(r); r.width().toLong() * r.height() } ?: return ""
+        return (hit.text ?: hit.contentDescription)?.toString().orEmpty()
+    }
+
+    /** Taps the screen point (x, y), for things the element list doesn't show (seen in a screenshot). */
+    fun tapPoint(x: Float, y: Float): String = if (tapAt(x, y)) "Tapped point." else "Tap failed."
+
+    fun longPress(id: Int): String {
+        val node = element(id)
+        var target: AccessibilityNodeInfo? = node
+        while (target != null && !target.isLongClickable) target = target.parent
+        if (target != null && target.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK)) return "Long-pressed [$id]."
+        val b = Rect().also { node.getBoundsInScreen(it) }
+        return if (gesture(Path().apply { moveTo(b.exactCenterX(), b.exactCenterY()); lineTo(b.exactCenterX() + 1, b.exactCenterY() + 1) }, 800))
+            "Long-pressed [$id]." else "Long press failed."
+    }
+
+    fun swipe(x1: Float, y1: Float, x2: Float, y2: Float, durationMs: Long): Boolean =
         gesture(Path().apply { moveTo(x1, y1); lineTo(x2, y2) }, durationMs)
 
     private fun gesture(path: Path, durationMs: Long): Boolean {

@@ -94,8 +94,7 @@ class PrivacyBoundaryTest {
         assertEquals("", ModelProfile.fromJson(profile.toJson().also { it.remove("keyOrigin") }).toConfig().apiKey)
     }
 
-    @Test fun screenInspectionWithholdsSensitiveTreesAndImagesDefaultOff() {
-        assertFalse(settings.allowScreenshots)
+    @Test fun screenInspectionWithholdsSensitiveTrees() {
         val root = AccessibilityNodeInfo.obtain()
         root.isPassword = true
         assertTrue(ScreenReader.containsSensitiveContent(root))

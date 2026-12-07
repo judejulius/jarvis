@@ -149,8 +149,11 @@ class OpenAiCompatibleSession(
     private fun buildBody(stream: Boolean): JSONObject = JSONObject()
         .put("model", model)
         .put("messages", JSONArray(trimmedHistory()))
-        .put("max_tokens", maxTokens())
         .apply {
+            // Only the small model on this phone gets a cap. Cloud models had none in the first versions, and Gemini 2.5
+            // counts its thinking against the cap: 512 tokens were often all spent thinking, leaving an empty reply or
+            // "Response was cut off" instead of the next action.
+            if (onPhone) put("max_tokens", maxTokens())
             if (stream) put("stream", true)
             if (tools.length() > 0) {
                 put("tools", tools)
@@ -238,12 +241,7 @@ class OpenAiCompatibleSession(
         }
     }
 
-    private fun maxTokens(): Int = when {
-        withTools && onPhone -> 320
-        withTools -> 512
-        onPhone -> 160
-        else -> 192
-    }
+    private fun maxTokens(): Int = if (withTools) 320 else 160
 
     /**
      * Screen dumps are large and only the latest one matters, so older ones are shortened before
@@ -254,7 +252,8 @@ class OpenAiCompatibleSession(
             val m = messages[i]
             m.optString("role") == "tool" || (m.optString("role") == "user" && m.opt("content") is JSONArray)
         }
-        val keep = observationIdx.takeLast(KEEP_FULL_OBSERVATIONS).toSet()
+        // A cloud model sees its last three screens in full, as in the first versions; the phone's small model one.
+        val keep = observationIdx.takeLast(if (onPhone) 1 else KEEP_FULL_OBSERVATIONS).toSet()
         return messages.mapIndexed { i, m ->
             if (i !in observationIdx || i in keep) return@mapIndexed m
             val copy = JSONObject(m.toString())
@@ -267,7 +266,7 @@ class OpenAiCompatibleSession(
     }
 
     companion object {
-        private const val KEEP_FULL_OBSERVATIONS = 1
+        private const val KEEP_FULL_OBSERVATIONS = 3
         const val SCREEN_MARKER = "=== SCREEN"
         private val SHARED_CLIENT: OkHttpClient by lazy { OkHttpClient.Builder().build() }
 

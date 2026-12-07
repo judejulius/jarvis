@@ -61,6 +61,7 @@ import com.jarvis.assistant.router.FastCommandRouter
 import com.jarvis.assistant.router.MemoryIntent
 import com.jarvis.assistant.router.MemoryIntentParser
 import com.jarvis.assistant.router.PhraseCorrector
+import com.jarvis.assistant.router.TaskRouting
 import com.jarvis.assistant.util.LatencyTrace
 import com.jarvis.assistant.voice.ReplyStreamer
 import com.jarvis.assistant.voice.Kokoro
@@ -483,16 +484,6 @@ class JarvisService : Service() {
     }
 
 
-    /** Route clear phone actions to the phone agent; ordinary conversation goes straight to the LLM. */
-    private fun isPhoneAction(task: String): Boolean {
-        val t = task.lowercase()
-        val patterns = listOf(
-            Regex("""\b(open|launch|close|exit|switch to|go to|tap|click|press|scroll|swipe|type|enter|send|text|call|dial|hang up|answer|reject|play|pause|skip|next|previous|turn on|turn off|enable|disable|increase|decrease|raise|lower|volume|brightness|screenshot|lock|unlock|navigate|share|copy|paste|set alarm|set a reminder|set reminder|set timer|change wallpaper)\b"""),
-            Regex("""(kholo|khol do|band karo|bhejo|bhej do|call karo|phone karo|lagao|laga do|bajao|chalao|chala do|on karo|off karo|badha do|kam karo|ghata do|screenshot lo|photo lo|record karo|mute karo|unmute karo|silent kar do|alarm laga|reminder laga)""")
-        )
-        return patterns.any { it.containsMatchIn(t) }
-    }
-
     /** Lightweight conversational path: no accessibility, screen observation or phone tools. */
     private fun runChatTask(
         task: String,
@@ -788,7 +779,8 @@ class JarvisService : Service() {
             routineRequest || memoryIntent != null -> TaskType.PHONE
             fast != null && locked && needsUnlock(fast) -> TaskType.PHONE
             fast != null -> typeOf(fast)
-            searchInApp || isPhoneAction(task) -> TaskType.PHONE
+            // Phone control by default, as in the first versions; plain questions and small talk go to the chat model.
+            searchInApp || !TaskRouting.isConversation(task) -> TaskType.PHONE
             else -> TaskType.CHAT
         }
 
