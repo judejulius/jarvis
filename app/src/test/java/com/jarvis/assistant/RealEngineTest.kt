@@ -121,6 +121,8 @@ class RealEngineTest {
 
     private fun runService(timeoutMs: Long, until: () -> Boolean): Boolean {
         shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>()).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
+        // Jarvis only listens when the user has switched it on; the preferences are cleared before every test.
+        Settings(ctx).switchedOn = true
         val controller = Robolectric.buildService(JarvisService::class.java).create().startCommand(0, 1)
         try {
             return waitFor(timeoutMs, until)
@@ -180,6 +182,49 @@ class RealEngineTest {
         playIntoMic(silence(1.0), say("Hey Jarvis."), silence(2.5), say("Turn on the flashlight."), silence(6.0))
         assertTrue(runService(40_000) { JarvisService.lastTask != null })
         assertTrue(JarvisService.lastTask!!, "turn on the flashlight" in JarvisService.lastTask!!.lowercase())
+    }
+
+    @Test
+    fun aRequestWithSeveralStepsAndPausesIsHeardWhole() {
+        installAll()
+        // Before: "open YouTube" was acted on 0.8 s into the first pause and the rest became a new task.
+        playIntoMic(silence(1.0), say("Hey Jarvis, open YouTube."), silence(1.3), say("Search for a CCNA one course,"),
+            silence(1.0), say("and open the first video."), silence(8.0))
+        assertTrue(runService(60_000) { JarvisService.lastTask != null })
+        val task = JarvisService.lastTask!!.lowercase()
+        assertTrue(task, "youtube" in task && "course" in task && "first video" in task)
+    }
+
+    @Test
+    fun aSentenceStoppingOnAndWaitsForTheRest() {
+        installAll()
+        playIntoMic(silence(1.0), say("Hey Jarvis, turn on the flashlight and"), silence(2.6), say("set a timer for five minutes."), silence(8.0))
+        assertTrue(runService(60_000) { JarvisService.lastTask != null })
+        val task = JarvisService.lastTask!!.lowercase()
+        assertTrue(task, "flash" in task && "timer" in task)
+    }
+
+    @Test
+    fun aLockedPhoneStillSpeaksTheTime() {
+        installAll()
+        shadowOf(ctx.getSystemService(android.app.KeyguardManager::class.java)).setKeyguardLocked(true)
+        try {
+            // The sample count is shared with earlier tests; a new utterance starts it again from zero.
+            var prev = Kokoro.lastSamplesPlayed
+            var fresh = prev == 0L
+            playIntoMic(silence(1.0), say("Hey Jarvis, what time is it?"), silence(12.0))
+            // Before: every reply was dropped while the phone was locked, even the time.
+            val spoke = runService(60_000) {
+                val now = Kokoro.lastSamplesPlayed
+                if (now < prev) fresh = true
+                prev = now
+                JarvisService.lastTask != null && fresh && now > Kokoro.SAMPLE_RATE / 2
+            }
+            println("LOCKED task=${JarvisService.lastTask} samples=${Kokoro.lastSamplesPlayed}")
+            assertTrue("the answer was spoken while locked", spoke)
+        } finally {
+            shadowOf(ctx.getSystemService(android.app.KeyguardManager::class.java)).setKeyguardLocked(false)
+        }
     }
 
     @Test
@@ -493,6 +538,8 @@ class RealEngineTest {
         installAll()
         liveMic()
         shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>()).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
+        // Jarvis only listens when the user has switched it on; the preferences are cleared before every test.
+        Settings(ctx).switchedOn = true
         val controller = Robolectric.buildService(JarvisService::class.java).create().startCommand(0, 1)
         try {
             assertTrue(waitFor(30_000) { JarvisService.status.startsWith("Say") })
@@ -517,6 +564,8 @@ class RealEngineTest {
         installAll()
         liveMic()
         shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>()).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
+        // Jarvis only listens when the user has switched it on; the preferences are cleared before every test.
+        Settings(ctx).switchedOn = true
         val controller = Robolectric.buildService(JarvisService::class.java).create().startCommand(0, 1)
         try {
             assertTrue(waitFor(30_000) { JarvisService.status.startsWith("Say") })

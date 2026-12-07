@@ -113,22 +113,6 @@ object FastCommandRouter {
             ?: typeText(raw) ?: tap(t)
     }
 
-    /**
-     * How long (ms) the user must stay quiet before the command can be run without waiting for the full end-of-speech
-     * timeout, or null when the command could still be continuing (searches, numbers, typed text).
-     */
-    fun earlyAcceptDelayMs(raw: String): Long? = when (parse(raw)) {
-        null -> null
-        // "Open YouTube" is very often the first step of more ("..., search for X and play the first video"), so it gets
-        // the full end-of-speech pause: acting on it after a breath cut people off mid-request.
-        is FastCommand.OpenApp, is FastCommand.OpenCamera, is FastCommand.OpenSettings -> null
-        is FastCommand.Press, is FastCommand.Scroll, is FastCommand.Flashlight, is FastCommand.Media,
-        is FastCommand.Ask, is FastCommand.SetMode, is FastCommand.SetLanguage, is FastCommand.RuntimeControl,
-        FastCommand.Screenshot, FastCommand.LockScreen, is FastCommand.Volume,
-        -> 1000L
-        else -> null
-    }
-
     private fun mode(t: String): FastCommand? {
         val m = MODE.matchEntire(t) ?: return null
         val explicit = "mode" in t || t.startsWith("go ") || t.startsWith("switch") || t.startsWith("use ") ||

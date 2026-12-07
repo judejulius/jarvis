@@ -187,7 +187,6 @@ class JarvisService : Service() {
         speaker = Speaker(this)
         voice = VoiceInput(this) { onWakeWord() }
         voice.customWakePhrase = settings.customWakePhrase
-        voice.earlyAccept = { text -> FastCommandRouter.earlyAcceptDelayMs(text) }
         voice.onMicProblem = { problem, _ -> onMicProblem(problem) }
         runCatching { setupRuntime() }.onFailure { Log.w(TAG, "runtime setup skipped", it) }
         google = CommandListener(this)

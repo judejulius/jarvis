@@ -65,11 +65,6 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
     /** Bumped by every start() and stop(), so a microphone thread that is still winding down can never run beside a new one. */
     @Volatile private var generation = 0
 
-    /**
-     * Given the words heard so far, returns how long (ms) the user must stay quiet before the command counts as finished,
-     * or null to wait for the normal end-of-speech timeout. Lets "open YouTube" run without waiting a full second.
-     */
-    @Volatile var earlyAccept: ((String) -> Long?)? = null
 
     /** Called on the main thread when the microphone stopped working and is being reopened (problem is "failed" or "blocked"), or "ok" once it recovered. */
     @Volatile var onMicProblem: ((problem: String, attempts: Int) -> Unit)? = null
@@ -552,7 +547,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
             text.isEmpty() -> ms(session.samples) >= session.silenceTimeoutMs        // nobody spoke
             ms(session.samples) >= MAX_COMMAND_MS -> true
             !continuing && asr.isEndpoint(session.stream) -> true                    // model heard the end
-            quietFor >= silenceNeededMs(text, earlyAccept?.invoke(text)) -> true     // words stopped changing
+            quietFor >= silenceNeededMs(text) -> true                                // words stopped changing
             else -> false
         }
         if (!done) return
@@ -577,14 +572,11 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
         fun endsMidSentence(text: String): Boolean = words(text).lastOrNull() in CONTINUES
 
         /**
-         * How long the user must have been quiet before [text] is complete: longer when it ends mid-sentence, shorter for a
-         * short, complete command ([early], from the command router) that cannot be the start of something longer.
+         * How long the user must have been quiet before [text] is complete: longer when it ends mid-sentence. Short
+         * commands get no shortcut: the recognizer writes a trailing "and" out late, so "turn on the flashlight ... and
+         * set a timer" looked complete and was cut off when they did (measured with the real speech model).
          */
-        fun silenceNeededMs(text: String, early: Long?): Long = when {
-            endsMidSentence(text) -> CONTINUATION_MS
-            early != null -> minOf(early, END_OF_SPEECH_MS)
-            else -> END_OF_SPEECH_MS
-        }
+        fun silenceNeededMs(text: String): Long = if (endsMidSentence(text)) CONTINUATION_MS else END_OF_SPEECH_MS
         private const val MAX_READ_ERRORS = 10
         private const val ECHO_HOLD_MS = 1200L
         private const val SILENT_READS = 50          // 5 s of exact zeros = the microphone is blocked

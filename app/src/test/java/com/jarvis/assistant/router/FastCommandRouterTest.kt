@@ -202,13 +202,4 @@ class FastCommandRouterTest {
         assertEquals(FastCommand.OpenApp("door"), p("open the door"))
     }
 
-    @Test fun earlyAcceptOnlyForClosedCommands() {
-        // "Open YouTube" is often the first step of a longer request, so it waits for the full pause.
-        assertNull(FastCommandRouter.earlyAcceptDelayMs("open youtube"))
-        assertEquals(1000L, FastCommandRouter.earlyAcceptDelayMs("scroll down"))
-        assertEquals(1000L, FastCommandRouter.earlyAcceptDelayMs("go back"))
-        assertNull(FastCommandRouter.earlyAcceptDelayMs("search for pizza"))
-        assertNull(FastCommandRouter.earlyAcceptDelayMs("set an alarm for 7"))
-        assertNull(FastCommandRouter.earlyAcceptDelayMs("open"))
-    }
 }
