@@ -38,13 +38,47 @@ class JarvisAccessibilityService : AccessibilityService() {
     /** The task island shown at the top of the screen while Jarvis works. */
     val island by lazy { com.jarvis.assistant.ui.TaskIsland(this) }
 
+    /** The floating bubble shown over other apps (tap to talk). */
+    val bubble by lazy { com.jarvis.assistant.ui.FloatingBubble(this) }
+
+    private val bubbleSetting = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "bubble") bubble.refresh()
+    }
+
+    /** Hides the bubble when the screen goes off and brings it back after unlocking. */
+    private val lockWatcher = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: android.content.Context, intent: Intent) {
+            // The keyguard may lock a few seconds after the screen goes off, so the bubble waits for an unlock.
+            bubble.awaitingUnlock = intent.action == Intent.ACTION_SCREEN_OFF
+            bubble.refresh()
+        }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        getSharedPreferences("jarvis", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(bubbleSetting)
+        androidx.core.content.ContextCompat.registerReceiver(
+            this, lockWatcher,
+            android.content.IntentFilter().apply { addAction(Intent.ACTION_SCREEN_OFF); addAction(Intent.ACTION_USER_PRESENT) },
+            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+    }
+
     override fun onServiceConnected() {
         instance = this
         // An enabled accessibility service is a good moment to make sure the listener is running.
         if (Settings(this).wakeWordEnabled) runCatching { JarvisService.startIfSwitchedOn(this) }
+        bubble.foreground = foregroundApp()
+        bubble.refresh()
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        // A new screen or app: the bubble hides inside Jarvis and shows elsewhere.
+        if ((event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) &&
+            Settings(this).showBubble) {
+            val app = foregroundApp()
+            if (app != null && app != bubble.foreground) { bubble.foreground = app; bubble.refresh() }
+        }
         val pending = review ?: return
         if (event?.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED &&
             event.windowId == pending.node.windowId && event.source == pending.node) pending.clicked.countDown()
@@ -53,9 +87,18 @@ class JarvisAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         runCatching { island.hide() }
+        runCatching { bubble.hide() }
+        runCatching { getSharedPreferences("jarvis", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(bubbleSetting) }
+        runCatching { unregisterReceiver(lockWatcher) }
         if (instance === this) instance = null
         super.onDestroy()
     }
+
+    /** The package of the app window that has focus (not the keyboard, the shade or an overlay). */
+    private fun foregroundApp(): String? = runCatching {
+        windows.firstOrNull { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION && it.isFocused }
+            ?.root?.packageName?.toString()
+    }.getOrNull()
 
     // ---- Observation ----
 

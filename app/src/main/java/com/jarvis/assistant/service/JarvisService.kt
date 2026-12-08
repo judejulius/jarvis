@@ -302,6 +302,7 @@ class JarvisService : Service() {
         phase = Phase.OFF
         status = "Offline"
         statusListener?.invoke(status)
+        JarvisAccessibilityService.instance?.bubble?.refresh()
         cancelled = true
         taskId++
         activeSession?.cancel()
@@ -1199,6 +1200,7 @@ class JarvisService : Service() {
         }
         getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(text))
         statusListener?.invoke(text)
+        JarvisAccessibilityService.instance?.bubble?.refresh()
     }
 
     private fun createChannel() {

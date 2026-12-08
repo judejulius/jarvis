@@ -132,6 +132,20 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("island", true)
         set(v) = prefs.edit().putBoolean("island", v).apply()
 
+    /** Show the floating bubble over other apps (tap to talk). */
+    var showBubble: Boolean
+        get() = prefs.getBoolean("bubble", true)
+        set(v) = prefs.edit().putBoolean("bubble", v).apply()
+
+    /** Where the bubble was left: which side, and how far down the screen (0 top, 1 bottom). */
+    var bubbleOnLeft: Boolean
+        get() = prefs.getBoolean("bubble_left", false)
+        set(v) = prefs.edit().putBoolean("bubble_left", v).apply()
+
+    var bubbleY: Float
+        get() = prefs.getFloat("bubble_y", 0.4f)
+        set(v) = prefs.edit().putFloat("bubble_y", v).apply()
+
     var onboarded: Boolean
         get() = prefs.getBoolean("onboarded", false)
         set(v) = prefs.edit().putBoolean("onboarded", v).apply()

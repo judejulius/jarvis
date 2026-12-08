@@ -5,6 +5,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 ## [Unreleased]
 
 ### Added
+- **Floating bubble.** When you leave the Jarvis app, a small orb waits at the side of the screen over other apps. Tap it to talk (if Jarvis is off, the tap switches it on), tap again to cancel, drag it anywhere and it settles against the nearest side where you left it, and hold it to open Jarvis. It fades back after a few seconds, hides inside the Jarvis app and on the lock screen, and steps aside while phone control is working so it never sits under a tap. It is on by default and can be switched off in **Settings > About you > Show the floating bubble**. Like the task island it is drawn by phone control, so it needs no extra permission.
 - **Hide or show the task island during a task.** Jarvis's notification has a **Hide island** / **Show island** button, so the island can be switched off in the middle of a task without opening the app; the task keeps running. The island is still on by default, and the switch in **Settings** now takes effect at once, including on an island already showing. To keep within Android's three notification buttons, the first button is **Talk** while Jarvis is idle and **Stop task** while it is busy.
 
 ### Fixed (regressions from the 30 November update)

@@ -94,6 +94,8 @@ class SettingsFragment : Fragment() {
         ui.maxSteps.setText(settings.maxSteps.toString())
         ui.islandSwitch.isChecked = settings.showIsland
         ui.islandSwitch.setOnCheckedChangeListener { _, v -> settings.showIsland = v }
+        ui.bubbleSwitch.isChecked = settings.showBubble
+        ui.bubbleSwitch.setOnCheckedChangeListener { _, v -> settings.showBubble = v }
         ui.screenshotSwitch.isChecked = settings.allowScreenshots
         ui.screenshotSwitch.setOnCheckedChangeListener { _, v -> settings.allowScreenshots = v }
 

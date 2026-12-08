@@ -60,6 +60,8 @@
     <string name="app_tips_hint">Tips for apps</string>
     <string name="app_tips_example">One per line, e.g. WhatsApp: the search icon is at the top right</string>
     <string name="show_island">Show the task island at the top while Jarvis works. You can also hide or show it from Jarvis\'s notification during a task.</string>
+    <string name="show_bubble">Show the floating bubble over other apps. Tap it to talk, drag it anywhere, hold it to open Jarvis. Needs phone control.</string>
+    <string name="bubble_description">Talk to Jarvis</string>
     <string name="allow_screenshots">Let vision models see screenshots</string>
     <string name="max_steps">Max steps per task</string>
     <string name="rerun_setup">Run the setup walkthrough again</string>

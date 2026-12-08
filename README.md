@@ -96,6 +96,7 @@ Routine steps run locally on an unlocked phone. If a step fails, Jarvis tells yo
 - Each model has a **Test connection** button.
 
 ### Built for everyday use
+- **Floating bubble.** Outside the app, a small orb waits at the edge of the screen: tap it to talk, drag it anywhere, hold it to open Jarvis. It can be switched off in Settings.
 - **Dynamic Island.** A black pill just below the camera shows what Jarvis is doing. Its sound bars move with your voice while it listens, and its border lights up and moves with Jarvis's voice while it talks. Tap it to open a card with the task, live progress and buttons to stop or open the app.
 - Runs as a foreground service, and can start at boot.
 - A setup walkthrough covers permissions, phone control, battery settings and downloads.

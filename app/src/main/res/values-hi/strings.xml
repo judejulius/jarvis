@@ -60,6 +60,8 @@
     <string name="app_tips_hint">ऐप्स के लिए सुझाव</string>
     <string name="app_tips_example">हर लाइन में एक, जैसे WhatsApp: खोज का आइकन ऊपर दाईं ओर है</string>
     <string name="show_island">Jarvis के काम करते समय ऊपर टास्क आइलैंड दिखाएं। काम के दौरान इसे Jarvis की सूचना से भी छिपा या दिखा सकते हैं।</string>
+    <string name="show_bubble">दूसरे ऐप्स के ऊपर तैरता बबल दिखाएं। बोलने के लिए टैप करें, कहीं भी खींचें, Jarvis खोलने के लिए दबाकर रखें। फ़ोन कंट्रोल चाहिए।</string>
+    <string name="bubble_description">Jarvis से बात करें</string>
     <string name="allow_screenshots">विज़न मॉडल को स्क्रीनशॉट देखने दें</string>
     <string name="max_steps">हर काम के लिए ज़्यादा से ज़्यादा कदम</string>
     <string name="rerun_setup">सेटअप गाइड फिर से चलाएं</string>
