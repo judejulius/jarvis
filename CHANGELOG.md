@@ -5,7 +5,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 ## [Unreleased]
 
 ### Changed
-- **Licence.** Jarvis is now under the PolyForm Noncommercial License 1.0.0: free to use, change and share for any noncommercial purpose; commercial use needs a separate licence. Versions up to and including commit `746f3a4` stay under the MIT License. See `LICENSE` and `NOTICE`.
+- **Licence.** Jarvis is now under the GNU General Public License v3.0 (GPL-3.0-only): anyone may use, change and share it, and anyone who shares a changed version must release its source under the same licence. A separate commercial licence is available for closed-source use. Versions up to and including commit `746f3a4` stay under the MIT License. See `LICENSE` and `NOTICE`.
 
 ### Added
 - **Floating bubble.** When you leave the Jarvis app, a small orb waits at the side of the screen over other apps. Tap it to talk (if Jarvis is off, the tap switches it on), tap again to cancel, drag it anywhere and it settles against the nearest side where you left it, and hold it to open Jarvis. It fades back after a few seconds, hides inside the Jarvis app and on the lock screen, and steps aside while phone control is working so it never sits under a tap. It is on by default and can be switched off in **Settings > About you > Show the floating bubble**. Like the task island it is drawn by phone control, so it needs no extra permission.

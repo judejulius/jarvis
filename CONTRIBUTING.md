@@ -99,4 +99,4 @@ To sign releases, add these repository secrets: `KEYSTORE_BASE64` (your `.jks` f
 
 ## Licence
 
-Jarvis is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). By contributing, you agree that your contributions are licensed under the same terms, and that the copyright holder may also offer them under a separate commercial licence.
+Jarvis is licensed under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-only), and the copyright holder also offers it under a separate commercial licence (see [NOTICE](NOTICE)). By sending a contribution, you agree that it is licensed under the GPL-3.0, and you grant the copyright holder, Mohammad Joud Julius, a perpetual, worldwide, royalty-free, non-exclusive, irrevocable right to use, change and license your contribution under other terms, including commercial licences. You keep the copyright in your contribution. Only send work that you have the right to license this way.

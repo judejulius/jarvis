@@ -8,7 +8,7 @@
 
 Say *"Hey Jarvis, text Mum I'm on my way"* and Jarvis opens the app, finds the chat, drafts the message and lets you review and tap Send on your phone. It works with Claude, OpenAI, or a model running on your own computer.
 
-[![License: PolyForm Noncommercial](https://img.shields.io/badge/License-PolyForm%20Noncommercial-blue.svg)](LICENSE)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](#requirements)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 
@@ -51,7 +51,7 @@ Phone assistants can answer questions, but most of them can't use your apps for 
 - **Hands-free.** Wake word detection, speech recognition and the voice all run on the phone.
 - **Your choice of model.** Use Claude, OpenAI, Gemini, Groq or OpenRouter, or keep everything at home with LM Studio or Ollama.
 - **Works with any app.** Jarvis uses apps the way you do, so it doesn't need special integrations.
-- **Free for noncommercial use.** The source is open to read, change and share for any noncommercial purpose under the PolyForm Noncommercial licence.
+- **Open source** under the GNU GPL v3.
 
 ## Features
 
@@ -315,7 +315,11 @@ The voice and speech models aren't included in this repository. The app download
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE). Use it, change it and share it for free for anything that isn't commercial: personal use, study, hobby projects, and use by charities, schools, research and public bodies. Selling it, or using it in a paid product or service or for a business, needs a separate licence; open an issue to ask.
+Copyright (C) 2026 Mohammad Joud Julius.
+
+Jarvis is free software under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-only). You can use it, study it, change it and share it. If you share a changed version, or an app that includes Jarvis's code, you must release its source code under the same licence. It comes with no warranty.
+
+To use Jarvis in a closed-source product, or anywhere you can't follow the GPL, a separate commercial licence is available from the copyright holder; open an issue to ask.
 
 Versions up to and including commit `746f3a4` (8 December 2026) were released under the MIT License and stay available under it. See [NOTICE](NOTICE).
 
