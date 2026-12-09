@@ -8,7 +8,7 @@
 
 Say *"Hey Jarvis, text Mum I'm on my way"* and Jarvis opens the app, finds the chat, drafts the message and lets you review and tap Send on your phone. It works with Claude, OpenAI, or a model running on your own computer.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: PolyForm Noncommercial](https://img.shields.io/badge/License-PolyForm%20Noncommercial-blue.svg)](LICENSE)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](#requirements)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 
@@ -51,7 +51,7 @@ Phone assistants can answer questions, but most of them can't use your apps for 
 - **Hands-free.** Wake word detection, speech recognition and the voice all run on the phone.
 - **Your choice of model.** Use Claude, OpenAI, Gemini, Groq or OpenRouter, or keep everything at home with LM Studio or Ollama.
 - **Works with any app.** Jarvis uses apps the way you do, so it doesn't need special integrations.
-- **Open source** under the MIT licence.
+- **Free for noncommercial use.** The source is open to read, change and share for any noncommercial purpose under the PolyForm Noncommercial licence.
 
 ## Features
 
@@ -315,7 +315,9 @@ The voice and speech models aren't included in this repository. The app download
 
 ## License
 
-[MIT](LICENSE). Use it, change it and share it.
+[PolyForm Noncommercial 1.0.0](LICENSE). Use it, change it and share it for free for anything that isn't commercial: personal use, study, hobby projects, and use by charities, schools, research and public bodies. Selling it, or using it in a paid product or service or for a business, needs a separate licence; open an issue to ask.
+
+Versions up to and including commit `746f3a4` (8 December 2026) were released under the MIT License and stay available under it. See [NOTICE](NOTICE).
 
 <div align="center">
 <br />

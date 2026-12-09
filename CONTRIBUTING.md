@@ -99,4 +99,4 @@ To sign releases, add these repository secrets: `KEYSTORE_BASE64` (your `.jks` f
 
 ## Licence
 
-By contributing, you agree that your contributions will be licensed under the [MIT License](LICENSE).
+Jarvis is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). By contributing, you agree that your contributions are licensed under the same terms, and that the copyright holder may also offer them under a separate commercial licence.
