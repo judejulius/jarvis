@@ -47,7 +47,7 @@ android {
             if (keystore != null) signingConfig = signingConfigs.getByName("release")
         }
     }
-    // Lists the app's languages so Android 13+ offers Jarvis under Settings > Apps > Language.
+    // Lists the app's languages so Android 13+ offers Marcos under Settings > Apps > Language.
     androidResources {
         generateLocaleConfig = true
     }
@@ -126,7 +126,7 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // Claude (official Anthropic Java SDK)
     implementation("com.anthropic:anthropic-java:2.34.0")
-    // Kokoro voice, "Hey Jarvis" and offline speech recognition: the official sherpa-onnx Android build,
+    // Kokoro voice, "Hey Marcos" and offline speech recognition: the official sherpa-onnx Android build,
     // downloaded on the first build (too big to keep in git).
     implementation(files(sherpaAar).builtBy(fetchSherpaOnnx))
     implementation("org.apache.commons:commons-compress:1.27.1")

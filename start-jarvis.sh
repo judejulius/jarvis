@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # ==============================================================================
-# JARVIS Local Qwen Supervisor Script for Termux
+# MARCOS Local Qwen Supervisor Script for Termux
 # Starts llama-server in a managed tmux session, preventing duplicate instances.
 # ==============================================================================
 

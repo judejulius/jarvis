@@ -1,7 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # One-time setup, run inside Termux:   bash install-termux.sh
 # - installs the start/supervisor scripts into ~/.jarvis
-# - lets the Jarvis app start them (Termux "allow-external-apps")
+# - lets the Marcos app start them (Termux "allow-external-apps")
 # - makes Termux:Boot start the server after a reboot
 # Existing files are backed up with a .bak-<time> suffix before they are changed. Nothing is deleted.
 set -u
@@ -37,7 +37,7 @@ CONF
   echo "  wrote defaults (model path: ~/jarvis/models/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf)"
 fi
 
-echo "3. Let the Jarvis app start the server (allow-external-apps)"
+echo "3. Let the Marcos app start the server (allow-external-apps)"
 PROPS="$HOME/.termux/termux.properties"
 if [ -f "$PROPS" ] && grep -Eq '^[[:space:]]*allow-external-apps[[:space:]]*=[[:space:]]*true' "$PROPS"; then
   echo "  already enabled"
@@ -70,7 +70,7 @@ bash "$DEST/status.sh"
 cat <<'NEXT'
 
 Done. Two things Android asks you to do yourself:
-  a) Settings > Apps > Jarvis > Permissions > Additional permissions: allow "Run commands in Termux environment".
-  b) Settings > Battery: set both Termux and Jarvis to "Unrestricted" (and allow auto-launch / background activity on Realme).
+  a) Settings > Apps > Marcos > Permissions > Additional permissions: allow "Run commands in Termux environment".
+  b) Settings > Battery: set both Termux and Marcos to "Unrestricted" (and allow auto-launch / background activity on Realme).
 Check at any time with:  bash ~/.jarvis/status.sh
 NEXT

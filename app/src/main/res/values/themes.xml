@@ -1,5 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Theme.Jarvis" parent="Theme.Material3.Dark.NoActionBar">
+    <style name="Theme.Marcos" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/accent</item>
         <item name="colorOnPrimary">@color/on_accent</item>
         <item name="colorPrimaryContainer">@color/surface_high</item>
@@ -22,47 +22,49 @@
         <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>
     </style>
 
-    <style name="Jarvis.Section" parent="">
-        <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textSize">13sp</item>
-        <item name="android:textColor">@color/text_dim</item>
-        <item name="android:layout_marginTop">32dp</item>
+    <style name="Marcos.Section" parent="">
+        <item name="android:fontFamily">casual</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">@color/paper_yellow</item>
+        <item name="android:layout_marginTop">30dp</item>
         <item name="android:layout_marginBottom">8dp</item>
         <item name="android:layout_marginStart">4dp</item>
     </style>
 
-    <style name="Jarvis.PageTitle" parent="">
-        <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textSize">28sp</item>
+    <style name="Marcos.PageTitle" parent="">
+        <item name="android:fontFamily">casual</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">34sp</item>
         <item name="android:textColor">@color/text</item>
     </style>
 
-    <style name="Jarvis.Body" parent="">
+    <style name="Marcos.Body" parent="">
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/text_dim</item>
         <item name="android:lineSpacingExtra">3dp</item>
     </style>
 
-    <style name="Jarvis.PrimaryButton" parent="Widget.Material3.Button">
+    <style name="Marcos.PrimaryButton" parent="Widget.Material3.Button">
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textSize">15sp</item>
         <item name="android:minHeight">52dp</item>
         <item name="cornerRadius">12dp</item>
     </style>
 
-    <style name="Jarvis.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+    <style name="Marcos.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">@color/accent_faint</item>
     </style>
 
-    <style name="Jarvis.Card" parent="Widget.Material3.CardView.Outlined">
+    <style name="Marcos.Card" parent="Widget.Material3.CardView.Outlined">
         <item name="cardBackgroundColor">@color/surface</item>
         <item name="strokeColor">@color/stroke</item>
-        <item name="cardCornerRadius">14dp</item>
+        <item name="cardCornerRadius">20dp</item>
         <item name="strokeWidth">0dp</item>
         <item name="contentPadding">16dp</item>
     </style>
 
-    <style name="Jarvis.Field" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+    <style name="Marcos.Field" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxCornerRadiusTopStart">14dp</item>
         <item name="boxCornerRadiusTopEnd">14dp</item>
         <item name="boxCornerRadiusBottomStart">14dp</item>

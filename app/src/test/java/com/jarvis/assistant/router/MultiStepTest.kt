@@ -21,7 +21,7 @@ class MultiStepTest {
         assertEquals(1, MultiStep.count("turn on wifi and bluetooth"))
         assertEquals(1, MultiStep.count("search for tom and jerry"))
         assertEquals(1, MultiStep.count("call mom and dad"))
-        assertEquals(1, MultiStep.count("Hey Jarvis, open YouTube"))
+        assertEquals(1, MultiStep.count("Hey Marcos, open YouTube"))
         assertEquals(1, MultiStep.count("set a timer for 1,000 seconds"))
     }
 

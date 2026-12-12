@@ -31,10 +31,10 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * A small floating orb shown over other apps while you are not in Jarvis. Tap it to talk (it switches Jarvis on
+ * A small floating orb shown over other apps while you are not in Marcos. Tap it to talk (it switches Marcos on
  * first if it is off), tap again to cancel; drag it anywhere and it settles against the nearest side; hold it to
- * open Jarvis. It steps aside while phone control works, so it never sits under a tap, and it is hidden on the
- * lock screen and inside the Jarvis app. Turned on or off in Settings.
+ * open Marcos. It steps aside while phone control works, so it never sits under a tap, and it is hidden on the
+ * lock screen and inside the Marcos app. Turned on or off in Settings.
  *
  * Drawn as an accessibility overlay, like the task island, so it needs no extra permission. Main thread only.
  */
@@ -60,7 +60,7 @@ class FloatingBubble(private val service: AccessibilityService) {
 
     val isShowing get() = view != null
 
-    /** Shows or hides the bubble to match the setting, the app in front, the lock screen and what Jarvis is doing. */
+    /** Shows or hides the bubble to match the setting, the app in front, the lock screen and what Marcos is doing. */
     fun refresh() {
         main.removeCallbacks(refreshNow)
         main.post(refreshNow)
@@ -120,7 +120,7 @@ class FloatingBubble(private val service: AccessibilityService) {
             gravity = Gravity.TOP or Gravity.START
             x = if (settings.bubbleOnLeft) 0 else metrics.widthPixels - size
             y = (settings.bubbleY * metrics.heightPixels).toInt().coerceIn(0, maxOf(0, metrics.heightPixels - size))
-            title = "Jarvis bubble"
+            title = "Marcos bubble"
         }
         v.setOnTouchListener(Dragger(v, p))
         return try {
@@ -136,7 +136,7 @@ class FloatingBubble(private val service: AccessibilityService) {
         }
     }
 
-    /** Moves the bubble with your finger; a short touch without moving is a tap, a long one opens Jarvis. */
+    /** Moves the bubble with your finger; a short touch without moving is a tap, a long one opens Marcos. */
     private inner class Dragger(private val v: View, private val p: WindowManager.LayoutParams) : View.OnTouchListener {
         private val slop = ViewConfiguration.get(service).scaledTouchSlop
         private var downX = 0f
@@ -203,7 +203,7 @@ class FloatingBubble(private val service: AccessibilityService) {
         }
     }
 
-    /** The orb itself: a soft violet-to-blue sphere that breathes while Jarvis listens and turns grey when it is off. */
+    /** The orb itself: a soft violet-to-blue sphere that breathes while Marcos listens and turns grey when it is off. */
     class OrbView(context: Context) : View(context) {
         var mode: Phase = Phase.IDLE
             set(value) { if (field != value) { field = value; invalidate() } }
@@ -252,7 +252,7 @@ class FloatingBubble(private val service: AccessibilityService) {
         private const val RESTING_AFTER_MS = 3500L
 
         /**
-         * The bubble shows when it is switched on, the phone is unlocked, Jarvis's own app isn't in front, and phone
+         * The bubble shows when it is switched on, the phone is unlocked, Marcos's own app isn't in front, and phone
          * control isn't working (a tap aimed under the bubble would land on it).
          */
         fun shouldShow(enabled: Boolean, locked: Boolean, foreground: String?, ownPackage: String, phase: Phase): Boolean =

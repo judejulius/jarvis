@@ -1,11 +1,11 @@
 # Limitations (read this before trusting a claim)
 
 **Android**
-- No app can be guaranteed to run forever in the background. Jarvis uses a foreground service and checks the microphone and the model server before use, and recovers when it can. Battery optimisation, the Realme process manager or low memory can still stop things; the settings in INSTALL.md reduce this, they do not remove it.
-- Android 10+ blocks apps from switching Wi-Fi, Bluetooth or airplane mode directly; Jarvis opens the right settings page and says so.
+- No app can be guaranteed to run forever in the background. Marcos uses a foreground service and checks the microphone and the model server before use, and recovers when it can. Battery optimisation, the Realme process manager or low memory can still stop things; the settings in INSTALL.md reduce this, they do not remove it.
+- Android 10+ blocks apps from switching Wi-Fi, Bluetooth or airplane mode directly; Marcos opens the right settings page and says so.
 - Contact calls can use a spoken confirmation tied to the selected number. For a sensitive or ambiguous on-screen control, the person reviews and taps the control on the phone.
-- Alarms and timers are handed to your clock app; Android gives no confirmation, so Jarvis says "I've asked your clock app".
-- "Hey Jarvis" with the screen off works only while the microphone service is allowed to keep running; some phones silence it. Jarvis detects a silenced microphone and reopens it, but whether it keeps hearing you on your Realme with the screen off is a device question.
+- Alarms and timers are handed to your clock app; Android gives no confirmation, so Marcos says "I've asked your clock app".
+- "Hey Marcos" with the screen off works only while the microphone service is allowed to keep running; some phones silence it. Marcos detects a silenced microphone and reopens it, but whether it keeps hearing you on your Realme with the screen off is a device question.
 
 **Local model (Termux)**
 - Starting `llama-server` from the app needs the Termux "run commands" permission and `allow-external-apps`. Whether the **Google Play build of Termux** (yours: `googleplay.2026.10.09`) accepts these external commands on Android 16 could not be checked here. If it does not, the Termux:Boot script and `start-llama.sh` still work; the app then reports "the local model didn't start" and uses a cloud model if the internet works.
@@ -14,7 +14,7 @@
 
 **Speech**
 - Offline recognition (Kroko) and offline voice (Kokoro v0_19) are English-only. Hindi/Hinglish commands use Google's recognizer (needs the Google app, may use the internet). Replies are spoken in English. Offline Hindi would need a new recognizer and voice model; none was added because none could be tested here.
-- "Hey Jarvis" is detected offline; in Auto and Online modes the system recognizer handles Hindi commands, and follow-up listening without the wake word is turned off.
+- "Hey Marcos" is detected offline; in Auto and Online modes the system recognizer handles Hindi commands, and follow-up listening without the wake word is turned off.
 
 **Not implemented**
 - Streaming the model's answer into speech sentence by sentence (Kokoro already speaks a finished answer sentence by sentence).
@@ -38,7 +38,7 @@
 - No claim of reliability is made. The change is a hypothesis-driven fix (see ARCHITECTURE). Screen-off behaviour depends on the phone's background-microphone policy. Detection rates exist for synthetic speech only (`RealEngineTestTuning`: Kokoro voices at several volumes over added hiss); there are none for a real voice on a phone. In a noisy room a quiet voice is still missed: gain cannot separate speech from noise that is as loud as it is.
 
 **Calls and contacts**
-- Names are matched in Latin and Devanagari scripts; nicknames you use that are not in the contact list are not guessed. A call is never placed on a guess (weak matches are always confirmed). Without the call permission Jarvis opens the dialer instead. "Call connected" is claimed only if the phone-state permission lets it see the call.
+- Names are matched in Latin and Devanagari scripts; nicknames you use that are not in the contact list are not guessed. A call is never placed on a guess (weak matches are always confirmed). Without the call permission Marcos opens the dialer instead. "Call connected" is claimed only if the phone-state permission lets it see the call.
 - Calls through WhatsApp or other apps are not supported by this fast path.
 
 **Tasks**
@@ -47,10 +47,10 @@
 - If the agent asks you a question and you answer with a new command instead, the new command is read as the answer.
 
 **YouTube**
-- The first real video result is chosen from the way YouTube describes results to accessibility. If YouTube changes that, nothing is tapped and Jarvis says so. Ads, sign-in prompts and consent screens can delay or block playback; "Playing ..." is said only when sound actually starts.
+- The first real video result is chosen from the way YouTube describes results to accessibility. If YouTube changes that, nothing is tapped and Marcos says so. Ads, sign-in prompts and consent screens can delay or block playback; "Playing ..." is said only when sound actually starts.
 
 **Memory**
 - Notes, taught app names, "I mean" corrections and the last 100 task lines are stored locally. Whole conversations are **not** persisted across restarts (only the last three exchanges are kept in memory while the service runs). Cloud models get only answer-style notes unless "Let cloud AI see my memories" is on. Secrets (passwords, one-time codes, card/ID numbers) are never stored.
 
 **Speech**
-- Offline recognition and voice are still English only. For unclear speech Jarvis uses Google's alternative transcriptions (Hindi mode), your "when I say X, I mean Y" corrections, sound-alike app confirmation and fuzzy app and contact matching; the offline recognizer gives one guess only.
+- Offline recognition and voice are still English only. For unclear speech Marcos uses Google's alternative transcriptions (Hindi mode), your "when I say X, I mean Y" corrections, sound-alike app confirmation and fuzzy app and contact matching; the offline recognizer gives one guess only.

@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
+import com.jarvis.assistant.R
 import kotlin.math.min
 import kotlin.math.sin
 
@@ -41,9 +42,14 @@ class ArcReactorView @JvmOverloads constructor(
         val core = r * 0.5f
 
         val color = when (mode) {
-            Mode.OFF -> Color.rgb(58, 58, 62)
-            Mode.WORKING -> Color.rgb(217, 164, 74)
-            else -> Color.rgb(242, 242, 242)
+            Mode.OFF -> Color.rgb(63, 79, 74)
+            Mode.WORKING -> context.getColor(R.color.warn)
+            else -> context.getColor(R.color.accent)
+        }
+
+        if (mode != Mode.OFF) {
+            fill.color = withAlpha(color, if (mode == Mode.WORKING) 15 else 20)
+            canvas.drawCircle(cx, cy, core * 1.72f, fill)
         }
 
         when (mode) {

@@ -35,7 +35,7 @@ class JarvisAccessibilityService : AccessibilityService() {
     private data class ReviewedClick(val node: AccessibilityNodeInfo, val clicked: CountDownLatch = CountDownLatch(1))
     @Volatile private var review: ReviewedClick? = null
 
-    /** The task island shown at the top of the screen while Jarvis works. */
+    /** The task island shown at the top of the screen while Marcos works. */
     val island by lazy { com.jarvis.assistant.ui.TaskIsland(this) }
 
     /** The floating bubble shown over other apps (tap to talk). */
@@ -73,7 +73,7 @@ class JarvisAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        // A new screen or app: the bubble hides inside Jarvis and shows elsewhere.
+        // A new screen or app: the bubble hides inside Marcos and shows elsewhere.
         if ((event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) &&
             Settings(this).showBubble) {
             val app = foregroundApp()

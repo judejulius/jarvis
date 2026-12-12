@@ -14,8 +14,8 @@ was run on a phone.
 | Manifest, new layout, both workflows, all shell scripts | well-formed | `evidence/xml-yaml-check.log` |
 | `git diff --check` over the new commits; the patch series applies with `git am` to the previous delivery, and the cumulative patch applies to the original code | clean | this folder's `patches/` |
 
-Also checked with the real model files from GitHub: the wake-word keyword tokenization (`▁HE Y ▁JA R VI S`) equals what the model's own `bpe.model`
-produces. llama-server option names used by the runtime (`--api-key`, `--cache-ram`, `--parallel`, `--threads`, `--ctx-size`, `--port`, `--host`,
+Also checked with the model's tokenizer vocabulary from the pinned wake-word model: Marcos's keyword tokenization is `▁HE Y ▁MAR CO S`. The earlier measurements in the changelog used the previous default keyword and do not validate Marcos's recognition accuracy.
+ llama-server option names used by the runtime (`--api-key`, `--cache-ram`, `--parallel`, `--threads`, `--ctx-size`, `--port`, `--host`,
 `--no-webui`) exist in llama.cpp `b12099`'s argument parser, and the CMake options used by `scripts/build-llama-android.sh` configure on a host build.
 
 ## Not verified (needs Gradle/GitHub Actions or the phone)
@@ -24,4 +24,4 @@ produces. llama-server option names used by the runtime (`--api-key`, `--cache-r
 - The Android cross-compile of llama-server, and running it from the app's library folder.
 - The edited `SettingsFragment` and the new layout (resource linking, view-binding generation).
 - Everything on the phone: wake-word reliability and latency, the new microphone mode, Termux/embedded runtime behaviour, calls, contacts permissions, the YouTube action on your YouTube version, streamed speech timing, task interruption flows, Hindi recognition, battery and memory use.
-- **Latency before/after**: not measured. The pipeline is instrumented (`JarvisLatency` stages incl. `firstSpeech`, `JarvisTiming` model first-token time); numbers need a run on the phone.
+- **Latency before/after**: not measured. The pipeline is instrumented (`MarcosLatency` stages incl. `firstSpeech`, `MarcosTiming` model first-token time); numbers need a run on the phone.

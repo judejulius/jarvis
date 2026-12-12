@@ -1,7 +1,7 @@
 package com.jarvis.assistant.util
 
 /**
- * Measures where time goes between "Hey Jarvis" and the first spoken answer. Logs stage names and milliseconds only,
+ * Measures where time goes between "Hey Marcos" and the first spoken answer. Logs stage names and milliseconds only,
  * never what was said. One trace is active at a time; [begin] starts a new one.
  */
 class LatencyTrace(private val now: () -> Long, private val log: (String) -> Unit) {

@@ -77,7 +77,7 @@ object FastCommandRouter {
     private val SEARCH_SITE = Regex("""^(.+?) (?:on|in|par|pe|me|mein) (google|youtube)(?: search)?$""")
     private val IN_APP_WORDS = setOf("spotify", "amazon", "flipkart", "zomato", "swiggy", "instagram", "whatsapp", "telegram", "facebook", "twitter", "netflix", "hotstar", "gmail", "maps", "paytm", "phonepe", "uber", "ola")
 
-    private val TYPE_RAW = Regex("""^\W*(?:(?:hey|ok|okay)\s+jarvis\W*)?(?:please\s+)?type\s+(.+?)[\s.]*$""", RegexOption.IGNORE_CASE)
+    private val TYPE_RAW = Regex("""^\W*(?:(?:hey|ok|okay)\s+marcos\W*)?(?:please\s+)?type\s+(.+?)[\s.]*$""", RegexOption.IGNORE_CASE)
     private val TAP_A = Regex("""^(?:tap|click|press|touch|select|dabao|dabana)(?: on)?(?: the)? (.{1,30}?)(?: button| option| icon| tab)?$""")
     private val TAP_B = Regex("""^(.{1,30}?) (?:dabao|dabana|dabaiye|click karo|tap karo|press karo)$""")
     private val TAP_GENERIC = setOf("it", "this", "that", "screen", "anywhere", "here", "there", "something")
@@ -131,7 +131,7 @@ object FastCommandRouter {
         val m = LANG.matchEntire(t) ?: return null
         if (words.size == 1) return null
         // Only an explicit request switches: "hindi mode", "speak in english", "hindi mein bolo". A bare "hindi mein"
-        // heard inside other speech must not change how Jarvis listens.
+        // heard inside other speech must not change how Marcos listens.
         val explicit = "mode" in words || words.first() in LANG_VERBS || words.drop(1).any { it in LANG_VERBS || it == "karo" }
         if (!explicit) return null
         return FastCommand.SetLanguage(if (m.groupValues[1] == "english") "en" else "hi")

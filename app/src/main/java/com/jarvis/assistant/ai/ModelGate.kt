@@ -20,7 +20,7 @@ interface ModelGate {
     /** Called after each attempt so repeated failures can be skipped for a while. */
     fun report(profile: ModelProfile, ok: Boolean) {}
 
-    /** Notes the user asked Jarvis to keep that are safe to give [profile] (empty if none). */
+    /** Notes the user asked Marcos to keep that are safe to give [profile] (empty if none). */
     fun memoryContext(task: String, profile: ModelProfile): String = ""
 }
 

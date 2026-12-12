@@ -9,7 +9,7 @@ import kotlin.math.tanh
  * The plain recognition microphone has no volume control of its own: someone speaking normally a
  * metre away arrives 20 to 30 dB quieter than the speech the models were trained on, and only a
  * shout is loud enough. So the gain rests as high as the room's background noise allows, which
- * means a quiet "Hey Jarvis" is already lifted from its first sound, and it is turned down at
+ * means a quiet "Hey Marcos" is already lifted from its first sound, and it is turned down at
  * once when something loud arrives.
  *
  * Feed it the microphone in order, one block at a time, from one thread.
@@ -28,7 +28,7 @@ internal class MicGain {
 
     /**
      * Scales [x] in place and returns its loudness (RMS) before scaling. With [learn] false the
-     * noise level is left alone (Jarvis is speaking, and its own voice is not the room's noise).
+     * noise level is left alone (Marcos is speaking, and its own voice is not the room's noise).
      */
     fun process(x: FloatArray, learn: Boolean = true): Float {
         val raw = rms(x)

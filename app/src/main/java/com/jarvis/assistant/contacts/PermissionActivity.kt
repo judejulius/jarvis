@@ -8,7 +8,7 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 
 /**
- * A see-through screen that shows Android's permission dialog for contacts and calling, then closes. Jarvis opens it
+ * A see-through screen that shows Android's permission dialog for contacts and calling, then closes. Marcos opens it
  * the first time you ask it to call someone, and the "Allow contacts and calling" button in Settings opens it too.
  */
 class PermissionActivity : Activity() {

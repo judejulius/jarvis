@@ -27,11 +27,11 @@ class HomeFragment : Fragment() {
         _ui = FragmentHomeBinding.inflate(inflater, container, false)
         settings = Settings(requireContext())
         ui.powerButton.setOnClickListener {
-            if (JarvisService.running) JarvisService.stop(requireContext()) else startJarvis()
+            if (JarvisService.running) JarvisService.stop(requireContext()) else startMarcos()
             ui.root.postDelayed({ if (_ui != null) refresh() }, 400)
         }
-        ui.abortButton.setOnClickListener { if (JarvisService.running) startJarvis(JarvisService.ACTION_STOP_TASK) }
-        ui.talkButton.setOnClickListener { startJarvis(JarvisService.ACTION_LISTEN) }
+        ui.abortButton.setOnClickListener { if (JarvisService.running) startMarcos(JarvisService.ACTION_STOP_TASK) }
+        ui.talkButton.setOnClickListener { startMarcos(JarvisService.ACTION_LISTEN) }
         ui.routinesButton.setOnClickListener { startActivity(Intent(requireContext(), RoutinesActivity::class.java)) }
         ui.historyButton.setOnClickListener {
             startActivity(Intent(requireContext(), MemoryActivity::class.java).putExtra(MemoryActivity.EXTRA_HISTORY, true))
@@ -44,7 +44,7 @@ class HomeFragment : Fragment() {
             val report = CrashReporter.pending(requireContext()) ?: return@setOnClickListener
             startActivity(android.content.Intent.createChooser(
                 android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
-                    .putExtra(android.content.Intent.EXTRA_SUBJECT, "Jarvis crash report")
+                    .putExtra(android.content.Intent.EXTRA_SUBJECT, "Marcos crash report")
                     .putExtra(android.content.Intent.EXTRA_TEXT, report),
                 getString(R.string.crash_share_title),
             ))
@@ -124,13 +124,13 @@ class HomeFragment : Fragment() {
         val task = ui.commandInput.text.toString().trim()
         if (task.isEmpty()) return
         // Get out of the way so the agent can use the phone.
-        if (startJarvis(JarvisService.ACTION_RUN, task)) {
+        if (startMarcos(JarvisService.ACTION_RUN, task)) {
             ui.commandInput.setText("")
             requireActivity().moveTaskToBack(true)
         }
     }
 
-    private fun startJarvis(action: String? = null, task: String? = null): Boolean {
+    private fun startMarcos(action: String? = null, task: String? = null): Boolean {
         val started = JarvisService.start(requireContext(), action, task)
         if (!started) {
             Toast.makeText(requireContext(), getString(R.string.needs_mic), Toast.LENGTH_LONG).show()

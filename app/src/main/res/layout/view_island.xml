@@ -79,7 +79,7 @@
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:fontFamily="sans-serif-medium"
-                android:text="Jarvis"
+                android:text="Marcos"
                 android:textColor="#FFFFFF"
                 android:textSize="15sp"
                 tools:ignore="HardcodedText" />
@@ -152,7 +152,7 @@
                 android:gravity="center"
                 android:textColor="#FFFFFF"
                 android:textSize="15sp"
-                tools:text="Open Jarvis" />
+                tools:text="Open Marcos" />
         </LinearLayout>
     </LinearLayout>
 </com.jarvis.assistant.ui.IslandFrame>

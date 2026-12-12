@@ -7,7 +7,7 @@ enum class MediaAction { PLAY, PAUSE, NEXT, PREVIOUS }
 enum class QueryKind { TIME, DATE, BATTERY }
 enum class RuntimeAction { DOWNLOAD, STATUS }
 
-/** Things Jarvis can do straight away, without asking a language model. */
+/** Things Marcos can do straight away, without asking a language model. */
 sealed interface FastCommand {
     data class OpenApp(val query: String) : FastCommand
     data class OpenInstalledApp(val packageName: String) : FastCommand
@@ -47,7 +47,7 @@ sealed interface FastCommand {
     data class RuntimeControl(val action: RuntimeAction) : FastCommand
 }
 
-/** Commands about Jarvis's own memory. Only ever created from what the user said, never from model or screen text. */
+/** Commands about Marcos's own memory. Only ever created from what the user said, never from model or screen text. */
 sealed interface MemoryIntent {
     /** "When I say [phrase], open [target]." */
     data class TeachApp(val phrase: String, val target: String) : MemoryIntent

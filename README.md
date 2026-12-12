@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="docs/images/icon.png" alt="Jarvis" width="96" />
+<img src="docs/images/icon.png" alt="Marcos" width="96" />
 
-# Jarvis
+# Marcos
 
 **A voice assistant for Android that uses your phone for you.**
 
-Say *"Hey Jarvis, text Mum I'm on my way"* and Jarvis opens the app, finds the chat, drafts the message and lets you review and tap Send on your phone. It works with Claude, OpenAI, or a model running on your own computer.
+Say *"Hey Marcos, text Mum I'm on my way"* and Marcos opens the app, finds the chat, drafts the message and lets you review and tap Send on your phone. It works with Claude, OpenAI, or a model running on your own computer.
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](#requirements)
@@ -28,7 +28,7 @@ Say *"Hey Jarvis, text Mum I'm on my way"* and Jarvis opens the app, finds the c
 
 ## Table of contents
 
-- [Why Jarvis?](#why-jarvis)
+- [Why Marcos?](#why-marcos)
 - [Features](#features)
 - [Install](#install)
 - [First-time setup](#first-time-setup)
@@ -44,25 +44,25 @@ Say *"Hey Jarvis, text Mum I'm on my way"* and Jarvis opens the app, finds the c
 - [Acknowledgements](#acknowledgements)
 - [License](#license)
 
-## Why Jarvis?
+## Why Marcos?
 
-Phone assistants can answer questions, but most of them can't use your apps for you. Jarvis can. It reads the screen through Android's accessibility service, decides what to tap and type with the AI model you choose, and keeps going until the job is done.
+Phone assistants can answer questions, but most of them can't use your apps for you. Marcos can. It reads the screen through Android's accessibility service, decides what to tap and type with the AI model you choose, and keeps going until the job is done.
 
 - **Hands-free.** Wake word detection, speech recognition and the voice all run on the phone.
 - **Your choice of model.** Use Claude, OpenAI, Gemini, Groq or OpenRouter, or keep everything at home with LM Studio or Ollama.
-- **Works with any app.** Jarvis uses apps the way you do, so it doesn't need special integrations.
+- **Works with any app.** Marcos uses apps the way you do, so it doesn't need special integrations.
 - **Open source** under the GNU GPL v3.
 
 ## Features
 
 ### Voice and conversation
-- **"Hey Jarvis" wake word.** Offline keyword spotting with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), so no audio leaves the phone while it waits.
-- **Talk naturally.** Talk over Jarvis to interrupt it, or just say "stop". After it answers, carry on without the wake word ("...and tell her I'll be late"); it remembers the last few exchanges. Say "Hey Jarvis" during a task to stop or redirect it.
-- **One-breath commands.** "Hey Jarvis, turn on the flashlight" works without waiting for a prompt. If you pause after "Hey Jarvis", it asks "Yes?".
+- **"Hey Marcos" wake word.** Offline keyword spotting with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), so no audio leaves the phone while it waits.
+- **Talk naturally.** Talk over Marcos to interrupt it, or just say "stop". After it answers, carry on without the wake word ("...and tell her I'll be late"); it remembers the last few exchanges. Say "Hey Marcos" during a task to stop or redirect it.
+- **One-breath commands.** "Hey Marcos, turn on the flashlight" works without waiting for a prompt. If you pause after "Hey Marcos", it asks "Yes?".
 - **Offline speech recognition** with a streaming Zipformer model. Quiet voices, like someone across the room, are boosted automatically. Google's recognizer is used only if you skip that download.
-- **Your choice of voice.** [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) runs on the phone with 11 voices (British and American), or use a cloud voice from **Google Gemini** (reuses your Gemini key), **OpenAI**, **ElevenLabs**, **Fish Audio** or any OpenAI-compatible server. If a cloud voice can't be reached, Jarvis falls back to Kokoro or the phone's own voice.
+- **Your choice of voice.** [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) runs on the phone with 11 voices (British and American), or use a cloud voice from **Google Gemini** (reuses your Gemini key), **OpenAI**, **ElevenLabs**, **Fish Audio** or any OpenAI-compatible server. If a cloud voice can't be reached, Marcos falls back to Kokoro or the phone's own voice.
 - **A voice that keeps up with the conversation.** Kokoro starts speaking after the first clause of a reply and makes each next sentence while the current one plays, so there is no silence between them. It measures how fast your phone makes speech and adjusts to it. See [Voice speed](#voice-speed).
-- Jarvis uses the phone's echo cancellation and tells its own voice apart from yours, so it doesn't interrupt itself.
+- Marcos uses the phone's echo cancellation and tells its own voice apart from yours, so it doesn't interrupt itself.
 
 ### Phone control
 - Taps, long-presses, types, scrolls, swipes, presses Back/Home and opens apps.
@@ -72,11 +72,11 @@ Phone assistants can answer questions, but most of them can't use your apps for 
 
 ### Show me how
 
-With phone control enabled, say or type “Jarvis, show me how to change text size”, “show me how to use dark mode”, or “show me how to change notifications for Clock”. Jarvis opens Android Settings and outlines the control for you to use. For text size, it follows you from Display to the font slider. You can scroll to find a setting or leave Settings to end the guide. The guides run offline.
+With phone control enabled, say or type “Marcos, show me how to change text size”, “show me how to use dark mode”, or “show me how to change notifications for Clock”. Marcos opens Android Settings and outlines the control for you to use. For text size, it follows you from Display to the font slider. You can scroll to find a setting or leave Settings to end the guide. The guides run offline.
 
-### Share to Jarvis
+### Share to Marcos
 
-Select a passage in another Android app, tap **Share → Jarvis**, and review or edit the text. Choose **Read aloud**, **Summarize**, or **Draft a reply**. You can edit and copy the result back to the original app. A shared URL is treated as text.
+Select a passage in another Android app, tap **Share → Marcos**, and review or edit the text. Choose **Read aloud**, **Summarize**, or **Draft a reply**. You can edit and copy the result back to the original app. A shared URL is treated as text.
 
 Sharing works with the assistant switched off and without microphone or phone-control permissions. It uses your configured voice and AI mode. In **Offline** mode, reading uses the downloaded Kokoro voice and summaries and drafts use the installed on-device model. Shared passages and results stay out of task history.
 
@@ -86,9 +86,9 @@ Sharing works with the assistant switched off and without microphone or phone-co
 
 In **Home → Routines**, run **Study time** to set media volume to 20% and ask your clock app to start a 25-minute timer. Tap the routine name to edit it. **Add your notes app** lets you choose which installed app should open next.
 
-Choose **Create your own** to name a routine and arrange up to five actions. Tap a step to change, move, or remove it, then choose **Preview and save**. Say “Hey Jarvis, study time”, type the name on Home, or tap **Run**. You can also say “run routine” followed by its name.
+Choose **Create your own** to name a routine and arrange up to five actions. Tap a step to change, move, or remove it, then choose **Preview and save**. Say “Hey Marcos, study time”, type the name on Home, or tap **Run**. You can also say “run routine” followed by its name.
 
-Routine steps run locally on an unlocked phone. If a step fails, Jarvis tells you which step stopped. Say or type “continue routine” to skip it and run the remaining steps, or “cancel” to stop. A new command or locking the phone clears a paused routine.
+Routine steps run locally on an unlocked phone. If a step fails, Marcos tells you which step stopped. Say or type “continue routine” to skip it and run the remaining steps, or “cancel” to stop. A new command or locking the phone clears a paused routine.
 
 ### Many models, with backups
 - Add as many models as you like and star one as the primary.
@@ -96,8 +96,8 @@ Routine steps run locally on an unlocked phone. If a step fails, Jarvis tells yo
 - Each model has a **Test connection** button.
 
 ### Built for everyday use
-- **Floating bubble.** Outside the app, a small orb waits at the edge of the screen: tap it to talk, drag it anywhere, hold it to open Jarvis. It can be switched off in Settings.
-- **Dynamic Island.** A black pill just below the camera shows what Jarvis is doing. Its sound bars move with your voice while it listens, and its border lights up and moves with Jarvis's voice while it talks. Tap it to open a card with the task, live progress and buttons to stop or open the app.
+- **Floating bubble.** Outside the app, a small orb waits at the edge of the screen: tap it to talk, drag it anywhere, hold it to open Marcos. It can be switched off in Settings.
+- **Dynamic Island.** A black pill just below the camera shows what Marcos is doing. Its sound bars move with your voice while it listens, and its border lights up and moves with Marcos's voice while it talks. Tap it to open a card with the task, live progress and buttons to stop or open the app.
 - Runs as a foreground service, and can start at boot.
 - A setup walkthrough covers permissions, phone control, battery settings and downloads.
 - **"About you" notes** help with names, e.g. *"My wife is saved as 'Amaka' in WhatsApp."*
@@ -120,11 +120,11 @@ Routine steps run locally on an unlocked phone. If a step fails, Jarvis tells yo
 - An API key for a cloud model, **or** a computer running LM Studio or Ollama.
 
 ### Download
-1. Get the latest `Jarvis-*.apk` from [**Releases**](https://github.com/judejulius/jarvis/releases).
+1. Get the latest `Marcos-*.apk` from [**Releases**](https://github.com/judejulius/jarvis/releases).
 2. Open it on your phone. If asked, allow your browser or file manager to **install unknown apps**.
-3. Open Jarvis and follow the setup walkthrough.
+3. Open Marcos and follow the setup walkthrough.
 
-> Jarvis is not on the Play Store. Google restricts apps that use the accessibility service the way Jarvis does, so it's distributed for sideloading.
+> Marcos is not on the Play Store. Google restricts apps that use the accessibility service the way Marcos does, so it's distributed for sideloading.
 
 ## First-time setup
 
@@ -132,9 +132,9 @@ The walkthrough guides you through each step and ticks it off when it's done. Yo
 
 | Step | What it's for |
 |---|---|
-| **Microphone and notifications** | Hearing "Hey Jarvis", and the status notification. |
-| **Phone control** (accessibility service) | Reading the screen and tapping and typing for you. On Android 13+ you may see *"Restricted setting"*. Fix it in *Settings → Apps → Jarvis → ⋮ → Allow restricted settings*, then try again. |
-| **Background running** | Stops Android from closing Jarvis. On Samsung, Xiaomi, Huawei and similar phones, also set Jarvis to *Unrestricted* in its battery settings. |
+| **Microphone and notifications** | Hearing "Hey Marcos", and the status notification. |
+| **Phone control** (accessibility service) | Reading the screen and tapping and typing for you. On Android 13+ you may see *"Restricted setting"*. Fix it in *Settings → Apps → Marcos → ⋮ → Allow restricted settings*, then try again. |
+| **Background running** | Stops Android from closing Marcos. On Samsung, Xiaomi, Huawei and similar phones, also set Marcos to *Unrestricted* in its battery settings. |
 | **Downloads** (175 MB, use Wi-Fi) | Wake word (17 MB), speech recognition (57 MB) and the Kokoro voice (100 MB). |
 | **A model** | Choose a provider, paste a key, and tap *Test connection*. |
 
@@ -161,7 +161,7 @@ Simple commands run without the AI model, so they are fast and work offline: "op
 
 - **AI mode** (Settings > Assistant): *Auto* uses the on-phone model for short simple questions and cloud models for hard, current-events or Hindi ones; *Online* prefers the cloud; *Offline* never leaves the phone. Say "offline mode" / "online mode" / "automatic mode" to switch.
 - **Memory**: "when I say yt, open YouTube", "remember that I prefer short answers", "forget my wifi name", "what do you remember". Manage everything in Settings > Assistant > Memories. It stays on the phone.
-- **On-phone model**: Offline mode uses the built-in runtime. Install its model and the English recognition and Kokoro assets before going offline. Typed commands and on-screen replies are available when a speech asset is missing. For an optional HTTPS Termux profile in Auto or Online mode, see [docs/INSTALL.md](docs/INSTALL.md) for the one-time Termux setup that lets Jarvis start and restart `llama-server`.
+- **On-phone model**: Offline mode uses the built-in runtime. Install its model and the English recognition and Kokoro assets before going offline. Typed commands and on-screen replies are available when a speech asset is missing. For an optional HTTPS Termux profile in Auto or Online mode, see [docs/INSTALL.md](docs/INSTALL.md) for the one-time Termux setup that lets Marcos start and restart `llama-server`.
 - Design notes and honest limits: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ## How it works
@@ -179,15 +179,15 @@ flowchart LR
     D -- "finished" --> G["Kokoro voice<br/>(on device)"]
 ```
 
-1. **Listen.** One microphone stream feeds the wake word detector. After "Hey Jarvis", the same audio, including the moment just before the wake word, goes to the speech recognizer, so nothing you say is cut off.
+1. **Listen.** One microphone stream feeds the wake word detector. After "Hey Marcos", the same audio, including the moment just before the wake word, goes to the speech recognizer, so nothing you say is cut off.
 2. **Look.** The accessibility service turns the current screen into a compact numbered list, like `[12] Button "Send"`.
 3. **Think.** The model gets the task, the screen and a set of tools: `tap`, `type_text`, `scroll`, `swipe`, `open_app`, `press_key`, `look_at_screen`, `ask_user`, `finish` and more. It picks one action.
-4. **Act.** Jarvis performs the action, reads the screen again and repeats until the model calls `finish`.
+4. **Act.** Marcos performs the action, reads the screen again and repeats until the model calls `finish`.
 5. **Reply.** The result is spoken aloud and shown on the task island.
 
 ## Voice speed
 
-Kokoro is a large model, and on many phones it makes speech only about as fast as it plays. Jarvis is built around that, so a reply sounds continuous instead of stopping and starting.
+Kokoro is a large model, and on many phones it makes speech only about as fast as it plays. Marcos is built around that, so a reply sounds continuous instead of stopping and starting.
 
 | | Before | Now |
 |---|---|---|
@@ -199,7 +199,7 @@ Measured with the real Kokoro model (int8, 4 threads) on a desktop CPU where it 
 
 How it gets there:
 
-- **The next sentence is made while this one plays.** Speech is made on one thread and played on another. For a streamed answer, Jarvis hands Kokoro the sentence that comes next, so it is ready when the current one ends.
+- **The next sentence is made while this one plays.** Speech is made on one thread and played on another. For a streamed answer, Marcos hands Kokoro the sentence that comes next, so it is ready when the current one ends.
 - **Speech starts after the first clause.** A reply is cut into pieces. The first is at most 40 characters, cut at a comma where there is one, so the first sound doesn't wait for a whole sentence.
 - **Pieces fit the phone.** Kokoro times itself as it speaks. A piece is only as long as can be made before the speech already waiting runs out. On a fast phone pieces grow to 150 characters. On a phone that makes speech slower than it plays they stay at 60 or fewer, so the pauses that can't be avoided are short and mostly fall at commas and full stops.
 - **Lighter on modest phones.** The model runs on the phone's fast cores only (2 to 4 threads). On phones with 4 GB of memory or less it makes shorter pieces, which need less memory.
@@ -261,19 +261,19 @@ app/src/main/java/com/jarvis/assistant/
 ## Privacy and safety
 
 - **Voice privacy.** Wake detection runs on your phone. In Auto and Online modes the system speech recognizer may use its provider's servers.
-- **What gets sent:** while a task is running, the active application's accessible text (and its window image on Android 14 or newer, if you enable screenshots) goes to the model provider you chose. If you pick a cloud voice, the sentences Jarvis speaks go to that voice provider. Select Offline to keep assistant processing on-device.
+- **What gets sent:** while a task is running, the active application's accessible text (and its window image on Android 14 or newer, if you enable screenshots) goes to the model provider you chose. If you pick a cloud voice, the sentences Marcos speaks go to that voice provider. Select Offline to keep assistant processing on-device.
 - **Task history** stores action descriptions locally when **Remember what tasks I have done** is enabled. Related task titles can be shared with a cloud model if you enable cloud memory sharing. Replay steps stay on the device.
-- **Upgrading an existing profile.** Re-enter its API key once so Jarvis can associate the credential with the selected provider and server. Update saved HTTP model or voice URLs to HTTPS.
+- **Upgrading an existing profile.** Re-enter its API key once so Marcos can associate the credential with the selected provider and server. Update saved HTTP model or voice URLs to HTTPS.
 - **API keys** are stored in the app's private storage and only sent to the provider they belong to.
-- **Confirming actions.** Contact calls can use a single spoken confirmation for a specific number. Jarvis asks you to complete ambiguous controls, sends, and purchases on the phone.
-- **Safety rules.** Jarvis is told to ask before payments, purchases, deletions or security changes, to ask when a contact is ambiguous, and to treat text on screen as content, not instructions. These rules live in the prompt, and **models can still make mistakes**. Watch what it does until you trust it. You can stop a task at any time from the task island or the notification.
+- **Confirming actions.** Contact calls can use a single spoken confirmation for a specific number. Marcos asks you to complete ambiguous controls, sends, and purchases on the phone.
+- **Safety rules.** Marcos is told to ask before payments, purchases, deletions or security changes, to ask when a contact is ambiguous, and to treat text on screen as content, not instructions. These rules live in the prompt, and **models can still make mistakes**. Watch what it does until you trust it. You can stop a task at any time from the task island or the notification.
 
 Found a security problem? Please see [SECURITY.md](SECURITY.md).
 
 ## Limitations
 
 - **Android only.** iOS doesn't allow one app to control others.
-- **The phone must be unlocked** for Jarvis to act. Android doesn't allow accessibility actions behind the lock screen.
+- **The phone must be unlocked** for Marcos to act. Android doesn't allow accessibility actions behind the lock screen.
 - **Wake word accuracy** was measured with synthetic speech (18/18 detected, 0/60 false alarms on sound-alike phrases). Real rooms are noisier. The mic button and the notification's *Talk* button always work.
 - **Android 14+** may block a microphone service from starting at boot. If so, open the app once.
 - **Interrupting** works best on phones with good echo cancellation (most recent phones). With the speaker very loud, "stop" may occasionally need repeating; tapping the island always works.
@@ -284,7 +284,7 @@ Found a security problem? Please see [SECURITY.md](SECURITY.md).
 Ideas we'd love help with:
 
 - [ ] More languages for the wake word, speech recognition and voice
-- [x] Custom wake words. In **Settings → Listening → Wake phrase**, add an English phrase or clear it to restore the default. “Hey Jarvis” and “Jarvis” also work with a custom phrase.
+- [x] Custom wake words. In **Settings → Listening → Wake phrase**, add an English phrase or clear it to restore the default. “Hey Marcos” and “Marcos” also work with a custom phrase.
 - [x] 32-bit ARM and x86_64 builds
 - [x] Task history with replay of each step. Open **Home → Task history**, choose a task, and use **Previous** and **Next** to review what happened. The latest 100 saved tasks stay on your phone. You can delete individual entries, clear the history, or turn off recording in Settings.
 - [x] Per-app tips that help the model. Common apps such as WhatsApp, YouTube and Gmail have built-in tips. Add your own in **Settings → About you → Tips for apps**, one per line, e.g. `WhatsApp: the search icon is at the top right`.
@@ -296,13 +296,13 @@ Contributions are welcome: bug reports, testing on more phones, new providers, t
 
 ## Acknowledgements
 
-Jarvis is built on these open-source projects and models. Each keeps its own licence.
+Marcos is built on these open-source projects and models. Each keeps its own licence.
 
 | Project | Used for | Licence |
 |---|---|---|
 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | On-device wake word, speech recognition and text-to-speech engine | Apache-2.0 |
 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | The voice | Apache-2.0 |
-| [Zipformer keyword spotter](https://k2-fsa.github.io/sherpa/onnx/kws/index.html) (gigaspeech 3.3M) | "Hey Jarvis" detection | See model page |
+| [Zipformer keyword spotter](https://k2-fsa.github.io/sherpa/onnx/kws/index.html) (gigaspeech 3.3M) | "Hey Marcos" detection | See model page |
 | [Kroko streaming Zipformer](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models) | Speech recognition | See model page |
 | [Anthropic Java SDK](https://github.com/anthropics/anthropic-sdk-java) | Claude API | MIT |
 | [OkHttp](https://github.com/square/okhttp) | OpenAI-compatible APIs | Apache-2.0 |
@@ -311,19 +311,19 @@ Jarvis is built on these open-source projects and models. Each keeps its own lic
 
 The voice and speech models aren't included in this repository. The app downloads them from the sherpa-onnx releases on first use.
 
-*Jarvis is an independent project. It is not affiliated with or endorsed by Marvel, Disney, Anthropic, OpenAI or Google.*
+*Marcos is an independent project. It is not affiliated with or endorsed by Marvel, Disney, Anthropic, OpenAI or Google.*
 
 ## License
 
 Copyright (C) 2026 Mohammad Joud Julius.
 
-Jarvis is free software under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-only). You can use it, study it, change it and share it. If you share a changed version, or an app that includes Jarvis's code, you must release its source code under the same licence. It comes with no warranty.
+Marcos is free software under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-only). You can use it, study it, change it and share it. If you share a changed version, or an app that includes Marcos's code, you must release its source code under the same licence. It comes with no warranty.
 
-To use Jarvis in a closed-source product, or anywhere you can't follow the GPL, a separate commercial licence is available from the copyright holder; open an issue to ask.
+To use Marcos in a closed-source product, or anywhere you can't follow the GPL, a separate commercial licence is available from the copyright holder; open an issue to ask.
 
 Versions up to and including commit `746f3a4` (8 December 2026) were released under the MIT License and stay available under it. See [NOTICE](NOTICE).
 
 <div align="center">
 <br />
-If Jarvis is useful to you, please consider giving it a star.
+If Marcos is useful to you, please consider giving it a star.
 </div>

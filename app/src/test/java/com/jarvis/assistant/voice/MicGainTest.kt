@@ -19,7 +19,7 @@ class MicGainTest {
 
     private fun MicGain.quiet(seconds: Int, level: Float = 0.0003f) = repeat(seconds * 10) { process(hiss(level)) }
 
-    /** Loudness after gain of each 100 ms block of a 0.7 s phrase (about as long as "Hey Jarvis"). */
+    /** Loudness after gain of each 100 ms block of a 0.7 s phrase (about as long as "Hey Marcos"). */
     private fun MicGain.phrase(level: Float, noise: Float = 0.0003f) = List(7) { voice(level, noise).also { process(it) }.let(MicGain::rms) }
 
     @Test
@@ -71,10 +71,10 @@ class MicGainTest {
     }
 
     @Test
-    fun jarvissOwnVoiceIsNotLearntAsNoise() {
+    fun marcosOwnVoiceIsNotLearntAsNoise() {
         val gain = MicGain().apply { quiet(5) }
         val before = gain.noiseFloor
-        repeat(600) { gain.process(voice(0.03f), learn = false) } // a minute of Jarvis talking
+        repeat(600) { gain.process(voice(0.03f), learn = false) } // a minute of Marcos talking
         assertEquals(before, gain.noiseFloor, 0f)
     }
 }

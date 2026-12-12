@@ -1,6 +1,6 @@
 package com.jarvis.assistant.ai
 
-/** How Jarvis chooses between the on-phone model and cloud providers. Simple phone actions never depend on this. */
+/** How Marcos chooses between the on-phone model and cloud providers. Simple phone actions never depend on this. */
 enum class AiMode {
     /** Decide per request: local Qwen for short simple chat, cloud for hard, current-info or Hindi/Hinglish requests. */
     AUTO,

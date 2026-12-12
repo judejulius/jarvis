@@ -11,6 +11,6 @@ class BootReceiver : BroadcastReceiver() {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED || !Settings(context).startOnBoot) return
         // Newer Android versions may refuse to start a microphone service at boot; the
         // accessibility service retries once it connects.
-        runCatching { JarvisService.startIfSwitchedOn(context) }.onFailure { Log.w("Jarvis", "boot start refused", it) }
+        runCatching { JarvisService.startIfSwitchedOn(context) }.onFailure { Log.w("Marcos", "boot start refused", it) }
     }
 }

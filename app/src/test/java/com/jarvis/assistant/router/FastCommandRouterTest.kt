@@ -10,7 +10,7 @@ class FastCommandRouterTest {
 
     @Test fun opensAppsInEnglish() {
         assertEquals(FastCommand.OpenApp("youtube"), p("open YouTube"))
-        assertEquals(FastCommand.OpenApp("whatsapp"), p("Hey Jarvis, open WhatsApp."))
+        assertEquals(FastCommand.OpenApp("whatsapp"), p("Hey Marcos, open WhatsApp."))
         assertEquals(FastCommand.OpenApp("chrome"), p("please launch the chrome app"))
         assertEquals(FastCommand.OpenApp("settings"), p("open settings"))
         assertEquals(FastCommand.OpenApp("play store"), p("can you open play store please"))
@@ -133,7 +133,7 @@ class FastCommandRouterTest {
 
     @Test fun typingKeepsOriginalCase() {
         assertEquals(FastCommand.TypeText("Hello World"), p("Type Hello World."))
-        assertEquals(FastCommand.TypeText("see you at 5"), p("hey jarvis type see you at 5"))
+        assertEquals(FastCommand.TypeText("see you at 5"), p("Hey Marcos type see you at 5"))
     }
 
     @Test fun tapByLabel() {
@@ -170,7 +170,7 @@ class FastCommandRouterTest {
 
     @Test fun callingByName() {
         assertEquals(FastCommand.CallContact("mom"), p("call mom"))
-        assertEquals(FastCommand.CallContact("rahul sharma"), p("Hey Jarvis, call Rahul Sharma"))
+        assertEquals(FastCommand.CallContact("rahul sharma"), p("Hey Marcos, call Rahul Sharma"))
         assertEquals(FastCommand.CallContact("rahul"), p("rahul ko call karo"))
         assertEquals(FastCommand.CallContact("mummy"), p("mummy ko phone lagao"))
         assertEquals(FastCommand.CallContact("प्रिया"), p("प्रिया को कॉल करो"))

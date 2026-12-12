@@ -6,7 +6,7 @@ import org.junit.Test
 
 class GuideTopicTest {
     @Test fun guideRequestsStayLocal() {
-        assertEquals(FastCommand.Guide(GuideTopic.FONT_SIZE), FastCommandRouter.parse("Jarvis, show me how to make the text bigger"))
+        assertEquals(FastCommand.Guide(GuideTopic.FONT_SIZE), FastCommandRouter.parse("Marcos, show me how to make the text bigger"))
         assertEquals(FastCommand.Guide(GuideTopic.DARK_THEME), FastCommandRouter.parse("How do I turn on dark mode?"))
         assertEquals(FastCommand.Guide(GuideTopic.NOTIFICATIONS, "clock"),
             FastCommandRouter.parse("Please show me how I can turn off all the notifications for Clock"))

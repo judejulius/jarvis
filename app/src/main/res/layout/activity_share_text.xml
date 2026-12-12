@@ -5,14 +5,14 @@
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="?attr/actionBarSize"
-        app:title="@string/share_to_jarvis" app:navigationIcon="@drawable/ic_back" app:navigationContentDescription="@string/back" />
+        app:title="@string/share_to_marcos" app:navigationIcon="@drawable/ic_back" app:navigationContentDescription="@string/back" />
 
     <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" android:focusableInTouchMode="true" android:padding="20dp">
 
             <com.google.android.material.textfield.TextInputLayout
-                style="@style/Jarvis.Field" android:layout_width="match_parent" android:layout_height="wrap_content"
+                style="@style/Marcos.Field" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:hint="@string/share_passage">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/passage" android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -31,14 +31,14 @@
             <Button android:id="@+id/createEvent" style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/plan_create" />
 
-            <TextView android:id="@+id/status" style="@style/Jarvis.Body" android:layout_width="match_parent"
+            <TextView android:id="@+id/status" style="@style/Marcos.Body" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="8dp" android:accessibilityLiveRegion="polite" />
             <Button android:id="@+id/stop" style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:text="@string/stop" android:visibility="gone" />
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/resultField" style="@style/Jarvis.Field" android:layout_width="match_parent"
+                android:id="@+id/resultField" style="@style/Marcos.Field" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:visibility="gone">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/result" android:layout_width="match_parent" android:layout_height="wrap_content"

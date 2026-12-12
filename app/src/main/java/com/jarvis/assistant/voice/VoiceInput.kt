@@ -24,16 +24,16 @@ import com.k2fsa.sherpa.onnx.OnlineStream
 import com.k2fsa.sherpa.onnx.OnlineTransducerModelConfig
 import java.io.File
 
-/** The "Hey Jarvis" keyword model: a 17 MB download, of which only ~5 MB of int8 files are kept. */
+/** The "Hey Marcos" keyword model: a 17 MB download, of which only ~5 MB of int8 files are kept. */
 object WakeModel {
     const val URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2"
     const val ENCODER = "encoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx"
     const val DECODER = "decoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx"
     const val JOINER = "joiner-epoch-12-avg-2-chunk-16-left-64.int8.onnx"
     val KEEP_FILES = setOf(ENCODER, DECODER, JOINER, "tokens.txt")
-    /** BPE tokens from the model's bpe.model, with per-keyword boost (:) and threshold (#). Tuned: 18/18 hits, 0/60 false alarms. */
-    const val KEYWORDS = "▁HE Y ▁JA R VI S :2.0 #0.1 @HEY_JARVIS\n▁JA R VI S :2.0 #0.15 @JARVIS\n"
-    /** Listened for while Jarvis speaks: "stop" cuts it off even when the words are drowned by its own voice. */
+    /** BPE tokens from the pinned model; thresholds are initial values for Marcos and still need on-device validation. */
+    const val KEYWORDS = "▁HE Y ▁MAR CO S :2.0 #0.1 @HEY_MARCOS\n▁MAR CO S :2.0 #0.15 @MARCOS\n"
+    /** Listened for while Marcos speaks: "stop" cuts it off even when the words are drowned by its own voice. */
     const val STOP_KEYWORD = "▁ST O P :2.0 #0.15 @STOP"
     fun dir(context: Context) = File(context.filesDir, "kws")
     fun isInstalled(context: Context) = KEEP_FILES.all { File(dir(context), it).exists() }
@@ -49,7 +49,7 @@ object SpeechModel {
 
 /**
  * Owns the microphone. Listens for the wake word, then transcribes the command from the same
- * audio stream, so nothing is lost between "Hey Jarvis" and what follows. Everything runs on
+ * audio stream, so nothing is lost between "Hey Marcos" and what follows. Everything runs on
  * the phone. Callbacks are delivered on the main thread.
  */
 class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
@@ -69,7 +69,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
     /** Called on the main thread when the microphone stopped working and is being reopened (problem is "failed" or "blocked"), or "ok" once it recovered. */
     @Volatile var onMicProblem: ((problem: String, attempts: Int) -> Unit)? = null
 
-    /** While true, microphone audio is ignored (Jarvis is talking and mustn't hear itself). */
+    /** While true, microphone audio is ignored (Marcos is talking and mustn't hear itself). */
     @Volatile var muted = false
 
     /** Microphone loudness right now, 0..1, for the island's sound bars. */
@@ -81,10 +81,10 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
 
     @Volatile var wakeEnabled = true
 
-    /** Use the phone's echo cancellation so the user can talk over Jarvis. Applies when the microphone next opens. */
+    /** Use the phone's echo cancellation so the user can talk over Marcos. Applies when the microphone next opens. */
     @Volatile var echoCancellation = true
 
-    // While Jarvis speaks with the microphone open: the words it's saying, so its own echo isn't
+    // While Marcos speaks with the microphone open: the words it's saying, so its own echo isn't
     // mistaken for the user. Set by [listenWhileSpeaking].
     @Volatile private var speakingWords: Set<String>? = null
     @Volatile private var speakingSaysName = false
@@ -93,13 +93,13 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
     private var echoStream: OnlineStream? = null // audio thread only
     private var stopStream: OnlineStream? = null // audio thread only
     private var echoFor: Set<String>? = null
-    private val sinceSpeaking = ArrayDeque<FloatArray>() // last few seconds while Jarvis speaks
-    /** For diagnostics: what was heard while Jarvis was speaking, phrase by phrase. */
+    private val sinceSpeaking = ArrayDeque<FloatArray>() // last few seconds while Marcos speaks
+    /** For diagnostics: what was heard while Marcos was speaking, phrase by phrase. */
     val echoLog = mutableListOf<String>()
-    /** For diagnostics: what was last heard while Jarvis was speaking. */
+    /** For diagnostics: what was last heard while Marcos was speaking. */
     @Volatile var lastEchoHeard = ""
         private set
-    /** Jarvis's words to strip from the start of a command that began by talking over it. */
+    /** Marcos's words to strip from the start of a command that began by talking over it. */
     private var echoToStrip: Set<String>? = null
 
     // Automatic gain: a normal or quiet voice is lifted to the level the models handle well. See [MicGain].
@@ -137,15 +137,15 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
     val hasWakeWord get() = spotter != null
 
     /**
-     * Keep listening while Jarvis says [spoken], so the user can interrupt by talking (or by saying
-     * "Jarvis" or "stop"). [bargeIn] runs on the main thread when they do, with stop = true if they
+     * Keep listening while Marcos says [spoken], so the user can interrupt by talking (or by saying
+     * "Marcos" or "stop"). [bargeIn] runs on the main thread when they do, with stop = true if they
      * just said "stop"; otherwise the words they said are waiting for the next [listenForCommand].
      */
     fun listenWhileSpeaking(spoken: String, bargeIn: (stop: Boolean) -> Unit) {
         onBargeIn = bargeIn
         val custom = customWakePhrase
         speakingSaysName = (custom.isNotEmpty() && " ${words(spoken).joinToString(" ")} ".contains(" ${custom.lowercase()} ")) ||
-            words(spoken).any { it.length >= 4 && editDistance(it, "jarvis") <= 1 }
+            words(spoken).any { it.length >= 4 && editDistance(it, "marcos") <= 1 }
         speakingSaysStop = soundsLikeStop(spoken)
         speakingWords = words(spoken).toSet()
         muted = false
@@ -164,7 +164,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
             if (spotter == null && WakeModel.isInstalled(context)) {
                 try {
                     val dir = WakeModel.dir(context)
-                    File(dir, "jarvis_keywords.txt").writeText(WakeModel.KEYWORDS)
+                    File(dir, "wake_keywords.txt").writeText(WakeModel.KEYWORDS)
                     spotter = KeywordSpotter(
                         config = KeywordSpotterConfig(
                             featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = 80),
@@ -177,7 +177,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
                                 tokens = File(dir, "tokens.txt").absolutePath,
                                 numThreads = 1,
                             ),
-                            keywordsFile = File(dir, "jarvis_keywords.txt").absolutePath,
+                            keywordsFile = File(dir, "wake_keywords.txt").absolutePath,
                             keywordsScore = 2.0f,
                             keywordsThreshold = 0.1f,
                         ),
@@ -289,7 +289,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
     /** True while the microphone is open in "voice call" mode (echo cancellation on). */
     @Volatile private var openedWithEcho = false
 
-    /** Last time Jarvis was speaking; echo cancellation stays on a little after, so the end of a sentence is not heard as the user. */
+    /** Last time Marcos was speaking; echo cancellation stays on a little after, so the end of a sentence is not heard as the user. */
     @Volatile private var lastSpeakingAt = 0L
 
     private fun wantsEchoCancellation(): Boolean {
@@ -306,7 +306,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
 
     /**
      * Keeps the microphone open. If Android takes it away (another app, a call, a dead audio object) or silences it, the
-     * microphone is reopened with a growing pause, instead of leaving "Hey Jarvis" deaf until the service restarts.
+     * microphone is reopened with a growing pause, instead of leaving "Hey Marcos" deaf until the service restarts.
      */
     private fun loop(gen: Int) {
         var failures = 0
@@ -347,11 +347,11 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
         var echoCanceller: AcousticEchoCanceler? = null
         try {
             val minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-            // The "voice call" source switches on the phone's echo cancellation, so Jarvis's own voice
+            // The "voice call" source switches on the phone's echo cancellation, so Marcos's own voice
             // is largely removed from what the microphone hears and the user can talk over it.
             // Idle listening uses the plain recognition source: the "voice call" source runs the phone's call-quality noise
-            // suppression and gain control, which flattens quiet or distant speech and makes "Hey Jarvis" much harder to
-            // catch. The call source (with echo cancellation) is used only while Jarvis is talking, so the user can interrupt.
+            // suppression and gain control, which flattens quiet or distant speech and makes "Hey Marcos" much harder to
+            // catch. The call source (with echo cancellation) is used only while Marcos is talking, so the user can interrupt.
             val withEcho = wantsEchoCancellation()
             openedWithEcho = withEcho
             val source = if (withEcho) MediaRecorder.AudioSource.VOICE_COMMUNICATION else MediaRecorder.AudioSource.VOICE_RECOGNITION
@@ -379,7 +379,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
                 errorReads = 0
                 reads++
                 if (reads % 10 == 0 && record.recordingState != AudioRecord.RECORDSTATE_RECORDING) return MicExit.FAILED
-                // Checked every 0.3 s so the call-mode microphone is ready within a moment of Jarvis starting to speak.
+                // Checked every 0.3 s so the call-mode microphone is ready within a moment of Marcos starting to speak.
                 if (reads % 3 == 0 && wantsEchoCancellation() != openedWithEcho) return MicExit.RESTART
                 if (reads == 10 && micProblemReported) {
                     micProblemReported = false
@@ -391,7 +391,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
                 }
                 if (muted) { level = 0f; continue }
                 val samples = FloatArray(n) { pcm[it] / 32768f }
-                // The room's noise is learnt only while waiting for the wake word, not from a command or Jarvis's own voice.
+                // The room's noise is learnt only while waiting for the wake word, not from a command or Marcos's own voice.
                 val waiting = speakingWords == null && synchronized(lock) { command == null && !capturing }
                 val rawLevel = if (autoGain) micGain.process(samples, learn = waiting) else rms(samples)
                 val level = rawLevel * gain
@@ -439,7 +439,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
                             synchronized(lock) {
                                 afterWake.clear()
                                 capturedPhrase = if (hit == "CUSTOM") phrase else ""
-                                afterWake.addAll(recent) // includes "Jarvis" itself; clean() strips it from the text
+                                afterWake.addAll(recent) // includes "Marcos" itself; clean() strips it from the text
                                 capturing = recognizer != null
                             }
                             recent.clear()
@@ -467,8 +467,8 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
     }
 
     /**
-     * While Jarvis speaks, transcribes what the microphone hears and compares it with what Jarvis is
-     * saying. Words Jarvis isn't saying mean the user is talking: their audio is kept for the
+     * While Marcos speaks, transcribes what the microphone hears and compares it with what Marcos is
+     * saying. Words Marcos isn't saying mean the user is talking: their audio is kept for the
      * command and [onBargeIn] fires. Returns true if it fired.
      */
     private fun checkBargeIn(samples: FloatArray): Boolean {
@@ -507,7 +507,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
         val callback = onBargeIn
         synchronized(lock) {
             afterWake.clear()
-            afterWake.addAll(sinceSpeaking) // what they've said so far (with some of Jarvis's echo, stripped later)
+            afterWake.addAll(sinceSpeaking) // what they've said so far (with some of Marcos's echo, stripped later)
             capturing = true
             echoToStrip = spoken
         }
@@ -582,7 +582,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
         private const val SILENT_READS = 50          // 5 s of exact zeros = the microphone is blocked
         private const val MAX_BLOCKED_RESTARTS = 2   // after that, assume the phone really outputs digital silence
 
-        /** Words that mean "be quiet" when said over Jarvis. */
+        /** Words that mean "be quiet" when said over Marcos. */
         val STOP_WORDS = setOf("stop", "wait", "cancel", "quiet", "enough", "pause", "hold", "shush")
 
         /** Lower-case words, letters and apostrophes only. */
@@ -590,7 +590,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
             text.lowercase().split(Regex("\\s+")).map { w -> w.filter { it.isLetter() || it == '\'' } }.filter { it.isNotEmpty() }
 
         /**
-         * Whether a sentence Jarvis is about to say contains something the "stop" keyword could mistake
+         * Whether a sentence Marcos is about to say contains something the "stop" keyword could mistake
          * for "stop" ("top", "stock", "start", "story"…). For those sentences the keyword is switched off.
          */
         fun soundsLikeStop(spoken: String): Boolean {
@@ -602,19 +602,19 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
             }
         }
 
-        /** Whether [word] is something Jarvis said: the same word, nearly, or part of a longer one. */
+        /** Whether [word] is something Marcos said: the same word, nearly, or part of a longer one. */
         private fun isEcho(word: String, spoken: Set<String>) = spoken.any {
             it == word || (word.length >= 4 && editDistance(word, it) <= 1) || (word.length >= 3 && it.length > word.length && word in it)
         }
 
-        /** Whether [heard] is someone talking over Jarvis, rather than Jarvis hearing itself say [spoken]. */
+        /** Whether [heard] is someone talking over Marcos, rather than Marcos hearing itself say [spoken]. */
         fun isBargeIn(heard: String, spoken: Set<String>): Boolean {
             val foreign = words(heard).filter { w -> !isEcho(w, spoken) }
             if (foreign.any { it in STOP_WORDS }) return true
             return foreign.count { it.length >= 2 } >= 3
         }
 
-        /** Drops Jarvis's own words (picked up as echo) from the start of [text]. */
+        /** Drops Marcos's own words (picked up as echo) from the start of [text]. */
         fun stripEcho(text: String, echo: Set<String>?): String {
             if (echo == null) return text
             val ws = text.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
@@ -623,7 +623,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
             return ws.drop(i).joinToString(" ")
         }
 
-        /** "Stop", "never mind" and the like: the user wants Jarvis to stop, not to do something. */
+        /** "Stop", "never mind" and the like: the user wants Marcos to stop, not to do something. */
         fun isStopCommand(text: String): Boolean {
             val t = words(text).joinToString(" ")
             return t in setOf("stop", "stop it", "stop that", "stop talking", "cancel", "cancel that", "never mind", "nevermind",
@@ -638,9 +638,9 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
         private val LEADING_YES = Regex("^(?i)yes[,.!?]*\\s+")
 
         /**
-         * Removes the wake word (and anything before it) from the front of a transcript, plus Jarvis's
-         * own "Yes?" prompt. The recogniser spells the wake word inconsistently ("Jarvis", "Arvis",
-         * "Page Arvis"), so any of the first three words within one letter of "jarvis" counts.
+         * Removes the wake word (and anything before it) from the front of a transcript, plus Marcos's
+         * own "Yes?" prompt. The recogniser spells the wake word inconsistently ("Marcos", "Markos",
+         * or as two words), so any of the first three words within one letter of "marcos" counts.
          */
         fun clean(raw: String, wakePhrase: String = ""): String {
             val words = raw.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
@@ -656,8 +656,8 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
                     val one = letters(words[i])
                     val two = if (i + 1 < words.size) one + letters(words[i + 1]) else ""
                     when {
-                        one.length >= 4 && editDistance(one, "jarvis") <= 1 -> { cut = i + 1; break }
-                        two.length >= 5 && editDistance(two, "jarvis") <= 1 -> { cut = i + 2; break } // "jar vis"
+                        one.length >= 4 && editDistance(one, "marcos") <= 1 -> { cut = i + 1; break }
+                        two.length >= 5 && editDistance(two, "marcos") <= 1 -> { cut = i + 2; break } // "mar cos"
                     }
                 }
             }

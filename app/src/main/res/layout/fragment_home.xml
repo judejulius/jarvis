@@ -5,7 +5,9 @@
     android:id="@+id/scroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:scrollbarStyle="outsideOverlay">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -13,10 +15,11 @@
         android:focusable="true"
         android:focusableInTouchMode="true"
         android:orientation="vertical"
-        android:paddingHorizontal="18dp"
+        android:paddingHorizontal="20dp"
         android:paddingTop="20dp"
-        android:paddingBottom="24dp">
+        android:paddingBottom="28dp">
 
+        <!-- Compact identity / model selector -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -29,40 +32,88 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <TextView
-                    style="@style/Jarvis.PageTitle"
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Jarvis"
-                    tools:ignore="HardcodedText" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="casual"
+                        android:text="MARCOS"
+                        android:textColor="@color/text"
+                        android:textSize="23sp"
+                        android:textStyle="bold"
+                        tools:ignore="HardcodedText" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="casual"
+                        android:text=".EXE"
+                        android:textColor="@color/accent"
+                        android:textSize="23sp"
+                        android:textStyle="bold"
+                        tools:ignore="HardcodedText" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="-2dp"
+                    android:fontFamily="monospace"
+                    android:letterSpacing="0.06"
+                    android:text="VOICE  ·  PHONE  ·  AI"
+                    android:textColor="@color/text_dim"
+                    android:textSize="9sp"
+                    tools:ignore="HardcodedText,SmallSp" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/modelPill"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:drawablePadding="2dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_pill"
+                android:drawablePadding="6dp"
                 android:ellipsize="end"
                 android:gravity="center_vertical"
-                android:maxWidth="150dp"
+                android:maxWidth="136dp"
                 android:maxLines="1"
                 android:paddingHorizontal="12dp"
-                android:paddingVertical="6dp"
-                android:textColor="@color/text_dim"
-                android:textSize="14sp"
+                android:textColor="@color/text"
+                android:textSize="12sp"
                 app:drawableEndCompat="@drawable/ic_chevron"
-                app:drawableTint="@color/text_dim"
+                app:drawableTint="@color/accent"
                 tools:text="Claude" />
         </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="2dp"
+            android:layout_marginTop="22dp"
+            android:background="@drawable/bg_paper_yellow"
+            android:elevation="2dp"
+            android:fontFamily="sans-serif-medium"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="9dp"
+            android:rotation="-1.2"
+            android:text="✦  YOUR PHONE, YOUR RULES"
+            android:textColor="@color/paper_ink"
+            android:textSize="12sp"
+            tools:ignore="HardcodedText" />
 
         <!-- Shown after a crash, so the user can send the report -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/crashCard"
-            style="@style/Jarvis.Card"
+            style="@style/Marcos.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="18dp"
             android:visibility="gone"
+            app:cardBackgroundColor="@color/paper_pink"
             app:contentPadding="14dp"
             app:strokeColor="@color/danger"
             app:strokeWidth="1dp">
@@ -76,7 +127,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/crash_banner"
-                    android:textColor="@color/text"
+                    android:textColor="@color/paper_ink"
                     android:textSize="14sp"
                     tools:ignore="HardcodedText" />
 
@@ -111,14 +162,15 @@
         <!-- Shown until required setup is complete -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/setupBanner"
-            style="@style/Jarvis.Card"
+            style="@style/Marcos.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="14dp"
             android:clickable="true"
             android:focusable="true"
+            app:cardBackgroundColor="@color/paper_yellow"
             app:contentPadding="14dp"
-            app:strokeColor="@color/warn"
+            app:strokeColor="@color/paper_ink"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -128,10 +180,10 @@
                 android:orientation="horizontal">
 
                 <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
                     android:src="@drawable/ic_bolt"
-                    app:tint="@color/warn"
+                    app:tint="@color/paper_ink"
                     tools:ignore="ContentDescription" />
 
                 <TextView
@@ -140,71 +192,118 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:textColor="@color/text"
+                    android:textColor="@color/paper_ink"
                     android:textSize="14sp"
                     tools:text="2 setup steps left. Tap to finish." />
 
                 <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:src="@drawable/ic_chevron"
-                    app:tint="@color/text_dim"
+                    app:tint="@color/paper_ink"
                     tools:ignore="ContentDescription" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <com.jarvis.assistant.ui.ArcReactorView
-            android:id="@+id/reactor"
-            android:layout_width="180dp"
-            android:layout_height="180dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="40dp" />
-
-        <TextView
-            android:id="@+id/statusLabel"
+        <!-- Main live assistant panel -->
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:fontFamily="sans-serif-medium"
-            android:gravity="center"
-            android:textColor="@color/text"
-            android:textSize="20sp"
-            tools:text="Ready" />
+            android:layout_marginTop="18dp"
+            app:cardBackgroundColor="@android:color/transparent"
+            app:cardCornerRadius="0dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
 
-        <TextView
-            android:id="@+id/statusText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center"
-            android:lineSpacingExtra="2dp"
-            android:paddingHorizontal="12dp"
-            android:textColor="@color/text_dim"
-            android:textSize="15sp"
-            tools:text="Say &quot;Hey Jarvis&quot;" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="18dp"
+                android:paddingBottom="22dp">
 
-        <TextView
-            android:id="@+id/lastResult"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center"
-            android:paddingHorizontal="16dp"
-            android:textColor="@color/text_dim"
-            android:textSize="13sp"
-            android:visibility="gone" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_dashed_pill"
+                    android:drawablePadding="7dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="7dp"
+                    android:text="VOICE-FIRST ASSISTANT"
+                    android:textColor="@color/accent"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.10"
+                    app:drawableStartCompat="@drawable/ic_wave"
+                    app:drawableTint="@color/accent"
+                    tools:ignore="HardcodedText,SmallSp" />
+
+                <FrameLayout
+                    android:layout_width="208dp"
+                    android:layout_height="190dp"
+                    android:layout_marginTop="2dp"
+                    android:background="@drawable/bg_orb_halo">
+
+                    <com.jarvis.assistant.ui.ArcReactorView
+                        android:id="@+id/reactor"
+                        android:layout_width="170dp"
+                        android:layout_height="170dp"
+                        android:layout_gravity="center" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/statusLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="casual"
+                    android:gravity="center"
+                    android:textColor="@color/text"
+                    android:textSize="31sp"
+                    android:textStyle="bold"
+                    tools:text="Ready when you are" />
+
+                <TextView
+                    android:id="@+id/statusText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center"
+                    android:lineSpacingExtra="3dp"
+                    android:paddingHorizontal="8dp"
+                    android:textColor="@color/text_dim"
+                    android:textSize="14sp"
+                    tools:text="Say “Hey Marcos” or type a task below" />
+
+                <TextView
+                    android:id="@+id/lastResult"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_paper_yellow"
+                    android:gravity="center"
+                    android:padding="12dp"
+                    android:textColor="@color/paper_ink"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/powerButton"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="32dp"
+            android:layout_height="58dp"
+            android:layout_marginTop="18dp"
             android:fontFamily="sans-serif-medium"
+            android:elevation="5dp"
             android:textSize="15sp"
-            app:cornerRadius="12dp"
+            app:cornerRadius="18dp"
+            app:strokeColor="@color/text"
+            app:strokeWidth="2dp"
             app:icon="@drawable/ic_power"
             app:iconGravity="textStart"
-            tools:text="Turn on" />
+            tools:text="Turn on Marcos" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/abortButton"
@@ -215,17 +314,30 @@
             android:text="@string/abort_task"
             android:textColor="@color/warn"
             android:visibility="gone"
-            app:cornerRadius="12dp"
+            app:cornerRadius="16dp"
             app:icon="@drawable/ic_stop"
             app:iconGravity="textStart"
             app:iconTint="@color/warn"
             app:strokeColor="@color/warn"
             tools:ignore="HardcodedText" />
 
+        <!-- Command composer -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="WHAT CAN I HELP WITH?"
+            android:textColor="@color/text_dim"
+            android:textSize="10sp"
+            android:letterSpacing="0.12"
+            tools:ignore="HardcodedText,SmallSp" />
+
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="12dp"
+            android:layout_height="60dp"
             android:background="@drawable/bg_command"
             android:gravity="center_vertical"
             android:orientation="horizontal"
@@ -250,48 +362,144 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/talkButton"
                 style="@style/Widget.Material3.Button.IconButton"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
                 android:contentDescription="@string/talk"
                 app:icon="@drawable/ic_mic"
-                app:iconTint="@color/text_dim"
+                app:iconTint="@color/accent"
                 tools:ignore="HardcodedText" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/sendButton"
                 style="@style/Widget.Material3.Button.IconButton.Filled"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:contentDescription="@string/run_command"
                 app:icon="@drawable/ic_send"
+                app:iconTint="@color/on_accent"
                 tools:ignore="HardcodedText" />
         </LinearLayout>
 
-        <Button
-            android:id="@+id/routinesButton"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/routines" />
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/historyButton"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:text="@string/task_history"
-            tools:ignore="HardcodedText" />
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/routinesButton"
+                android:layout_width="0dp"
+                android:layout_height="74dp"
+                android:layout_marginEnd="7dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:rotation="-0.55"
+                app:cardBackgroundColor="@color/paper_pink"
+                app:cardCornerRadius="17dp"
+                app:cardElevation="2dp"
+                app:contentPadding="11dp"
+                app:strokeColor="#FFF4EA"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="27dp"
+                        android:layout_height="27dp"
+                        android:background="@drawable/bg_icon_circle"
+                        android:padding="6dp"
+                        android:src="@drawable/ic_bolt"
+                        app:tint="@color/accent"
+                        tools:ignore="ContentDescription" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="7dp"
+                        android:layout_weight="1"
+                        android:fontFamily="casual"
+                        android:text="@string/routines"
+                        android:textColor="@color/paper_ink"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <ImageView
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
+                        android:src="@drawable/ic_chevron"
+                        app:tint="@color/paper_ink"
+                        tools:ignore="ContentDescription" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/historyButton"
+                android:layout_width="0dp"
+                android:layout_height="74dp"
+                android:layout_marginStart="7dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:rotation="0.55"
+                app:cardBackgroundColor="@color/paper_blue"
+                app:cardCornerRadius="17dp"
+                app:cardElevation="2dp"
+                app:contentPadding="11dp"
+                app:strokeColor="#FFF4EA"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="27dp"
+                        android:layout_height="27dp"
+                        android:background="@drawable/bg_icon_circle"
+                        android:padding="6dp"
+                        android:src="@drawable/ic_memory"
+                        app:tint="@color/accent"
+                        tools:ignore="ContentDescription" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="7dp"
+                        android:layout_weight="1"
+                        android:fontFamily="casual"
+                        android:text="@string/task_history"
+                        android:textColor="@color/paper_ink"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <ImageView
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
+                        android:src="@drawable/ic_chevron"
+                        app:tint="@color/paper_ink"
+                        tools:ignore="ContentDescription" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
 
         <TextView
             android:id="@+id/wakeExample"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="17dp"
             android:gravity="center"
-            tools:text="Try “Hey Jarvis, text Mum I’m on my way”"
+            android:lineSpacingExtra="2dp"
+            android:paddingHorizontal="8dp"
             android:textColor="@color/text_dim"
             android:textSize="12sp"
+            tools:text="Try “Hey Marcos, text Mum I’m on my way”"
             tools:ignore="HardcodedText" />
     </LinearLayout>
 </ScrollView>

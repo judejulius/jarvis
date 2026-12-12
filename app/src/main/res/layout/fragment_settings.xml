@@ -18,15 +18,26 @@
         android:paddingBottom="24dp">
 
         <TextView
-            style="@style/Jarvis.PageTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.14"
+            android:text="PREFERENCES"
+            android:textColor="@color/accent"
+            android:textSize="10sp"
+            tools:ignore="HardcodedText,SmallSp" />
+
+        <TextView
+            style="@style/Marcos.PageTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
             android:text="@string/settings_title"
             tools:ignore="HardcodedText" />
 
         <!-- Voice -->
         <TextView
-            style="@style/Jarvis.Section"
+            style="@style/Marcos.Section"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
@@ -34,7 +45,7 @@
             tools:ignore="HardcodedText" />
 
         <com.google.android.material.card.MaterialCardView
-            style="@style/Jarvis.Card"
+            style="@style/Marcos.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
@@ -101,7 +112,7 @@
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/cloudKeyLayout"
-                        style="@style/Jarvis.Field"
+                        style="@style/Marcos.Field"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="@string/api_key"
@@ -118,7 +129,7 @@
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/cloudVoiceLayout"
-                        style="@style/Jarvis.Field"
+                        style="@style/Marcos.Field"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="@string/voice"
@@ -144,7 +155,7 @@
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/cloudModelLayout"
-                        style="@style/Jarvis.Field"
+                        style="@style/Marcos.Field"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="@string/model"
@@ -160,7 +171,7 @@
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/cloudUrlLayout"
-                        style="@style/Jarvis.Field"
+                        style="@style/Marcos.Field"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="@string/server_address"
@@ -233,14 +244,14 @@
 
         <!-- Wake word -->
         <TextView
-            style="@style/Jarvis.Section"
+            style="@style/Marcos.Section"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/section_listening"
             tools:ignore="HardcodedText" />
 
         <com.google.android.material.card.MaterialCardView
-            style="@style/Jarvis.Card"
+            style="@style/Marcos.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
@@ -320,14 +331,14 @@
 
         <!-- Permissions -->
         <TextView
-            style="@style/Jarvis.Section"
+            style="@style/Marcos.Section"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/section_permissions"
             tools:ignore="HardcodedText" />
 
         <com.google.android.material.card.MaterialCardView
-            style="@style/Jarvis.Card"
+            style="@style/Marcos.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
@@ -340,14 +351,14 @@
 
         <!-- About you -->
         <TextView
-            style="@style/Jarvis.Section"
+            style="@style/Marcos.Section"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/section_about_you"
             tools:ignore="HardcodedText" />
 
         <com.google.android.material.card.MaterialCardView
-            style="@style/Jarvis.Card"
+            style="@style/Marcos.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
@@ -357,7 +368,7 @@
                 android:orientation="vertical">
 
                 <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Jarvis.Field"
+                    style="@style/Marcos.Field"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="0dp"
@@ -375,7 +386,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Jarvis.Field"
+                    style="@style/Marcos.Field"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/app_tips_hint"
@@ -419,7 +430,7 @@
                     tools:ignore="HardcodedText" />
 
                 <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Jarvis.Field"
+                    style="@style/Marcos.Field"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/max_steps">

@@ -26,7 +26,7 @@
 
         <TextView
             android:id="@+id/pageTitle"
-            style="@style/Jarvis.PageTitle"
+            style="@style/Marcos.PageTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
@@ -61,7 +61,7 @@
             android:paddingBottom="24dp">
 
             <TextView
-                style="@style/Jarvis.Section"
+                style="@style/Marcos.Section"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -77,7 +77,7 @@
 
             <TextView
                 android:id="@+id/providerHint"
-                style="@style/Jarvis.Body"
+                style="@style/Marcos.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -85,14 +85,14 @@
                 tools:text="Get a key at console.anthropic.com." />
 
             <TextView
-                style="@style/Jarvis.Section"
+                style="@style/Marcos.Section"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/connection"
                 tools:ignore="HardcodedText" />
 
             <com.google.android.material.card.MaterialCardView
-                style="@style/Jarvis.Card"
+                style="@style/Marcos.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -102,7 +102,7 @@
                     android:orientation="vertical">
 
                     <com.google.android.material.textfield.TextInputLayout
-                        style="@style/Jarvis.Field"
+                        style="@style/Marcos.Field"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="0dp"
@@ -117,7 +117,7 @@
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/apiKeyLayout"
-                        style="@style/Jarvis.Field"
+                        style="@style/Marcos.Field"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="@string/api_key"
@@ -131,7 +131,7 @@
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
-                        style="@style/Jarvis.Field"
+                        style="@style/Marcos.Field"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="@string/model_id">
@@ -145,7 +145,7 @@
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/baseUrlLayout"
-                        style="@style/Jarvis.Field"
+                        style="@style/Marcos.Field"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="@string/server_address">
@@ -184,14 +184,14 @@
             </com.google.android.material.card.MaterialCardView>
 
             <TextView
-                style="@style/Jarvis.Section"
+                style="@style/Marcos.Section"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/test_heading"
                 tools:ignore="HardcodedText" />
 
             <com.google.android.material.card.MaterialCardView
-                style="@style/Jarvis.Card"
+                style="@style/Marcos.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -235,7 +235,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/saveButton"
-        style="@style/Jarvis.PrimaryButton"
+        style="@style/Marcos.PrimaryButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="18dp"

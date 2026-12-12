@@ -10,7 +10,7 @@ body:
     attributes:
       label: What happened?
       description: What did you say or do, what did you expect, and what happened instead?
-      placeholder: 'I said "Hey Jarvis, open YouTube". It replied "Sorry, I didn''t catch that."'
+      placeholder: 'I said "Hey Marcos, open YouTube". It replied "Sorry, I didn''t catch that."'
     validations:
       required: true
   - type: textarea
@@ -18,8 +18,8 @@ body:
     attributes:
       label: Steps to reproduce
       placeholder: |
-        1. Turn Jarvis on
-        2. Say "Hey Jarvis…"
+        1. Turn Marcos on
+        2. Say "Hey Marcos…"
         3. …
   - type: input
     id: phone
@@ -31,7 +31,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Jarvis version
+      label: Marcos version
       description: The release you installed
       placeholder: 0.1.0
   - type: input

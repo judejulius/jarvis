@@ -3,7 +3,7 @@ package com.jarvis.assistant.ai
 data class Candidate(val id: String, val local: Boolean)
 
 /**
- * Remembers which providers failed recently so Jarvis stops waiting on them. A failed provider is skipped for
+ * Remembers which providers failed recently so Marcos stops waiting on them. A failed provider is skipped for
  * [baseMs], doubling after each further failure up to [maxMs]; one success clears it.
  */
 class CircuitBreaker(
@@ -101,7 +101,7 @@ object RoutePolicy {
             AiMode.OFFLINE -> local
             AiMode.ONLINE -> if (online) cloud + local else local.ifEmpty { cloud }
             // Online, your cloud model answers everything, as in the first versions; the on-device model is the fallback.
-            // Sending short questions to it first made Jarvis load a 1 GB model on the phone and answer slower and worse.
+            // Sending short questions to it first made Marcos load a 1 GB model on the phone and answer slower and worse.
             AiMode.AUTO -> if (!online) local.ifEmpty { cloud } else cloud + local
         }
         if (breaker == null) return ordered

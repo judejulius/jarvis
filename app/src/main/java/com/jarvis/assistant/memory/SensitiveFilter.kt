@@ -1,7 +1,7 @@
 package com.jarvis.assistant.memory
 
 /**
- * Keeps secrets out of Jarvis's memory. Passwords, one-time codes, card and ID numbers are never saved, even if the
+ * Keeps secrets out of Marcos's memory. Passwords, one-time codes, card and ID numbers are never saved, even if the
  * user says "remember". Pure logic.
  */
 object SensitiveFilter {

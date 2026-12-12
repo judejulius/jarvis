@@ -1,4 +1,4 @@
-Jarvis
+Marcos
 Copyright (C) 2026 Mohammad Joud Julius
 
 This program is free software: you can redistribute it and/or modify it under
@@ -14,7 +14,7 @@ this program (the LICENSE file). If not, see <https://www.gnu.org/licenses/>.
 
 Commercial licence
 ------------------
-The copyright holder also offers Jarvis under a separate commercial licence,
+The copyright holder also offers Marcos under a separate commercial licence,
 for anyone who wants to use it in a product or service without following the
 terms of the GPL (for example, in a closed-source app). To ask, open an issue
 at https://github.com/judejulius/jarvis.
@@ -50,6 +50,6 @@ other contributors; that code keeps its MIT notice:
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE.
 
-Third-party libraries and models used by Jarvis keep their own licences; see
+Third-party libraries and models used by Marcos keep their own licences; see
 the Acknowledgements section of README.md. All of them are under licences
 compatible with GPL-3.0 (Apache-2.0 and MIT).

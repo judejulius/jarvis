@@ -74,7 +74,7 @@ class CloudVoiceTest {
     }.build())
 
     @Test
-    fun openAiAsksForStreamedPcmInJarvissStyle() {
+    fun openAiAsksForStreamedPcmInMarcosStyle() {
         server.enqueue(MockResponse().setBody(pcm()))
         val (done, failed) = speak(CloudVoiceConfig("openai", "sk-test", "gpt-4o-mini-tts", "onyx", com.jarvis.assistant.CLOUD_VOICES.first { it.id == "openai" }.defaultBaseUrl))
         assertNull(failed); assertTrue(done)

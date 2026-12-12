@@ -7,14 +7,14 @@
     android:orientation="vertical">
 
     <TextView
-        style="@style/Jarvis.Section"
+        style="@style/Marcos.Section"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/section_assistant"
         tools:ignore="HardcodedText" />
 
     <com.google.android.material.card.MaterialCardView
-        style="@style/Jarvis.Card"
+        style="@style/Marcos.Card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 

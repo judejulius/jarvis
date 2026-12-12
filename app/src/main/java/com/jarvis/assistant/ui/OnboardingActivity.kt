@@ -123,7 +123,7 @@ class OnboardingActivity : AppCompatActivity() {
                     if (primary == null) getString(R.string.ob_model_body_none) else getString(R.string.ob_model_body, primary.name),
                     if (primary == null) R.string.add_a_model else R.string.continue_)
             }
-            Step.DONE -> show(0, R.string.ob_done_title, getString(R.string.ob_done_body), R.string.turn_on_jarvis)
+            Step.DONE -> show(0, R.string.ob_done_title, getString(R.string.ob_done_body), R.string.turn_on_marcos)
         }
 
         // Tick a step off as soon as the user comes back having done it.

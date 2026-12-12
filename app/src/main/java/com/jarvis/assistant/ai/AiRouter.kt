@@ -71,7 +71,7 @@ class AiRouter(
                 status("Download the on-device model in Settings to use Offline mode.")
                 return false
             }
-            // Only download it unasked when it is the only brain Jarvis has; as a fallback it waits until it is wanted.
+            // Only download it unasked when it is the only brain Marcos has; as a fallback it waits until it is wanted.
             if (!hasCloudModel()) {
                 rt.startDownloadIfNeeded(settings.downloadModelOnMobile)
                 status(rt.status.detail.ifBlank { "The on-device model is still downloading." })

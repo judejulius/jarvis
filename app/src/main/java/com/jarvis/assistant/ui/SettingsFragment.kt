@@ -125,7 +125,7 @@ class SettingsFragment : Fragment() {
                 field.error = getString(R.string.wake_phrase_invalid)
                 return@setOnClickListener
             }
-            settings.customWakePhrase = phrase.takeUnless { it.equals(WakePhrase.DEFAULT, true) || it.equals("Jarvis", true) }.orEmpty()
+            settings.customWakePhrase = phrase.takeUnless { it.equals(WakePhrase.DEFAULT, true) || it.equals("Marcos", true) }.orEmpty()
             ui.customWake.text = getString(R.string.wake_phrase_value, settings.wakePromptPhrase)
             if (JarvisService.running) {
                 requireContext().startService(Intent(requireContext(), JarvisService::class.java).setAction(JarvisService.ACTION_WAKE_SETTINGS))
@@ -209,7 +209,7 @@ class SettingsFragment : Fragment() {
         }
         val voice = when {
             cloud != null -> "${cloud.name}"
-            else -> KOKORO_VOICES.firstOrNull { it.sid == settings.kokoroSpeaker }?.name ?: "Jarvis"
+            else -> KOKORO_VOICES.firstOrNull { it.sid == settings.kokoroSpeaker }?.name ?: "Marcos"
         }
         ui.previewButton.isEnabled = false
         ui.previewButton.text = getString(R.string.speaking_ellipsis)

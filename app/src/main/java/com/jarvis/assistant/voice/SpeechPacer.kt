@@ -29,7 +29,7 @@ internal class VoiceSpeed {
 /**
  * Decides how much text to give the voice next, for one utterance.
  *
- * The first piece is short, so Jarvis starts talking soon. After that a piece may only be as long
+ * The first piece is short, so Marcos starts talking soon. After that a piece may only be as long
  * as the voice can make before the speech already waiting runs out: a longer one would leave a
  * silence while it is made. On a fast phone the pieces grow to [max] within a sentence or two. On
  * a phone that makes speech slower than it plays, they stay short, so the pauses that can't be
