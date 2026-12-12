@@ -52,7 +52,7 @@ object Kokoro {
     private val player = Executors.newSingleThreadExecutor { r -> Thread(r, "kokoro-player").apply { priority = Thread.MAX_PRIORITY } }
     private val speed = VoiceSpeed()
 
-    /** The first piece of an utterance is short, so Jarvis starts talking sooner. */
+    /** The first piece of an utterance is short, so Marcos starts talking sooner. */
     private const val FIRST_PIECE = 40
     private const val FIRST_PIECE_AHEAD = 80
 

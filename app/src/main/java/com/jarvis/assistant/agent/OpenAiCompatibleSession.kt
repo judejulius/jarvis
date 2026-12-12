@@ -100,13 +100,13 @@ class OpenAiCompatibleSession(
                 val text = resp.body?.string().orEmpty()
                 val bodyReadAt = SystemClock.elapsedRealtime()
                 if (!resp.isSuccessful) {
-                    Log.e("JarvisAPI", "HTTP ${resp.code} from ${config.preset.label}")
+                    Log.e("MarcosAPI", "HTTP ${resp.code} from ${config.preset.label}")
                     throw IOException("HTTP ${resp.code} from ${config.preset.label}: ${text.take(500)}")
                 }
                 val parsed = JSONObject(text)
                 val parsedAt = SystemClock.elapsedRealtime()
                 Log.i(
-                    "JarvisTiming",
+                    "MarcosTiming",
                     "provider=${config.preset.label} model=$model " +
                         "headers=${headersAt - requestStartedAt}ms " +
                         "body=${bodyReadAt - headersAt}ms " +
@@ -179,7 +179,7 @@ class OpenAiCompatibleSession(
             execute(stream = true).use { resp ->
                 if (!resp.isSuccessful) {
                     val err = resp.body?.string().orEmpty()
-                    Log.e("JarvisAPI", "HTTP ${resp.code}: $err")
+                    Log.e("MarcosAPI", "HTTP ${resp.code}: $err")
                     throw IOException("HTTP ${resp.code} from ${config.preset.label}: ${err.take(500)}")
                 }
                 val reader = (resp.body ?: throw IOException("Empty response")).byteStream().bufferedReader()
@@ -199,7 +199,7 @@ class OpenAiCompatibleSession(
             activeCall.set(null)
         }
         val now = SystemClock.elapsedRealtime()
-        Log.i("JarvisTiming", "stream provider=${config.preset.label} firstToken=${if (firstTokenAt > 0) firstTokenAt - startedAt else -1}ms total=${now - startedAt}ms chars=${text.length}")
+        Log.i("MarcosTiming", "stream provider=${config.preset.label} firstToken=${if (firstTokenAt > 0) firstTokenAt - startedAt else -1}ms total=${now - startedAt}ms chars=${text.length}")
         messages += JSONObject().put("role", "assistant").put("content", text.toString())
         return AssistantTurn(text.toString(), emptyList(), null)
     }
@@ -218,7 +218,7 @@ class OpenAiCompatibleSession(
         var waits = 0
         while (true) {
             val bodyText = buildBody(stream).toString()
-            Log.i("JarvisTiming", "request provider=${config.preset.label} model=$model stream=$stream local=$onPhone promptChars=${bodyText.length}")
+            Log.i("MarcosTiming", "request provider=${config.preset.label} model=$model stream=$stream local=$onPhone promptChars=${bodyText.length}")
             val request = Request.Builder()
                 .url(config.baseUrl.trimEnd('/') + "/chat/completions")
                 .apply { if (config.apiKey.isNotBlank()) header("Authorization", "Bearer ${config.apiKey}") }
@@ -235,7 +235,7 @@ class OpenAiCompatibleSession(
                 val replacement = runCatching { GeminiModels.resolve(http, config) }.getOrNull()
                 if (replacement != null && replacement != retired) {
                     response.close()
-                    Log.w("JarvisAPI", "Gemini model $retired is unavailable; using $replacement")
+                    Log.w("MarcosAPI", "Gemini model $retired is unavailable; using $replacement")
                     model = replacement
                     retried = true
                     continue
@@ -250,7 +250,7 @@ class OpenAiCompatibleSession(
                     val other = runCatching { GeminiModels.alternative(http, config, model) }.getOrNull()
                     if (other != null) {
                         response.close()
-                        Log.w("JarvisAPI", "Gemini model $model hit its limit; using $other")
+                        Log.w("MarcosAPI", "Gemini model $model hit its limit; using $other")
                         status?.invoke("$model reached its limit, switching to $other…")
                         model = other
                         switches++

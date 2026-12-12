@@ -9,7 +9,7 @@
     <string name="routine_add">Add action</string>
     <string name="routine_add_notes">Add your notes app</string>
     <string name="routine_preview">Preview and save</string>
-    <string name="routine_name_needed">Enter a name you can say to Jarvis.</string>
+    <string name="routine_name_needed">Enter a name you can say to Marcos.</string>
     <string name="routine_steps_needed">Add at least one action.</string>
     <string name="routine_duplicate">Another routine already uses that name.</string>
     <string name="routine_step_row">%1$d. %2$s</string>

@@ -43,7 +43,7 @@ class ShareTextTest {
         override fun memoryContext(task: String, profile: ModelProfile): String = error("Passages must not request personal notes")
     }
 
-    @Test fun androidListsJarvisForTextAndTakesOnlyLiteralText() {
+    @Test fun androidListsMarcosForTextAndTakesOnlyLiteralText() {
         fun resolves(intent: Intent) = app.packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
             .any { it.activityInfo.name == ShareTextActivity::class.java.name }
         assertTrue(resolves(share("Open Maps")))

@@ -4,19 +4,19 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingVertical="8dp"
         android:focusableInTouchMode="true">
-        <com.google.android.material.textfield.TextInputLayout style="@style/Jarvis.Field"
+        <com.google.android.material.textfield.TextInputLayout style="@style/Marcos.Field"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/plan_title">
             <com.google.android.material.textfield.TextInputEditText android:id="@+id/eventTitle"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:importantForAutofill="no"
                 android:saveEnabled="false" android:inputType="textCapSentences" />
         </com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.textfield.TextInputLayout style="@style/Jarvis.Field"
+        <com.google.android.material.textfield.TextInputLayout style="@style/Marcos.Field"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/plan_place">
             <com.google.android.material.textfield.TextInputEditText android:id="@+id/place"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:importantForAutofill="no"
                 android:saveEnabled="false" android:inputType="textCapSentences" />
         </com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.textfield.TextInputLayout style="@style/Jarvis.Field"
+        <com.google.android.material.textfield.TextInputLayout style="@style/Marcos.Field"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/plan_packing">
             <com.google.android.material.textfield.TextInputEditText android:id="@+id/packing"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:importantForAutofill="no"
@@ -30,7 +30,7 @@
             android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/plan_open" />
         <Button android:id="@+id/openReminder" style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/plan_reminder" />
-        <TextView android:id="@+id/status" style="@style/Jarvis.Body"
+        <TextView android:id="@+id/status" style="@style/Marcos.Body"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite"
             android:text="@string/plan_calendar_review" />
     </LinearLayout>

@@ -11,7 +11,7 @@ object Lexicon {
     private val AM_PM = Regex("""\b([ap])\.\s?m\b\.?""")
     private val PUNCTUATION = Regex("""[^\p{L}\p{M}\p{N}:+\s]""")
     private val LEADING_PHRASES = listOf("can you", "could you", "would you", "will you", "can u")
-    private val LEADING = setOf("hey", "hi", "ok", "okay", "jarvis", "please", "plz", "pls", "kindly", "zara", "jara", "mujhe")
+    private val LEADING = setOf("hey", "hi", "ok", "okay", "marcos", "please", "plz", "pls", "kindly", "zara", "jara", "mujhe")
     private val TRAILING = setOf("please", "plz", "pls", "na", "yaar", "jaldi", "now", "abhi")
 
     /** Devanagari spellings are matched without nukta, so keys and input go through [devKey]. */
@@ -40,7 +40,7 @@ object Lexicon {
         "म्यूजिक" to "music", "म्यूज़िक" to "music", "गाना" to "gaana", "गाने" to "gaana", "अगला" to "agla", "पिछला" to "pichla",
         "टाइमर" to "timer", "अलार्म" to "alarm", "मिनट" to "minute", "घंटा" to "ghanta", "घंटे" to "ghante", "सेकंड" to "second",
         "सुबह" to "subah", "शाम" to "shaam", "रात" to "raat", "दोपहर" to "dopahar", "टाइम" to "time", "बैटरी" to "battery",
-        "वाईफाई" to "wifi", "वाईफ़ाई" to "wifi", "वाई-फाई" to "wifi", "ब्लूटूथ" to "bluetooth", "जार्विस" to "jarvis", "जारविस" to "jarvis",
+        "वाईफाई" to "wifi", "वाईफ़ाई" to "wifi", "वाई-फाई" to "wifi", "ब्लूटूथ" to "bluetooth", "मार्कोस" to "marcos", "मार्कस" to "marcos",
         // apps
         "यूट्यूब" to "youtube", "व्हाट्सएप" to "whatsapp", "व्हाट्सऐप" to "whatsapp", "वाट्सएप" to "whatsapp", "वॉट्सएप" to "whatsapp",
         "व्हाट्सअप" to "whatsapp", "इंस्टाग्राम" to "instagram", "फेसबुक" to "facebook", "क्रोम" to "chrome", "कैमरा" to "camera",
@@ -65,7 +65,7 @@ object Lexicon {
         return t.split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString(" ") { WORDS[it] ?: it }
     }
 
-    /** [normalize] plus politeness words dropped from the start and end ("hey jarvis, can you open youtube please"). */
+    /** [normalize] plus politeness words dropped from the start and end ("Hey Marcos, can you open youtube please"). */
     fun clean(raw: String): String {
         val words = normalize(raw).split(' ').filter { it.isNotEmpty() }.toMutableList()
         var changed = true

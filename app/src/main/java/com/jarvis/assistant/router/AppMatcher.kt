@@ -13,7 +13,7 @@ data class AppMatch(
 )
 
 /**
- * Finds the installed app a user means, from a spoken name. Order: what the user taught Jarvis, well-known apps,
+ * Finds the installed app a user means, from a spoken name. Order: what the user taught Marcos, well-known apps,
  * exact label, label prefix/contains, small spelling differences, and finally "sounds alike".
  */
 object AppMatcher {

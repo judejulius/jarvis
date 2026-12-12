@@ -35,7 +35,7 @@ internal class GuideOverlay(private val service: AccessibilityService) {
                 val params = WindowManager.LayoutParams(-1, -1, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
                         WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT)
-                params.title = "Jarvis Settings guide"
+                params.title = "Marcos Settings guide"
                 try {
                     wm.addView(it, params)
                 } catch (_: WindowManager.BadTokenException) {

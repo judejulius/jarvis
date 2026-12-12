@@ -9,11 +9,11 @@ class CleanTranscriptTest {
     private fun c(s: String) = VoiceInput.clean(s)
 
     @Test fun stripsWakeWordVariants() {
-        assertEquals("Send my wife a message", c("hey jarvis send my wife a message"))
-        assertEquals("Turn on the flashlight", c("Page Arvis turn on the flashlight"))
-        assertEquals("Open YouTube", c("Jarvis, open YouTube"))
-        assertEquals("Call mum", c("okay hey jar vis call mum"))
-        assertEquals("", c("Hey Jervis."))
+        assertEquals("Send my wife a message", c("Hey Marcos send my wife a message"))
+        assertEquals("Turn on the flashlight", c("Markos turn on the flashlight"))
+        assertEquals("Open YouTube", c("Marcos, open YouTube"))
+        assertEquals("Call mum", c("okay hey mar cos call mum"))
+        assertEquals("", c("Hey Markos."))
     }
 
     @Test fun stripsOnlyTheDetectedCustomPhraseAtTheStart() {
@@ -24,7 +24,7 @@ class CleanTranscriptTest {
     }
 
     @Test fun stripsOwnPrompt() {
-        assertEquals("Open settings", c("Jarvis yes? open settings"))
+        assertEquals("Open settings", c("Marcos yes? open settings"))
         assertEquals("Open settings", c("yes, open settings"))
     }
 
@@ -37,15 +37,15 @@ class CleanTranscriptTest {
     private val reply = VoiceInput.words("Done. I sent your wife a message on WhatsApp saying I love you.").toSet()
 
     @Test
-    fun jarvissOwnEchoIsNotAnInterruption() {
-        // What the recogniser makes of Jarvis's own voice, including small mishearings.
+    fun marcosOwnEchoIsNotAnInterruption() {
+        // What the recogniser makes of Marcos's own voice, including small mishearings.
         assertFalse(VoiceInput.isBargeIn("DONE I SENT YOUR WIFE A MESSAGE", reply))
         assertFalse(VoiceInput.isBargeIn("SENT YOUR WIVE A MESSAGE ON WHATSAP", reply))
         assertFalse(VoiceInput.isBargeIn("", reply))
     }
 
     @Test
-    fun talkingOverJarvisIsAnInterruption() {
+    fun talkingOverMarcosIsAnInterruption() {
         assertTrue(VoiceInput.isBargeIn("NO SEND IT TO MY BROTHER", reply))
         assertTrue("one stop word is enough", VoiceInput.isBargeIn("STOP", reply))
         assertTrue(VoiceInput.isBargeIn("I SENT YOUR WIFE WAIT", reply))
@@ -67,14 +67,14 @@ class CleanTranscriptTest {
     }
 
     @Test
-    fun partsOfJarvissOwnWordsAreEcho() {
+    fun partsOfMarcosOwnWordsAreEcho() {
         val spoken = VoiceInput.words("I set a stopwatch for ten minutes on WhatsApp.").toSet()
         assertFalse("'stop' is the start of 'stopwatch'", VoiceInput.isBargeIn("I SET A STOP", spoken))
         assertFalse(VoiceInput.isBargeIn("WHAT'S APP", spoken))
     }
 
     @Test
-    fun stopKeywordIsOffWhenJarvisSaysSomethingLikeIt() {
+    fun stopKeywordIsOffWhenMarcosSaysSomethingLikeIt() {
         assertTrue(VoiceInput.soundsLikeStop("The top story is about the stock market."))
         assertTrue(VoiceInput.soundsLikeStop("Your next stop is Oxford Street."))
         assertTrue(VoiceInput.soundsLikeStop("Let me start the timer."))

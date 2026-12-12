@@ -5,7 +5,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
 /**
- * SQLite database helper for persistent JARVIS memory, user preferences,
+ * SQLite database helper for persistent MARCOS memory, user preferences,
  * app aliases, and learned command corrections.
  */
 class JarvisDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {

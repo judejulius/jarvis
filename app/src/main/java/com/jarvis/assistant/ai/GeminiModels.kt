@@ -93,7 +93,7 @@ object GeminiModels {
     // ---- Rate limits ----
     //
     // The free tier allows a few requests a minute and a few hundred a day, counted per model. A phone task makes one
-    // request per step, so a busy day can use a model up. Another Gemini model has its own allowance, so Jarvis moves to
+    // request per step, so a busy day can use a model up. Another Gemini model has its own allowance, so Marcos moves to
     // it instead of stopping.
 
     /** What a "429 Too Many Requests" said: whether the daily allowance is gone, and how long to wait if it said. */
@@ -130,10 +130,10 @@ object GeminiModels {
         return (c.timeInMillis - nowMs).coerceAtLeast(60_000L)
     }
 
-    /** What Jarvis says when every model is out of requests. */
+    /** What Marcos says when every model is out of requests. */
     fun limitMessage(limit: Limit): String =
         if (limit.perDay) "Your Gemini key has used up today's free requests on every model it can use. They come back at " +
-            "midnight Pacific time. A paid Gemini key, or a second model in Jarvis, avoids this."
+            "midnight Pacific time. A paid Gemini key, or a second model in Marcos, avoids this."
         else "Gemini is getting too many requests from your key right now. Give it a minute and try again."
 
     /**

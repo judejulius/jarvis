@@ -44,7 +44,7 @@ import java.util.Random
  *   1/20     13/18     17/18               8/18     12/18
  *   1/40     11/18     17/18               3/18      3/18
  *   1/80      4/18     12/18               0/18      0/18
- * The earlier gain reacted over seconds and stopped at 8 times, so it did little for a short "Hey Jarvis".
+ * The earlier gain reacted over seconds and stopped at 8 times, so it did little for a short "Hey Marcos".
  *
  * Lowering the keyword thresholds ("high sensitivity") didn't help, so there is no such setting.
  */
@@ -90,7 +90,7 @@ class RealEngineTestTuning {
     }
 
     private val voices = listOf(5, 6, 9, 10, 1, 7)
-    private val wakePhrases = listOf("Hey Jarvis, turn on the flashlight.", "Hey Jarvis, what's the weather?", "Jarvis, call mum.")
+    private val wakePhrases = listOf("Hey Marcos, turn on the flashlight.", "Hey Marcos, what's the weather?", "Marcos, call mum.")
     private val soundAlikes = listOf("Hey Travis, how are you?", "The harvest is almost ready.", "Have you seen my car keys?",
         "Jar of biscuits please.", "Hey service desk.", "Charge this phone.", "Hey Jarred, nice to see you.", "Harvey's coming over.",
         "The jars are in the cupboard.", "Nervous about the exam.", "Hey, are you there?", "Davis Cup final.")

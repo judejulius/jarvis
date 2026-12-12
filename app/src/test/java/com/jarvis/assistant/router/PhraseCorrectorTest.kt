@@ -22,7 +22,7 @@ class PhraseCorrectorTest {
         assertEquals("open you too", PhraseCorrector.apply("open you too", emptyMap()))
     }
 
-    @Test fun usesTheFirstAlternativeJarvisCanActOn() {
+    @Test fun usesTheFirstAlternativeMarcosCanActOn() {
         val alts = listOf("open you tube", "open youtube", "open u two")
         assertEquals("open youtube", AlternativePicker.pick(alts) { FastCommandRouter.parse(it) == FastCommand.OpenApp("youtube") })
         assertEquals("what is the sky", AlternativePicker.pick(listOf("what is the sky", "what is the skye")) { false })

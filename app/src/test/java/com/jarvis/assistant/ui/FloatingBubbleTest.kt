@@ -20,12 +20,12 @@ class FloatingBubbleTest {
     private val own = app.packageName
 
     @Test
-    fun showsOutsideJarvisAndStepsAsideWhilePhoneControlWorks() {
+    fun showsOutsideMarcosAndStepsAsideWhilePhoneControlWorks() {
         assertTrue(FloatingBubble.shouldShow(true, false, "com.android.launcher", own, Phase.IDLE))
         assertTrue("unknown app in front", FloatingBubble.shouldShow(true, false, null, own, Phase.IDLE))
-        assertTrue("Jarvis off: tap turns it on", FloatingBubble.shouldShow(true, false, "com.android.launcher", own, Phase.OFF))
+        assertTrue("Marcos off: tap turns it on", FloatingBubble.shouldShow(true, false, "com.android.launcher", own, Phase.OFF))
         assertTrue("listening: tap cancels", FloatingBubble.shouldShow(true, false, "com.android.launcher", own, Phase.LISTENING))
-        assertFalse("inside the Jarvis app", FloatingBubble.shouldShow(true, false, own, own, Phase.IDLE))
+        assertFalse("inside the Marcos app", FloatingBubble.shouldShow(true, false, own, own, Phase.IDLE))
         assertFalse("on the lock screen", FloatingBubble.shouldShow(true, true, "com.android.launcher", own, Phase.IDLE))
         assertFalse("during phone control", FloatingBubble.shouldShow(true, false, "com.google.android.youtube", own, Phase.WORKING))
         assertFalse("switched off", FloatingBubble.shouldShow(false, false, "com.android.launcher", own, Phase.IDLE))
@@ -62,7 +62,7 @@ class FloatingBubbleTest {
             bubble.foreground = own
             bubble.refresh()
             shadowOf(Looper.getMainLooper()).idle()
-            assertFalse("hidden inside Jarvis", bubble.isShowing)
+            assertFalse("hidden inside Marcos", bubble.isShowing)
         } finally {
             service.onDestroy()
         }

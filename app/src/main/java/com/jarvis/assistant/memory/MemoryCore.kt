@@ -11,7 +11,7 @@ object MemoryPrompt {
     private val UNSAFE = Regex("""[<>{}\[\]`]""")
     private val STOP = setOf(
         "the", "and", "for", "you", "are", "was", "what", "who", "how", "why", "when", "where", "this", "that", "with", "have",
-        "has", "had", "can", "could", "would", "should", "tell", "about", "please", "jarvis", "your", "from", "into", "mera",
+        "has", "had", "can", "could", "would", "should", "tell", "about", "please", "marcos", "your", "from", "into", "mera",
         "meri", "mere", "kya", "hai", "ho", "ko", "ka", "ki", "ke", "se", "mein", "par", "aur",
     )
 

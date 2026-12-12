@@ -324,7 +324,7 @@ object FastCommandRouter {
                     putExtra(AlarmClock.EXTRA_HOUR, hour)
                     putExtra(AlarmClock.EXTRA_MINUTES, minute)
                     putExtra(AlarmClock.EXTRA_SKIP_UI, true)
-                    putExtra(AlarmClock.EXTRA_MESSAGE, "Jarvis Alarm")
+                    putExtra(AlarmClock.EXTRA_MESSAGE, "Marcos Alarm")
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
                 context.startActivity(intent)
@@ -343,7 +343,7 @@ object FastCommandRouter {
                 val intent = Intent(AlarmClock.ACTION_SET_TIMER).apply {
                     putExtra(AlarmClock.EXTRA_LENGTH, minutes * 60)
                     putExtra(AlarmClock.EXTRA_SKIP_UI, true)
-                    putExtra(AlarmClock.EXTRA_MESSAGE, "Jarvis Timer")
+                    putExtra(AlarmClock.EXTRA_MESSAGE, "Marcos Timer")
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
                 context.startActivity(intent)

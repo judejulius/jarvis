@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # ==============================================================================
-# JARVIS Termux:Boot Setup
+# MARCOS Termux:Boot Setup
 # Installs start-jarvis into ~/.termux/boot/ to run Qwen automatically on boot.
 # ==============================================================================
 

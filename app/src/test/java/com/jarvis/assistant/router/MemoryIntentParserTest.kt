@@ -10,7 +10,7 @@ class MemoryIntentParserTest {
     @Test fun teachesAppNames() {
         assertEquals(MemoryIntent.TeachApp("yt", "youtube"), p("when I say yt, open youtube"))
         assertEquals(MemoryIntent.TeachApp("you too", "youtube"), p("When I say you too, open the YouTube app."))
-        assertEquals(MemoryIntent.TeachApp("gram", "instagram"), p("Jarvis, when I say gram, launch Instagram"))
+        assertEquals(MemoryIntent.TeachApp("gram", "instagram"), p("Marcos, when I say gram, launch Instagram"))
         assertEquals(MemoryIntent.TeachApp("whatsap", "whatsapp"), p("whatsap means the WhatsApp app"))
         assertEquals(MemoryIntent.TeachApp("yutub", "youtube"), p("jab main yutub bolun to youtube kholo"))
         assertEquals(MemoryIntent.TeachApp("yutub", "youtube"), p("yutub ka matlab youtube app hai"))

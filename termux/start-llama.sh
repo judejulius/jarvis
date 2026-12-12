@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # Starts the local model server if it is not already running. Safe to run any number of times: it does nothing when
-# the server answers or a supervisor is already starting it. Called by the Jarvis app (through Termux) and at boot.
+# the server answers or a supervisor is already starting it. Called by the Marcos app (through Termux) and at boot.
 JARVIS_DIR="${JARVIS_DIR:-$HOME/.jarvis}"
 # shellcheck disable=SC1091
 [ -f "$JARVIS_DIR/llama.conf" ] && . "$JARVIS_DIR/llama.conf"

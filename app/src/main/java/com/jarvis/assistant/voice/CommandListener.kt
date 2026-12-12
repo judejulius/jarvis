@@ -36,7 +36,7 @@ class CommandListener(private val context: Context) {
         }
         r.setRecognitionListener(object : RecognitionListener {
             override fun onResults(results: Bundle?) {
-                // Google returns several guesses. Take the first one Jarvis can act on, not just the first one.
+                // Google returns several guesses. Take the first one Marcos can act on, not just the first one.
                 val alternatives = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
                 deliver(
                     AlternativePicker.pick(alternatives) { text ->

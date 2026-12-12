@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Text-to-speech from a cloud provider (OpenAI, ElevenLabs, Fish Audio, or any OpenAI-compatible
- * server). Asks for raw PCM and plays it as it streams in, so Jarvis starts talking within a moment
+ * server). Asks for raw PCM and plays it as it streams in, so Marcos starts talking within a moment
  * instead of waiting for the whole clip.
  */
 class CloudVoice(client: OkHttpClient = OkHttpClient()) {
@@ -198,7 +198,7 @@ class CloudVoice(client: OkHttpClient = OkHttpClient()) {
                     .put("voice", c.voice)
                     .put("response_format", "pcm")
                     .put("speed", speed.coerceIn(0.25f, 4f).toDouble())
-                if (c.model.startsWith("gpt-4o")) body.put("instructions", JARVIS_STYLE)
+                if (c.model.startsWith("gpt-4o")) body.put("instructions", MARCOS_STYLE)
                 val builder = Request.Builder()
                     .url("${c.baseUrl}/audio/speech")
                     .post(body.toString().toRequestBody(json))
@@ -250,6 +250,6 @@ class CloudVoice(client: OkHttpClient = OkHttpClient()) {
         }
         private const val TAG = "CloudVoice"
         /** How gpt-4o voices are asked to sound. */
-        const val JARVIS_STYLE = "Speak like a calm, composed British butler: warm, clear and concise, with a hint of dry wit."
+        const val MARCOS_STYLE = "Speak like a calm, composed British butler: warm, clear and concise, with a hint of dry wit."
     }
 }

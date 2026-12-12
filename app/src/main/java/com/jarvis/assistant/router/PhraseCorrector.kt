@@ -30,7 +30,7 @@ object PhraseCorrector {
     }
 }
 
-/** Chooses among the recognizer's alternative transcriptions: the first one Jarvis can act on, otherwise the best guess. */
+/** Chooses among the recognizer's alternative transcriptions: the first one Marcos can act on, otherwise the best guess. */
 object AlternativePicker {
     fun pick(alternatives: List<String>, isCommand: (String) -> Boolean): String? {
         val cleaned = alternatives.map { it.trim() }.filter { it.isNotEmpty() }

@@ -121,7 +121,7 @@ class RealEngineTest {
 
     private fun runService(timeoutMs: Long, until: () -> Boolean): Boolean {
         shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>()).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
-        // Jarvis only listens when the user has switched it on; the preferences are cleared before every test.
+        // Marcos only listens when the user has switched it on; the preferences are cleared before every test.
         Settings(ctx).switchedOn = true
         val controller = Robolectric.buildService(JarvisService::class.java).create().startCommand(0, 1)
         try {
@@ -168,7 +168,7 @@ class RealEngineTest {
     @Test
     fun oneBreathCommandIsHeardAndStarted() {
         installAll()
-        playIntoMic(silence(1.5), say("Hey Jarvis, send my wife a message on WhatsApp and tell her I love her."), silence(6.0))
+        playIntoMic(silence(1.5), say("Hey Marcos, send my wife a message on WhatsApp and tell her I love her."), silence(6.0))
         val started = runService(40_000) { JarvisService.lastTask != null }
         assertTrue("command reached the agent: ${JarvisService.lastTask}", started)
         val task = JarvisService.lastTask!!.lowercase()
@@ -179,7 +179,7 @@ class RealEngineTest {
     @Test
     fun pauseAfterWakeWordStillGetsTheCommand() {
         installAll()
-        playIntoMic(silence(1.0), say("Hey Jarvis."), silence(2.5), say("Turn on the flashlight."), silence(6.0))
+        playIntoMic(silence(1.0), say("Hey Marcos."), silence(2.5), say("Turn on the flashlight."), silence(6.0))
         assertTrue(runService(40_000) { JarvisService.lastTask != null })
         assertTrue(JarvisService.lastTask!!, "turn on the flashlight" in JarvisService.lastTask!!.lowercase())
     }
@@ -188,7 +188,7 @@ class RealEngineTest {
     fun aRequestWithSeveralStepsAndPausesIsHeardWhole() {
         installAll()
         // Before: "open YouTube" was acted on 0.8 s into the first pause and the rest became a new task.
-        playIntoMic(silence(1.0), say("Hey Jarvis, open YouTube."), silence(1.3), say("Search for a CCNA one course,"),
+        playIntoMic(silence(1.0), say("Hey Marcos, open YouTube."), silence(1.3), say("Search for a CCNA one course,"),
             silence(1.0), say("and open the first video."), silence(8.0))
         assertTrue(runService(60_000) { JarvisService.lastTask != null })
         val task = JarvisService.lastTask!!.lowercase()
@@ -198,7 +198,7 @@ class RealEngineTest {
     @Test
     fun aSentenceStoppingOnAndWaitsForTheRest() {
         installAll()
-        playIntoMic(silence(1.0), say("Hey Jarvis, turn on the flashlight and"), silence(2.6), say("set a timer for five minutes."), silence(8.0))
+        playIntoMic(silence(1.0), say("Hey Marcos, turn on the flashlight and"), silence(2.6), say("set a timer for five minutes."), silence(8.0))
         assertTrue(runService(60_000) { JarvisService.lastTask != null })
         val task = JarvisService.lastTask!!.lowercase()
         assertTrue(task, "flash" in task && "timer" in task)
@@ -212,7 +212,7 @@ class RealEngineTest {
             // The sample count is shared with earlier tests; a new utterance starts it again from zero.
             var prev = Kokoro.lastSamplesPlayed
             var fresh = prev == 0L
-            playIntoMic(silence(1.0), say("Hey Jarvis, what time is it?"), silence(12.0))
+            playIntoMic(silence(1.0), say("Hey Marcos, what time is it?"), silence(12.0))
             // Before: every reply was dropped while the phone was locked, even the time.
             val spoke = runService(60_000) {
                 val now = Kokoro.lastSamplesPlayed
@@ -230,7 +230,7 @@ class RealEngineTest {
     @Test
     fun saysSorryWhenNothingFollowsTheWakeWord() {
         installAll()
-        playIntoMic(silence(1.0), say("Hey Jarvis."), silence(14.0))
+        playIntoMic(silence(1.0), say("Hey Marcos."), silence(14.0))
         assertTrue(runService(40_000) { JarvisService.status == "Didn't catch that" })
         assertTrue("no task started", JarvisService.lastTask == null)
     }
@@ -238,7 +238,7 @@ class RealEngineTest {
     private var seenListening = false
 
     @Test
-    fun soundAlikesDoNotWakeJarvis() {
+    fun soundAlikesDoNotWakeMarcos() {
         installAll()
         playIntoMic(silence(1.0), say("Hey Travis, how are you?"), silence(1.0), say("The harvest is almost ready."),
             silence(1.0), say("Have you seen my car keys?"), silence(2.0))
@@ -425,24 +425,24 @@ class RealEngineTest {
         installAll()
         liveMic()
         val reply = "Done. I sent your wife a message on WhatsApp saying I love you. Is there anything else?"
-        val echo = scaled(say(reply, voice = 9), 0.35f) // loud: Jarvis's voice coming straight back into the mic
+        val echo = scaled(say(reply, voice = 9), 0.35f) // loud: Marcos's voice coming straight back into the mic
         val voice = loadedVoice()
         voice.start()
         try {
 
-        // 1. Only Jarvis's own echo: no interruption.
+        // 1. Only Marcos's own echo: no interruption.
         var bargedIn = false
         voice.listenWhileSpeaking(reply) { bargedIn = true }
         speakIntoMic(silence(0.3), echo, silence(0.8))
         waitFor((echo.size / 16 + 1500).toLong()) { bargedIn }
         println("ECHO-ONLY bargedIn=$bargedIn heard=${voice.lastEchoHeard}")
-        assertFalse("Jarvis interrupted itself", bargedIn)
+        assertFalse("Marcos interrupted itself", bargedIn)
         voice.stopListeningWhileSpeaking()
 
         // 2. The user talks over the same echo.
         voice.listenWhileSpeaking(reply) { bargedIn = true }
         speakIntoMic(silence(0.3), mix(echo, say("No, send it to my brother instead.", voice = 6), 1.5), silence(1.0))
-        assertTrue("talking over Jarvis was noticed", waitFor(15_000) { bargedIn })
+        assertTrue("talking over Marcos was noticed", waitFor(15_000) { bargedIn })
         var heard: String? = null
         var finished = false
         val t0 = System.currentTimeMillis()
@@ -461,7 +461,7 @@ class RealEngineTest {
     }
 
     @Test
-    fun soundAlikesInJarvissOwnSpeechDontStopIt() {
+    fun soundAlikesInMarcosOwnSpeechDontStopIt() {
         installAll()
         liveMic()
         val replies = listOf(
@@ -473,13 +473,13 @@ class RealEngineTest {
         voice.start()
         try {
             val falseStops = mutableListOf<String>()
-            for (reply in replies) for (jarvis in listOf(9, 5)) for (echo in listOf(0.15f, 0.35f)) {
+            for (reply in replies) for (voiceId in listOf(9, 5)) for (echo in listOf(0.15f, 0.35f)) {
                 var interrupted = false
                 voice.listenWhileSpeaking(reply) { interrupted = true }
-                speakIntoMic(silence(0.3), scaled(say(reply, voice = jarvis), echo), silence(0.8))
+                speakIntoMic(silence(0.3), scaled(say(reply, voice = voiceId), echo), silence(0.8))
                 waitFor(12_000) { interrupted || live.isEmpty() }
                 waitFor(800) { interrupted }
-                if (interrupted) falseStops += "voice $jarvis echo $echo: ${reply.take(30)}"
+                if (interrupted) falseStops += "voice $voiceId echo $echo: ${reply.take(30)}"
                 voice.stopListeningWhileSpeaking()
                 live.clear()
             }
@@ -491,7 +491,7 @@ class RealEngineTest {
     }
 
     @Test
-    fun sayingStopOverJarvisStopsIt() {
+    fun sayingStopOverMarcosStopsIt() {
         installAll()
         liveMic()
         val reply = "Here is what I found on the weather today. It will be sunny with a high of twenty two degrees."
@@ -506,14 +506,14 @@ class RealEngineTest {
                 voice.listenWhileSpeaking(reply) { stop -> bargedIn = true; stopped = stop }
                 speakIntoMic(silence(0.3), mix(echo, say("Stop.", voice = user), at), silence(1.0))
                 val noticed = waitFor(15_000) { bargedIn }
-                live.clear() // Jarvis stops talking, so its echo stops too
+                live.clear() // Marcos stops talking, so its echo stops too
                 var how = if (stopped) "keyword" else "transcript"
                 if (noticed && !stopped) {
                     var heard: String? = null
                     var finished = false
                     voice.listenForCommand { heard = it; finished = true }
                     waitFor(10_000) { finished }
-                    // Jarvis has stopped either way; what matters is that no misheard task starts.
+                    // Marcos has stopped either way; what matters is that no misheard task starts.
                     // Null, "stop", or a single word (which the service treats as "stop") are all fine.
                     val h = heard
                     if (h != null && !VoiceInput.isStopCommand(h) && VoiceInput.words(h).size > 1) how = "misheard: $h"
@@ -538,17 +538,17 @@ class RealEngineTest {
         installAll()
         liveMic()
         shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>()).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
-        // Jarvis only listens when the user has switched it on; the preferences are cleared before every test.
+        // Marcos only listens when the user has switched it on; the preferences are cleared before every test.
         Settings(ctx).switchedOn = true
         val controller = Robolectric.buildService(JarvisService::class.java).create().startCommand(0, 1)
         try {
             assertTrue(waitFor(30_000) { JarvisService.status.startsWith("Say") })
-            speakIntoMic(say("Hey Jarvis, turn on the flashlight."))
+            speakIntoMic(say("Hey Marcos, turn on the flashlight."))
             assertTrue(waitFor(30_000) { JarvisService.lastTask != null })
             // No phone control in tests, so the task ends straight away with a spoken explanation.
             assertTrue(waitFor(60_000) { JarvisService.lastResult != null })
             val first = JarvisService.lastTask
-            // Wait until Jarvis has finished replying and is listening for a follow-up.
+            // Wait until Marcos has finished replying and is listening for a follow-up.
             assertTrue("listening for a follow-up", waitFor(60_000) { JarvisService.phase == JarvisService.Companion.Phase.LISTENING })
             speakIntoMic(say("Now turn it off again."))
             assertTrue(waitFor(30_000) { JarvisService.lastTask != first })
@@ -564,14 +564,14 @@ class RealEngineTest {
         installAll()
         liveMic()
         shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>()).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
-        // Jarvis only listens when the user has switched it on; the preferences are cleared before every test.
+        // Marcos only listens when the user has switched it on; the preferences are cleared before every test.
         Settings(ctx).switchedOn = true
         val controller = Robolectric.buildService(JarvisService::class.java).create().startCommand(0, 1)
         try {
             assertTrue(waitFor(30_000) { JarvisService.status.startsWith("Say") })
-            speakIntoMic(say("Hey Jarvis, turn on the flashlight."))
+            speakIntoMic(say("Hey Marcos, turn on the flashlight."))
             assertTrue(waitFor(60_000) { JarvisService.lastResult != null })
-            // Jarvis is now saying the result; interrupt it straight away.
+            // Marcos is now saying the result; interrupt it straight away.
             speakIntoMic(say("Never mind, open the camera instead."))
             assertTrue(waitFor(30_000) { JarvisService.lastTask?.lowercase()?.contains("camera") == true })
             println("BARGE-IN task=${JarvisService.lastTask}")

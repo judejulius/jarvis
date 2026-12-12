@@ -9,7 +9,7 @@
     <string name="routine_add">चरण जोड़ें</string>
     <string name="routine_add_notes">अपना नोट्स ऐप जोड़ें</string>
     <string name="routine_preview">देखें और सहेजें</string>
-    <string name="routine_name_needed">ऐसा नाम लिखें जो आप जार्विस से कह सकें।</string>
+    <string name="routine_name_needed">ऐसा नाम लिखें जो आप मार्कोस से कह सकें।</string>
     <string name="routine_steps_needed">कम से कम एक चरण जोड़ें।</string>
     <string name="routine_duplicate">इस नाम का रूटीन पहले से है।</string>
     <string name="routine_step_row">%1$d. %2$s</string>

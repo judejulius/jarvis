@@ -31,7 +31,7 @@ import com.jarvis.assistant.voice.ModelDownloader
 import com.jarvis.assistant.voice.SpeechModel
 import com.jarvis.assistant.voice.WakeModel
 
-/** The things Jarvis needs before it can work, shared by onboarding, home and settings. */
+/** The things Marcos needs before it can work, shared by onboarding, home and settings. */
 object Setup {
 
     enum class Item(

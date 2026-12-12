@@ -20,9 +20,9 @@ import com.jarvis.assistant.R
 import com.jarvis.assistant.databinding.ViewIslandBinding
 
 /**
- * An iPhone-style Dynamic Island just below the camera. It shows what Jarvis is doing (listening,
- * working, speaking, done), bounces its sound bars with your voice and with Jarvis's, and lights
- * up its border while Jarvis talks. Tap it to expand it into a card with the task and buttons;
+ * An iPhone-style Dynamic Island just below the camera. It shows what Marcos is doing (listening,
+ * working, speaking, done), bounces its sound bars with your voice and with Marcos's, and lights
+ * up its border while Marcos talks. Tap it to expand it into a card with the task and buttons;
  * tap outside (or the header) to shrink it back.
  *
  * Drawn as an accessibility overlay, so it needs no extra permission. Main thread only.
@@ -58,7 +58,7 @@ class TaskIsland(private val service: AccessibilityService) {
 
     // ---- States ----
 
-    /** Jarvis heard "Hey Jarvis" (or asked a question) and is listening. */
+    /** Marcos heard "Hey Marcos" (or asked a question) and is listening. */
     fun listening(partialText: (() -> String)? = null, level: (() -> Float)? = null) {
         mode = Mode.LISTENING
         partial = partialText
@@ -67,7 +67,7 @@ class TaskIsland(private val service: AccessibilityService) {
         render()
     }
 
-    /** Jarvis is working on [task] (null keeps the current task, e.g. after asking a question). */
+    /** Marcos is working on [task] (null keeps the current task, e.g. after asking a question). */
     fun working(task: String? = null) {
         if (task != null) this.task = task
         mode = Mode.WORKING
@@ -82,7 +82,7 @@ class TaskIsland(private val service: AccessibilityService) {
         render()
     }
 
-    /** The outcome. The island goes away a few seconds after Jarvis finishes saying it. */
+    /** The outcome. The island goes away a few seconds after Marcos finishes saying it. */
     fun finish(success: Boolean, text: String) {
         mode = if (success) Mode.DONE else Mode.FAILED
         status = text
@@ -92,7 +92,7 @@ class TaskIsland(private val service: AccessibilityService) {
         scheduleDismiss()
     }
 
-    /** Jarvis is saying [text]: the border moves with its voice. */
+    /** Marcos is saying [text]: the border moves with its voice. */
     fun speaking(text: String, level: () -> Float?) {
         speaking = true
         if (mode != Mode.LISTENING) status = text
@@ -153,7 +153,7 @@ class TaskIsland(private val service: AccessibilityService) {
             else -> task ?: service.getString(R.string.island_working)
         }
 
-        // Sound bars: your voice while listening, Jarvis's while speaking.
+        // Sound bars: your voice while listening, Marcos's while speaking.
         val showBars = mode == Mode.LISTENING || speaking
         b.islandBars.visibility = if (showBars) View.VISIBLE else View.GONE
         b.expBars.visibility = if (showBars) View.VISIBLE else View.GONE
@@ -193,7 +193,7 @@ class TaskIsland(private val service: AccessibilityService) {
             b.expPrimary.setTextColor(0xFFFFFFFF.toInt())
             b.expPrimary.setOnClickListener { hide() }
         }
-        b.expSecondary.setText(R.string.open_jarvis)
+        b.expSecondary.setText(R.string.open_marcos)
         b.expSecondary.setOnClickListener { openApp() }
     }
 
@@ -269,7 +269,7 @@ class TaskIsland(private val service: AccessibilityService) {
 
     private fun create(): ViewIslandBinding? {
         // Inflate with the app's theme: the service context has none.
-        val b = ViewIslandBinding.inflate(LayoutInflater.from(ContextThemeWrapper(service, R.style.Theme_Jarvis)))
+        val b = ViewIslandBinding.inflate(LayoutInflater.from(ContextThemeWrapper(service, R.style.Theme_Marcos)))
         b.compact.setOnClickListener { expand() }
         b.expHeader.setOnClickListener { collapse() }
         b.root.setOnTouchListener { _, e ->
@@ -296,7 +296,7 @@ class TaskIsland(private val service: AccessibilityService) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             }
-            title = "Jarvis task island"
+            title = "Marcos task island"
         }
         return try {
             wm.addView(b.root, p)

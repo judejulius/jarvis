@@ -75,7 +75,7 @@
                 android:gravity="center"
                 android:textColor="@color/text"
                 android:textSize="22sp"
-                tools:text="Let Jarvis hear you" />
+                tools:text="Let Marcos hear you" />
 
             <TextView
                 android:id="@+id/stepBody"
@@ -86,7 +86,7 @@
                 android:lineSpacingExtra="4dp"
                 android:textColor="@color/text_dim"
                 android:textSize="15sp"
-                tools:text="Jarvis needs the microphone to hear “Hey Jarvis” and your commands." />
+                tools:text="Marcos needs the microphone to hear “Hey Marcos” and your commands." />
 
             <LinearLayout
                 android:id="@+id/stepExtra"
@@ -116,7 +116,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/primaryButton"
-        style="@style/Jarvis.PrimaryButton"
+        style="@style/Marcos.PrimaryButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         tools:text="Allow microphone" />

@@ -25,7 +25,7 @@ object ScreenReader {
         val out = StringBuilder()
         // Every window, top first, as in the first versions: the app, and also the keyboard, permission prompts,
         // "Open with" sheets and the notification shade, which are separate windows. Reading only the app window left
-        // phone control blind to them. Jarvis's own windows are skipped, and so is any window with a password field.
+        // phone control blind to them. Marcos's own windows are skipped, and so is any window with a password field.
         val windows = runCatching { service.windows }.getOrDefault(emptyList()).sortedByDescending { it.layer }
         val roots = windows.mapNotNull { w ->
             if (w.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY) return@mapNotNull null

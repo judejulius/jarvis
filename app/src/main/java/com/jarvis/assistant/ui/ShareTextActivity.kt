@@ -95,7 +95,7 @@ class ShareTextActivity : AppCompatActivity() {
         ui.stop.setOnClickListener { stopWork() }
         ui.copy.setOnClickListener {
             if (locked || draft.output.isBlank()) return@setOnClickListener
-            val clip = ClipData.newPlainText(getString(R.string.share_to_jarvis), draft.output)
+            val clip = ClipData.newPlainText(getString(R.string.share_to_marcos), draft.output)
             clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
             getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
             ui.status.setText(R.string.share_copied)

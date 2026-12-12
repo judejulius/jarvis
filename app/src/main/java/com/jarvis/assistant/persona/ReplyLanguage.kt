@@ -3,7 +3,7 @@ package com.jarvis.assistant.persona
 import java.util.Locale
 
 /**
- * The language Jarvis answers in. Its voices speak English, so answers are always English: in Hindi mode only the
+ * The language Marcos answers in. Its voices speak English, so answers are always English: in Hindi mode only the
  * listening changes (Google's Hindi recognizer), never the reply. Models are told so explicitly, because a request,
  * a remembered note or the screen (Hindi video titles, say) containing Hindi otherwise makes them switch.
  */

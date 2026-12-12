@@ -23,7 +23,7 @@ interface AppAction {
  * YouTube. Search results are announced to accessibility as one description per video, something like
  * "Title - 3 minutes, 4 seconds - Channel - 1M views - 2 years ago - play video". The first organic video is chosen;
  * ads, Shorts shelves, playlists and channel rows are skipped. If YouTube changes how it describes results, nothing
- * is chosen and Jarvis says so, instead of tapping something unrelated.
+ * is chosen and Marcos says so, instead of tapping something unrelated.
  */
 object YouTubeAction : AppAction {
     override val packageName = "com.google.android.youtube"

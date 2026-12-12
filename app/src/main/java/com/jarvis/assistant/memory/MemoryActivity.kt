@@ -17,7 +17,7 @@ import com.jarvis.assistant.ui.padForSystemBars
 import java.util.concurrent.Executors
 
 /**
- * Everything Jarvis has been asked to remember: notes and taught app names. Tap a note to edit it, hold any row to
+ * Everything Marcos has been asked to remember: notes and taught app names. Tap a note to edit it, hold any row to
  * delete it. All of it is stored on this phone only.
  */
 class MemoryActivity : AppCompatActivity() {

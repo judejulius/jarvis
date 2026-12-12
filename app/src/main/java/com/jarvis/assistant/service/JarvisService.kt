@@ -77,7 +77,7 @@ import java.util.concurrent.locks.ReentrantLock
 import java.util.concurrent.TimeUnit
 
 /**
- * Long-running foreground service: waits for "Hey Jarvis", listens for the command, runs the
+ * Long-running foreground service: waits for "Hey Marcos", listens for the command, runs the
  * phone agent on a worker thread, and speaks the result. Voice work happens on the main thread.
  */
 class JarvisService : Service() {
@@ -111,7 +111,7 @@ class JarvisService : Service() {
     /** Only one task at a time may drive the screen. A task that replaces another waits briefly for it to let go. */
     private val uiLock = ReentrantLock(true)
 
-    /** The user spoke to Jarvis while a task was running. The task goes on unless a new command is actually heard. */
+    /** The user spoke to Marcos while a task was running. The task goes on unless a new command is actually heard. */
     @Volatile private var interruptedWork = false
 
     /** A finished task's reply that arrived while the user was talking. Spoken afterwards, or dropped if they gave a new command. */
@@ -127,7 +127,7 @@ class JarvisService : Service() {
     @Volatile private var phraseMap: Map<String, String> = emptyMap()
     @Volatile private var phrasesLoaded = false
 
-    /** Replies of background tasks that finished while Jarvis was busy. */
+    /** Replies of background tasks that finished while Marcos was busy. */
     private val backgroundDone = ArrayDeque<String>()
 
     private val greeting by lazy {
@@ -140,7 +140,7 @@ class JarvisService : Service() {
     private val acks = Persona.AckPicker()
     private var pendingAck: Runnable? = null
     private val fastActions by lazy { FastActionExecutor(this, settings) { runCatching { memoryStore }.getOrNull() } }
-    private val trace = LatencyTrace({ SystemClock.elapsedRealtime() }) { Log.i("JarvisLatency", it) }
+    private val trace = LatencyTrace({ SystemClock.elapsedRealtime() }) { Log.i("MarcosLatency", it) }
 
     /** An app name that could not be opened, and when. If the user repeats the command with the right name soon after, the old phrase is learned. */
     @Volatile private var failedApp: Pair<String, Long>? = null
@@ -268,7 +268,7 @@ class JarvisService : Service() {
         runtime.attach(this)
         if (!settings.embeddedRuntimeEnabled) return
         runtime.onStatus = { s -> main.post { onRuntimeStatus(s) } }
-        // The on-device model (about 1 GB) is fetched in the background only when it is the only brain Jarvis has. With
+        // The on-device model (about 1 GB) is fetched in the background only when it is the only brain Marcos has. With
         // a cloud model saved it is a fallback, downloaded from Settings when wanted.
         if (runtime.isSupported() && settings.aiMode != AiMode.OFFLINE && !aiRouter.hasCloudModel()) {
             runtime.startDownloadIfNeeded(settings.downloadModelOnMobile)
@@ -289,7 +289,7 @@ class JarvisService : Service() {
         if (destroyed || state != State.IDLE) return
         when (problem) {
             "ok" -> update("Say \"${settings.wakePromptPhrase}\"")
-            "blocked" -> update("Android is blocking the microphone. Open Jarvis once, then try again.")
+            "blocked" -> update("Android is blocking the microphone. Open Marcos once, then try again.")
             else -> update("Microphone busy. Reconnecting…")
         }
     }
@@ -322,9 +322,9 @@ class JarvisService : Service() {
 
     // ---- Voice flow ----
     //
-    // A conversation: "Hey Jarvis" (or a follow-up straight after a reply) → listen → work → reply.
-    // The microphone stays open while Jarvis works and while it replies, so the user can interrupt
-    // at any point: by saying "Hey Jarvis" or, during a reply, simply by talking over it.
+    // A conversation: "Hey Marcos" (or a follow-up straight after a reply) → listen → work → reply.
+    // The microphone stays open while Marcos works and while it replies, so the user can interrupt
+    // at any point: by saying "Hey Marcos" or, during a reply, simply by talking over it.
 
     /** What to do when the current speech ends naturally (also run if it's stopped from the island). */
     private var afterSpeech: (() -> Unit)? = null
@@ -338,8 +338,8 @@ class JarvisService : Service() {
 
     /**
      * Speaks [text]. If [interruptible] (and the user allows it), the microphone stays open and
-     * talking over Jarvis stops it and becomes the next command; otherwise the microphone is muted
-     * so Jarvis never hears itself. While the phone is locked only [public] lines are spoken (the time, the volume,
+     * talking over Marcos stops it and becomes the next command; otherwise the microphone is muted
+     * so Marcos never hears itself. While the phone is locked only [public] lines are spoken (the time, the volume,
      * "I didn't catch that"); answers that may hold private details wait for an unlock.
      */
     private fun say(text: String, interruptible: Boolean = false, public: Boolean = false, then: () -> Unit = {}) {
@@ -390,7 +390,7 @@ class JarvisService : Service() {
         when (state) {
             State.LISTENING_COMMAND -> return
             State.WORKING -> {
-                // "Hey Jarvis" during a task: listen for the next command, but let the task go on. It is replaced only
+                // "Hey Marcos" during a task: listen for the next command, but let the task go on. It is replaced only
                 // when a new command is actually heard, so a stray detection no longer kills a slow request.
                 interruptedWork = board.foreground() != null
                 interruptSpeech()
@@ -403,7 +403,7 @@ class JarvisService : Service() {
         }
     }
 
-    /** The user talked over Jarvis: what they're saying is the next command, or they said "stop". */
+    /** The user talked over Marcos: what they're saying is the next command, or they said "stop". */
     private fun onBargeIn(stop: Boolean) {
         if (destroyed) return
         interruptSpeech()
@@ -417,14 +417,14 @@ class JarvisService : Service() {
             update(said ?: "Okay")
             resumeListening()
         } else {
-            // Talking over Jarvis: stop the speech and listen. A running task is only replaced if a command follows.
+            // Talking over Marcos: stop the speech and listen. A running task is only replaced if a command follows.
             interruptedWork = state == State.WORKING && board.foreground() != null
             listen(promptIfQuiet = false, interrupted = true)
         }
     }
 
     /**
-     * Transcribes the next thing the user says. After "Hey Jarvis" ([promptIfQuiet]) Jarvis says
+     * Transcribes the next thing the user says. After "Hey Marcos" ([promptIfQuiet]) Marcos says
      * "Yes?" if they pause; for a [followUp] it waits quietly for a few seconds and gives up silently.
      */
     private fun listen(promptIfQuiet: Boolean, followUp: Boolean = false, interrupted: Boolean = false) {
@@ -434,7 +434,7 @@ class JarvisService : Service() {
         island { it.listening(if (useOfflineAsr) ({ voice.partialText }) else null, { voice.level }) }
         if (useOfflineAsr) {
             voice.start()
-            // Keeps transcribing from the wake word on, so "Hey Jarvis, call mum" works in one breath.
+            // Keeps transcribing from the wake word on, so "Hey Marcos, call mum" works in one breath.
             voice.listenForCommand(if (followUp) FOLLOW_UP_MS else 7000) { text -> onHeard(text, followUp, interrupted) }
             if (promptIfQuiet) main.postDelayed({
                 // Not muted: if the user starts talking over it, nothing is lost (a stray "yes" is stripped).
@@ -447,7 +447,7 @@ class JarvisService : Service() {
         } else if (settings.aiMode == AiMode.OFFLINE || locked) {
             state = State.IDLE
             resumeListening()
-            update("Unlock Jarvis and type your command, or install offline English recognition.")
+            update("Unlock Marcos and type your command, or install offline English recognition.")
         } else {
             voice.stop() // Google's recognizer needs the microphone
             val heard: (String?) -> Unit = { text -> onHeard(text, followUp) }
@@ -458,7 +458,7 @@ class JarvisService : Service() {
         }
     }
 
-    /** What Jarvis says when woken and the user has not started speaking: the day's first greeting, otherwise "Yes?". */
+    /** What Marcos says when woken and the user has not started speaking: the day's first greeting, otherwise "Yes?". */
     private fun wakePrompt(): String = greeting.takeGreeting() ?: "Yes?"
 
     /** Offline English recognition, unless the user chose Hindi/Hinglish (then Google's recognizer is used). */
@@ -470,7 +470,7 @@ class JarvisService : Service() {
         if (state != State.LISTENING_COMMAND) return
         when {
             // A one-word interruption is almost always "stop", "wait" or "no", often half drowned out
-            // by Jarvis's voice. Don't act on it; just listen for what comes next.
+            // by Marcos's voice. Don't act on it; just listen for what comes next.
             interrupted && text != null && VoiceInput.words(text).size <= 1 && !VoiceInput.isStopCommand(text) ->
                 listen(promptIfQuiet = false, followUp = true)
             // Spoken to while a task runs, but nothing was said: carry on with the task (and its held reply, if any).
@@ -545,7 +545,7 @@ class JarvisService : Service() {
                     if (!isStale(id) && !destroyed) update("Thinking with ${profile.name}…")
                 }
 
-                // Notes the user asked Jarvis to keep go in the message, not the system prompt, so the system prompt stays cacheable.
+                // Notes the user asked Marcos to keep go in the message, not the system prompt, so the system prompt stays cacheable.
                 if (locked || isStale(id)) return AgentResult(false, UNLOCK_PROMPT)
                 val memory = aiRouter.memoryContext(task, profile)
                 val message = if (memory.isEmpty()) task else "$memory\n\n$task"
@@ -611,7 +611,7 @@ class JarvisService : Service() {
      * make a following chat question wait. Never starts the server.
      */
     private fun warmLocalModel() {
-        // Loading it on every "Hey Jarvis" took memory and time even when the cloud model was going to answer.
+        // Loading it on every "Hey Marcos" took memory and time even when the cloud model was going to answer.
         if (settings.aiMode == AiMode.ONLINE || !aiRouter.localFirst()) return
         // The on-device model: bring it up now if it was stopped, then warm it. Starting is safe to ask for repeatedly.
         if (settings.embeddedRuntimeEnabled && runtime.isSupported() && runtime.hasModel() && !prestarting) {
@@ -772,7 +772,7 @@ class JarvisService : Service() {
         // A bare name must not intercept built-in commands such as "offline mode" or "forget my note".
         val memoryIntent = if (explicitRoutine) null else MemoryIntentParser.parse(task)
         val parsed = if (!explicitRoutine && memoryIntent == null) FastCommandRouter.parse(task) else null
-        // "Search for X" right after "open YouTube" searches YouTube; in another app Jarvis opened, phone control searches it.
+        // "Search for X" right after "open YouTube" searches YouTube; in another app Marcos opened, phone control searches it.
         val searchInApp = parsed is FastCommand.WebSearch && searchesAppInFront(parsed, task)
         val fast = when {
             !searchInApp -> parsed
@@ -840,7 +840,7 @@ class JarvisService : Service() {
             return
         }
 
-        // Instant paths first: what the user is teaching Jarvis, then simple phone commands. No language model involved,
+        // Instant paths first: what the user is teaching Marcos, then simple phone commands. No language model involved,
         // so they work offline and finish in milliseconds.
         if (memoryIntent != null || fast != null) {
             trace.mark("routed")
@@ -871,7 +871,7 @@ class JarvisService : Service() {
                 if (outcome.irreversible) board.markIrreversible(id)
                 if (!outcome.handled) {
                     history.step(id, "The direct command could not handle this request. Trying phone control.")
-                    // Not something Jarvis can do directly (an app it cannot find, say): the model gets it, as it always did.
+                    // Not something Marcos can do directly (an app it cannot find, say): the model gets it, as it always did.
                     if (fast is FastCommand.OpenApp) failedApp = fast.query to SystemClock.elapsedRealtime()
                     main.post { if (!isStale(id) && !destroyed) runModelTask(task, id, TaskType.PHONE) }
                     return@execute
@@ -989,11 +989,11 @@ class JarvisService : Service() {
         if (!result0.success && via == "model") history.step(id, result0.summary)
         history.finish(id, if (result0.success) "Completed" else "Failed")
         when {
-            // Finished while the user moved on: say so when Jarvis is free, without taking over the conversation.
+            // Finished while the user moved on: say so when Marcos is free, without taking over the conversation.
             tracked?.background == true -> { announceBackground(tracked.text, result0); return }
             // An instant command that ran next to a longer task: answer it briefly; the longer task is still in front.
             tracked?.type == TaskType.INSTANT && board.foreground() != null -> { say(result0.summary, interruptible = true, public = via == "instant"); return }
-            // The user is talking to Jarvis right now: do not talk over them. Spoken afterwards, or dropped if they say something new.
+            // The user is talking to Marcos right now: do not talk over them. Spoken afterwards, or dropped if they say something new.
             state == State.LISTENING_COMMAND -> { heldDelivery = { deliverNow(task, id, result0, keepInHistory, via) }; return }
         }
         deliverNow(task, id, result0, keepInHistory, via)
@@ -1063,7 +1063,7 @@ class JarvisService : Service() {
         return conversation.toList()
     }
 
-    /** Goes back to waiting for "Hey Jarvis" (loading any models downloaded since). */
+    /** Goes back to waiting for "Hey Marcos" (loading any models downloaded since). */
     private fun resumeListening() {
         if (destroyed || !settings.switchedOn || state != State.IDLE) return
         voice.echoCancellation = settings.interruptByTalking
@@ -1098,7 +1098,7 @@ class JarvisService : Service() {
     /**
      * True when a search that names no site ("search for a CCNA course") belongs to the app in front rather than Google:
      * YouTube is in front, or the last exchange was moments ago and left an ordinary app (not the home screen, a
-     * browser or Jarvis) open.
+     * browser or Marcos) open.
      */
     private fun searchesAppInFront(search: FastCommand.WebSearch, task: String): Boolean {
         if (search.site != "google" || "google" in task.lowercase()) return false
@@ -1190,7 +1190,7 @@ class JarvisService : Service() {
     }
 
     private fun update(message: String) {
-        val text = if (locked) "Unlock to view Jarvis" else message
+        val text = if (locked) "Unlock to view Marcos" else message
         status = text
         if (state == State.WORKING && !text.startsWith("Working on:")) island { it.status(text) }
         phase = when (state) {
@@ -1204,7 +1204,7 @@ class JarvisService : Service() {
     }
 
     private fun createChannel() {
-        val channel = NotificationChannel(CHANNEL, "Jarvis", NotificationManager.IMPORTANCE_LOW)
+        val channel = NotificationChannel(CHANNEL, "Marcos", NotificationManager.IMPORTANCE_LOW)
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
@@ -1214,7 +1214,7 @@ class JarvisService : Service() {
             PendingIntent.getService(this, code, Intent(this, JarvisService::class.java).setAction(action), PendingIntent.FLAG_IMMUTABLE)
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_jarvis)
-            .setContentTitle("Jarvis")
+            .setContentTitle("Marcos")
             .setVisibility(NotificationCompat.VISIBILITY_SECRET)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -1245,7 +1245,7 @@ class JarvisService : Service() {
         const val EXTRA_TASK = "task"
         /** Exchanges kept so follow-ups ("now open the first video") continue the same task. */
         private const val MAX_EXCHANGES = 6
-        /** A search that names no site, this soon after the last exchange, is about the app Jarvis left in front. */
+        /** A search that names no site, this soon after the last exchange, is about the app Marcos left in front. */
         private const val IN_APP_SEARCH_MS = 3 * 60_000L
         /** How long to wait for a follow-up after a reply. */
         private const val FOLLOW_UP_MS = 6000L
@@ -1257,12 +1257,12 @@ class JarvisService : Service() {
         private const val PHONE_TASK_SCREEN_MS = 5 * 60_000L
         /** An answer that takes longer than this gets one short acknowledgement. */
         private const val ACK_DELAY_MS = 1500L
-        /** A repeated command within this time after a failed one can teach Jarvis the first (mis-heard) name. */
+        /** A repeated command within this time after a failed one can teach Marcos the first (mis-heard) name. */
         private const val RETRY_LEARN_MS = 20_000L
         private const val TRIM_RUNNING_CRITICAL = 15 // ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
 
         /** The chat model's system prompt. It changes only with the language setting, so it stays cacheable. */
-        fun chatPrompt(speechLanguage: String) = "You are Jarvis, a helpful Android phone assistant. " +
+        fun chatPrompt(speechLanguage: String) = "You are Marcos, a helpful Android phone assistant. " +
             "Reply naturally and concisely. ${ReplyLanguage.instruction(speechLanguage)} " +
             "You are in conversation mode and cannot operate the phone in this mode. " +
             "Never claim you performed a phone action."
@@ -1285,7 +1285,7 @@ class JarvisService : Service() {
         /** Set by the visible activity to mirror status changes. Called on the main thread. */
         var statusListener: ((String) -> Unit)? = null
 
-        /** Returns false if Jarvis can't start yet because microphone permission is missing. */
+        /** Returns false if Marcos can't start yet because microphone permission is missing. */
         fun start(context: Context, action: String? = null, task: String? = null): Boolean {
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                 return false
@@ -1296,14 +1296,14 @@ class JarvisService : Service() {
             return true
         }
 
-        /** Turns Jarvis off and keeps it off until the user turns it on again. */
+        /** Turns Marcos off and keeps it off until the user turns it on again. */
         fun stop(context: Context) {
             Settings(context).switchedOn = false
             // stopService never creates the service, unlike sending it a "shut down" intent.
             context.stopService(Intent(context, JarvisService::class.java))
         }
 
-        /** For automatic starts (boot, phone control connecting): only if the user left Jarvis on. */
+        /** For automatic starts (boot, phone control connecting): only if the user left Marcos on. */
         fun startIfSwitchedOn(context: Context) {
             if (Settings(context).switchedOn) start(context)
         }

@@ -5,7 +5,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** Jarvis's voice: how it greets and what short acknowledgements it uses. Pure logic. */
+/** Marcos's voice: how it greets and what short acknowledgements it uses. Pure logic. */
 object Persona {
     enum class Daypart(val word: String) { MORNING("morning"), AFTERNOON("afternoon"), EVENING("evening") }
 

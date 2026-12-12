@@ -1,13 +1,13 @@
 name: Feature request
-description: Suggest an idea for Jarvis
+description: Suggest an idea for Marcos
 labels: [enhancement]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: What would you like Jarvis to do?
+      label: What would you like Marcos to do?
       description: Describe the problem or situation, not just the solution.
-      placeholder: I'd like to say "Hey Jarvis, what's on my calendar?" and hear today's events.
+      placeholder: I'd like to say "Hey Marcos, what's on my calendar?" and hear today's events.
     validations:
       required: true
   - type: textarea

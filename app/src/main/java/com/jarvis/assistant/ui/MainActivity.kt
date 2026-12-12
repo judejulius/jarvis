@@ -24,6 +24,7 @@ class MainActivity : AppCompatActivity() {
         }
         ui = ActivityMainBinding.inflate(layoutInflater)
         setContentView(ui.root)
+        ui.root.background = NotebookGridDrawable(resources.displayMetrics.density)
         ui.root.padForSystemBars()
         // The root already keeps clear of the navigation bar, so the bottom bar mustn't add its own padding.
         ViewCompat.setOnApplyWindowInsetsListener(ui.nav) { _, insets -> insets }

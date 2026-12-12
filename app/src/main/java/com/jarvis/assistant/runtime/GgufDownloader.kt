@@ -112,7 +112,7 @@ class GgufDownloader(
             c.connectTimeout = connectTimeoutMs
             c.readTimeout = readTimeoutMs
             c.requestMethod = method
-            c.setRequestProperty("User-Agent", "JarvisAssistant")
+            c.setRequestProperty("User-Agent", "MarcosAssistant")
             if (rangeFrom != null && rangeFrom > 0) c.setRequestProperty("Range", "bytes=$rangeFrom-")
             val code = c.responseCode
             if (code in intArrayOf(301, 302, 303, 307, 308)) {
@@ -138,7 +138,7 @@ class GgufDownloader(
             first.connectTimeout = connectTimeoutMs
             first.readTimeout = readTimeoutMs
             first.requestMethod = "HEAD"
-            first.setRequestProperty("User-Agent", "JarvisAssistant")
+            first.setRequestProperty("User-Agent", "MarcosAssistant")
             first.responseCode
             size = first.getHeaderField("X-Linked-Size")?.toLongOrNull()
             sha = first.getHeaderField("X-Linked-ETag")?.trim('"', ' ')?.takeIf { it.length == 64 }

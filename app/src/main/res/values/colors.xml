@@ -1,15 +1,21 @@
 <resources>
-    <color name="bg">#0F0F10</color>
-    <color name="surface">#18181A</color>
-    <color name="surface_high">#222225</color>
-    <color name="stroke">#2C2C30</color>
-    <color name="accent">#F2F2F2</color>
-    <color name="on_accent">#111112</color>
-    <color name="accent_dim">#66F2F2F2</color>
-    <color name="accent_faint">#1FF2F2F2</color>
-    <color name="text">#F2F2F2</color>
-    <color name="text_dim">#8E8E93</color>
-    <color name="ok">#5FBF7F</color>
-    <color name="warn">#D9A44A</color>
-    <color name="danger">#E5534B</color>
+    <color name="bg">#0B100D</color>
+    <color name="surface">#111813</color>
+    <color name="surface_high">#19221B</color>
+    <color name="stroke">#344036</color>
+    <color name="accent">#C7FF00</color>
+    <color name="on_accent">#11150B</color>
+    <color name="accent_dim">#66C7FF00</color>
+    <color name="accent_faint">#24C7FF00</color>
+    <color name="text">#F5F1E7</color>
+    <color name="text_dim">#A5AAA0</color>
+    <color name="ok">#45D58A</color>
+    <color name="warn">#F7D95C</color>
+    <color name="danger">#F27683</color>
+    <color name="paper_yellow">#FFE878</color>
+    <color name="paper_pink">#F7B1C9</color>
+    <color name="paper_blue">#A7DDF7</color>
+    <color name="paper_green">#B4E998</color>
+    <color name="paper_ink">#1C2019</color>
+    <color name="paper_muted">#4D5A4A</color>
 </resources>

@@ -1,12 +1,12 @@
 package com.jarvis.assistant.router
 
 /**
- * Recognises "teach Jarvis" sentences. Only the user's own spoken words ever reach this parser, and only a few explicit
+ * Recognises "teach Marcos" sentences. Only the user's own spoken words ever reach this parser, and only a few explicit
  * patterns create memories, so text from a web page, a notification or a model reply cannot write to memory.
  */
 object MemoryIntentParser {
     private val OPT = RegexOption.IGNORE_CASE
-    private val GREETING = Regex("""^(?:(?:hey|ok|okay)\s+)?jarvis[,.]?\s+""", OPT)
+    private val GREETING = Regex("""^(?:(?:hey|ok|okay)\s+)?marcos[,.]?\s+""", OPT)
 
     private val TEACH_WHEN = Regex(
         """^(?:when|if|whenever) i (?:say|said|tell you|ask for|call)\s+["“']?(.+?)["”']?,?\s+(?:then\s+|you should\s+|please\s+)?""" +

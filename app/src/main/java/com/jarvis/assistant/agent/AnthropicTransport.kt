@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
-/** SDK transport for a single session. The messages API is the only endpoint Jarvis uses. */
+/** SDK transport for a single session. The messages API is the only endpoint Marcos uses. */
 internal class AnthropicTransport(private val key: String, client: OkHttpClient = defaultClient) : HttpClient {
     private val http = client.newBuilder().followRedirects(false).build()
     private val cancelled = AtomicBoolean()
