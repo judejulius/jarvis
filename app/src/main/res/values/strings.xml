@@ -105,6 +105,7 @@
     <string name="mode_offline">Offline</string>
     <string name="lang_en">English · offline</string>
     <string name="lang_hi">Hindi / Hinglish · Google</string>
+    <string name="lang_ar">Arabic · Google</string>
     <string name="runtime_unsupported">This build has no on-device runtime. The model in Termux or your cloud models are used instead.</string>
     <string name="runtime_downloading_percent">Downloading the on-device model: %1$d%% (%2$s)</string>
     <string name="runtime_downloading">Downloading the on-device model… (%1$s)</string>
@@ -119,10 +120,14 @@
     <string name="local_running">On-phone model (%1$s): running.</string>
     <string name="local_loading">On-phone model (%1$s): loading…</string>
     <string name="local_down">On-phone model (%1$s): not running. Jarvis starts it through Termux when needed.</string>
-    <string name="mode_auto_hint">Short, simple questions use the model on your phone. Hard, current-events or Hindi questions use your cloud models when the internet works.</string>
+    <string name="mode_auto_hint">Short, simple questions use the model on your phone. Hard, current-events, Hindi, or Arabic questions use your cloud models when the internet works.</string>
     <string name="mode_online_hint">Cloud models first, the on-phone model if the internet is down.</string>
     <string name="mode_offline_hint">Only the on-phone model answers. Nothing leaves your phone.</string>
     <string name="lang_hi_hint">Uses Google speech recognition (needs the Google app; it may use the internet). Wake word still works offline. Replies are spoken in English.</string>
+    <string name="lang_ar_hint">Uses Google speech recognition in Egyptian Arabic (falls back to Standard Arabic). Wake word still works offline. Replies are spoken in Arabic using Fish Audio if configured, or your phone\'s Arabic voice.</string>
+    <string name="arabic_no_voice_hint">No Arabic voice is ready yet. Add a Fish Audio (or another cloud voice) API key in Voice settings above, or install an Arabic voice in your phone\'s Text-to-speech settings.</string>
+    <string name="arabic_kokoro_note">Kokoro only speaks English. While Arabic is selected, Jarvis uses your Fish Audio key or your phone\'s Arabic voice instead.</string>
+    <string name="arabic_voice_unavailable_error">No Arabic voice is available (add a Fish Audio key or install Arabic TTS on your phone).</string>
     <string name="lang_en_hint">Offline recognition on your phone. English only.</string>
     <string name="models_title">Models</string>
     <string name="models_intro">Jarvis uses your primary model (★). Tap a model to edit it or make it primary.</string>

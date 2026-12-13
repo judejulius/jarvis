@@ -19,51 +19,53 @@ data class AppMatch(
 object AppMatcher {
     /** Spoken names -> package names, in priority order. Only installed packages are ever used. */
     private val BUILT_IN: List<Pair<List<String>, List<String>>> = listOf(
-        listOf("youtube", "you tube", "yutub", "utube", "youtub") to listOf("com.google.android.youtube"),
-        listOf("youtube music", "yt music") to listOf("com.google.android.apps.youtube.music"),
-        listOf("whatsapp", "whats app", "watsapp", "whatsap", "whatsup", "vhatsapp") to listOf("com.whatsapp"),
-        listOf("whatsapp business") to listOf("com.whatsapp.w4b"),
-        listOf("instagram", "insta", "insta gram") to listOf("com.instagram.android"),
-        listOf("facebook", "fb", "face book") to listOf("com.facebook.katana"),
-        listOf("messenger") to listOf("com.facebook.orca"),
-        listOf("chrome", "google chrome", "browser", "crome") to listOf("com.android.chrome"),
-        listOf("gmail", "mail", "email", "g mail") to listOf("com.google.android.gm"),
-        listOf("maps", "google maps", "map") to listOf("com.google.android.apps.maps"),
-        listOf("photos", "google photos") to listOf("com.google.android.apps.photos"),
-        listOf("gallery") to listOf("com.coloros.gallery3d", "com.oplus.gallery", "com.google.android.apps.photos", "com.android.gallery3d"),
-        listOf("camera") to listOf("com.oplus.camera", "com.android.camera", "com.android.camera2", "com.google.android.GoogleCamera"),
-        listOf("settings", "setting") to listOf("com.android.settings"),
-        listOf("phone", "dialer", "dial pad", "call") to listOf("com.google.android.dialer", "com.android.dialer", "com.oplus.dialer", "com.android.contacts"),
-        listOf("contacts", "contact") to listOf("com.google.android.contacts", "com.android.contacts"),
-        listOf("messages", "message", "sms", "texts") to listOf("com.google.android.apps.messaging", "com.android.mms", "com.oplus.mms"),
-        listOf("play store", "playstore", "google play", "app store") to listOf("com.android.vending"),
-        listOf("spotify") to listOf("com.spotify.music"),
-        listOf("telegram") to listOf("org.telegram.messenger"),
-        listOf("twitter", "x") to listOf("com.twitter.android"),
-        listOf("snapchat", "snap") to listOf("com.snapchat.android"),
-        listOf("netflix") to listOf("com.netflix.mediaclient"),
-        listOf("amazon") to listOf("com.amazon.mShop.android.shopping"),
+        listOf("youtube", "you tube", "yutub", "utube", "youtub", "يوتيوب", "اليوتيوب", "يوتوب") to listOf("com.google.android.youtube"),
+        listOf("youtube music", "yt music", "يوتيوب ميوزك") to listOf("com.google.android.apps.youtube.music"),
+        listOf("whatsapp", "whats app", "watsapp", "whatsap", "whatsup", "vhatsapp", "واتساب", "الواتساب", "واتس اب", "واتس", "وتساب") to listOf("com.whatsapp"),
+        listOf("whatsapp business", "واتساب للاعمال", "واتساب بيزنس") to listOf("com.whatsapp.w4b"),
+        listOf("instagram", "insta", "insta gram", "انستجرام", "انستقرام", "انستا", "الانستجرام") to listOf("com.instagram.android"),
+        listOf("facebook", "fb", "face book", "فيسبوك", "فيس بوك", "الفيسبوك", "فيس") to listOf("com.facebook.katana"),
+        listOf("messenger", "ماسنجر", "مسنجر") to listOf("com.facebook.orca"),
+        listOf("chrome", "google chrome", "browser", "crome", "كروم", "جوجل كروم", "المتصفح") to listOf("com.android.chrome"),
+        listOf("gmail", "mail", "email", "g mail", "جيميل", "الايميل", "البريد") to listOf("com.google.android.gm"),
+        listOf("maps", "google maps", "map", "خرائط", "خرايط", "خرائط جوجل", "خرايط جوجل", "جوجل مابس") to listOf("com.google.android.apps.maps"),
+        listOf("photos", "google photos", "صور جوجل", "الصور") to listOf("com.google.android.apps.photos"),
+        listOf("gallery", "المعرض", "الاستوديو", "الجاليري", "جاليري") to listOf("com.coloros.gallery3d", "com.oplus.gallery", "com.google.android.apps.photos", "com.android.gallery3d"),
+        listOf("camera", "كاميرا", "الكاميرا") to listOf("com.oplus.camera", "com.android.camera", "com.android.camera2", "com.google.android.GoogleCamera"),
+        listOf("settings", "setting", "اعدادات", "الاعدادات", "ضبط", "الضبط") to listOf("com.android.settings"),
+        listOf("phone", "dialer", "dial pad", "call", "هاتف", "الهاتف", "تليفون", "التليفون", "الموبايل", "جهات الاتصال") to listOf("com.google.android.dialer", "com.android.dialer", "com.oplus.dialer", "com.android.contacts"),
+        listOf("contacts", "contact", "الاسماء", "جهات الاتصال", "الارقام") to listOf("com.google.android.contacts", "com.android.contacts"),
+        listOf("messages", "message", "sms", "texts", "رسايل", "الرسايل", "رسائل", "الرسائل") to listOf("com.google.android.apps.messaging", "com.android.mms", "com.oplus.mms"),
+        listOf("play store", "playstore", "google play", "app store", "بلاي ستور", "متجر بلاي", "جوجل بلاي", "المتجر") to listOf("com.android.vending"),
+        listOf("spotify", "سبوتيفاي") to listOf("com.spotify.music"),
+        listOf("telegram", "تيليجرام", "تليجرام", "تلجرام", "التيليجرام") to listOf("org.telegram.messenger"),
+        listOf("twitter", "x", "تويتر", "اكس") to listOf("com.twitter.android"),
+        listOf("snapchat", "snap", "سناب شات", "سنابشات", "سناب") to listOf("com.snapchat.android"),
+        listOf("netflix", "نتفليكس") to listOf("com.netflix.mediaclient"),
+        listOf("amazon", "امازون") to listOf("com.amazon.mShop.android.shopping"),
         listOf("paytm") to listOf("net.one97.paytm"),
         listOf("phonepe", "phone pe") to listOf("com.phonepe.app"),
         listOf("google pay", "gpay", "g pay") to listOf("com.google.android.apps.nbu.paisa.user"),
-        listOf("calculator", "calc") to listOf("com.google.android.calculator", "com.coloros.calculator", "com.oplus.calculator", "com.android.calculator2"),
-        listOf("clock", "alarm clock") to listOf("com.google.android.deskclock", "com.coloros.alarmclock", "com.oplus.alarmclock", "com.android.deskclock"),
-        listOf("files", "file manager") to listOf("com.google.android.apps.nbu.files", "com.coloros.filemanager", "com.oplus.filemanager", "com.android.documentsui"),
-        listOf("calendar") to listOf("com.google.android.calendar", "com.android.calendar"),
-        listOf("google", "google app") to listOf("com.google.android.googlequicksearchbox"),
-        listOf("drive", "google drive") to listOf("com.google.android.apps.docs"),
-        listOf("meet", "google meet") to listOf("com.google.android.apps.tachyon"),
-        listOf("zoom") to listOf("us.zoom.videomeetings"),
-        listOf("linkedin") to listOf("com.linkedin.android"),
-        listOf("reddit") to listOf("com.reddit.frontpage"),
+        listOf("calculator", "calc", "اله حاسبه", "الحاسبه", "الاله الحاسبه", "حاسبه") to listOf("com.google.android.calculator", "com.coloros.calculator", "com.oplus.calculator", "com.android.calculator2"),
+        listOf("clock", "alarm clock", "ساعه", "الساعه", "المنبه") to listOf("com.google.android.deskclock", "com.coloros.alarmclock", "com.oplus.alarmclock", "com.android.deskclock"),
+        listOf("files", "file manager", "ملفات", "الملفات", "مدير الملفات") to listOf("com.google.android.apps.nbu.files", "com.coloros.filemanager", "com.oplus.filemanager", "com.android.documentsui"),
+        listOf("calendar", "تقويم", "التقويم", "النتيجه") to listOf("com.google.android.calendar", "com.android.calendar"),
+        listOf("google", "google app", "جوجل", "تطبيق جوجل") to listOf("com.google.android.googlequicksearchbox"),
+        listOf("drive", "google drive", "درايف", "جوجل درايف") to listOf("com.google.android.apps.docs"),
+        listOf("meet", "google meet", "ميت", "جوجل ميت") to listOf("com.google.android.apps.tachyon"),
+        listOf("zoom", "زووم", "زوم") to listOf("us.zoom.videomeetings"),
+        listOf("linkedin", "لينكد ان", "لينكدان") to listOf("com.linkedin.android"),
+        listOf("reddit", "ريديت") to listOf("com.reddit.frontpage"),
     )
-    private val NOISE = setOf("app", "application", "the", "my")
+    private val NOISE = setOf("app", "application", "the", "my", "تطبيق", "برنامج", "ابليكيشن", "اب")
 
     fun cleanQuery(query: String): String =
         Lexicon.clean(query).split(' ').filter { it.isNotEmpty() && it !in NOISE }.joinToString(" ")
 
+    fun isKnownName(name: String): Boolean = BUILT_IN.any { (names, _) -> name in names }
+
     private fun norm(label: String): String =
-        label.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
+        Lexicon.normalizeArabic(label.lowercase()).replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
 
     fun match(query: String, installed: List<AppEntry>, learned: (String) -> String? = { null }): AppMatch {
         val q = cleanQuery(query)

@@ -1,0 +1,14 @@
+<resources>
+    <string name="guide_topics">جرّب تقول «وريني إزاي أغيّر حجم الخط»، أو «شغّل الوضع الليلي»، أو «غيّر إشعارات الساعة».</string>
+    <string name="guide_name_app">قول اسم التطبيق اللي عايز تغيّر إشعاراته. مثلاً: «وريني إزاي أغيّر إشعارات الساعة».</string>
+    <string name="guide_dark">دوس على زر الوضع الداكن المتعلّم عليه عشان تغيّره.</string>
+    <string name="guide_dark_find">اسكرول لحد ما تلاقي الوضع الداكن أو المظهر الداكن في الشاشة.</string>
+    <string name="guide_font_page">دوس على السطر المتعلّم عليه عشان تفتح إعدادات حجم الخط.</string>
+    <string name="guide_font_find">دوّر على حجم الخط أو حجم العرض والنص. اسكرول لو احتجت.</string>
+    <string name="guide_font_slider">اسحب شريط حجم الخط المتعلّم عليه لحد ما القراءة تبقى مريحة ليك.</string>
+    <string name="guide_notifications">دوس على الزر المتعلّم عليه عشان تفتح أو تقفل إشعارات التطبيق ده.</string>
+    <string name="guide_notifications_find">دوّر على المفتاح الرئيسي لإشعارات التطبيق ده.</string>
+    <string name="guide_changed">الإعداد اتغيّر. تقدر تعدّله تاني من الشاشة دي.</string>
+    <string name="guide_unavailable">ما قدرتش أفتح صفحة الإعدادات دي على الموبايل ده.</string>
+    <string name="guide_ended">انتهى الدليل.</string>
+</resources>

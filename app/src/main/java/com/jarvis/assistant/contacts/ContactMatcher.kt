@@ -1,6 +1,7 @@
 package com.jarvis.assistant.contacts
 
 import com.jarvis.assistant.router.AppMatcher
+import com.jarvis.assistant.router.Lexicon
 
 data class PhoneNumber(val number: String, val type: String, val primary: Boolean = false)
 
@@ -64,20 +65,23 @@ object Translit {
 object ContactMatcher {
     /** Words people use for family members; each row is one person, so "mom" finds a contact saved as "Mummy". */
     private val KIN = listOf(
-        setOf("mom", "mother", "mummy", "mama", "maa", "ma", "mum", "ammi", "amma", "mommy", "mammi", "mummi", "mumma", "mamma"),
-        setOf("dad", "father", "papa", "pappa", "daddy", "abbu", "baba", "pa"),
-        setOf("brother", "bhai", "bhaiya", "bro", "bhaijaan"),
-        setOf("sister", "didi", "behen", "bhen", "sis", "baji"),
-        setOf("wife", "biwi", "patni"),
-        setOf("husband", "pati"),
-        setOf("grandmother", "nani", "dadi", "granny", "grandma"),
-        setOf("grandfather", "nana", "dada", "grandpa"),
+        setOf("mom", "mother", "mummy", "mama", "maa", "ma", "mum", "ammi", "amma", "mommy", "mammi", "mummi", "mumma", "mamma", "ماما", "امي", "مامي", "والدتي", "الوالده"),
+        setOf("dad", "father", "papa", "pappa", "daddy", "abbu", "baba", "pa", "بابا", "ابويا", "ابي", "والدي", "الوالد", "بابي"),
+        setOf("brother", "bhai", "bhaiya", "bro", "bhaijaan", "اخويا", "اخي"),
+        setOf("sister", "didi", "behen", "bhen", "sis", "baji", "اختي"),
+        setOf("wife", "biwi", "patni", "مراتي", "زوجتي"),
+        setOf("husband", "pati", "جوزي", "زوجي"),
+        setOf("grandmother", "nani", "dadi", "granny", "grandma", "تيتا", "تيته", "جدتي", "ستي", "نانا"),
+        setOf("grandfather", "nana", "dada", "grandpa", "جدو", "جدي"),
     )
-    private val TITLES = setOf("mr", "mrs", "ms", "dr", "sir", "madam", "ji", "uncle", "aunty", "auntie", "shri", "the")
+    private val TITLES = setOf(
+        "mr", "mrs", "ms", "dr", "sir", "madam", "ji", "uncle", "aunty", "auntie", "shri", "the",
+        "استاذ", "دكتور", "دكتوره", "مهندس", "باشمهندس", "مدام", "انسه", "عم", "عمو", "خالو", "خاله", "طنط", "الاستاذ", "الدكتور",
+    )
 
     fun normalizeName(raw: String): String {
-        val roman = if (Translit.hasDevanagari(raw)) Translit.toRoman(raw) else raw
-        return roman.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
+        val normalized = if (Translit.hasDevanagari(raw)) Translit.toRoman(raw) else Lexicon.normalizeArabic(raw)
+        return normalized.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
     }
 
     private fun tokens(s: String) = normalizeName(s).split(' ').filter { it.isNotEmpty() && it !in TITLES }
@@ -114,7 +118,11 @@ object ContactMatcher {
     fun pick(answer: String, candidates: List<ContactEntry>): ContactEntry? {
         val a = tokens(answer)
         if (a.isEmpty()) return null
-        val ordinal = mapOf("first" to 0, "pehla" to 0, "pehle" to 0, "1" to 0, "one" to 0, "second" to 1, "doosra" to 1, "dusra" to 1, "2" to 1, "two" to 1, "third" to 2, "teesra" to 2, "3" to 2, "three" to 2)
+        val ordinal = mapOf(
+            "first" to 0, "pehla" to 0, "pehle" to 0, "1" to 0, "one" to 0, "اول" to 0, "الاول" to 0, "الاولاني" to 0, "واحد" to 0,
+            "second" to 1, "doosra" to 1, "dusra" to 1, "2" to 1, "two" to 1, "تاني" to 1, "التاني" to 1, "اتنين" to 1,
+            "third" to 2, "teesra" to 2, "3" to 2, "three" to 2, "تالت" to 2, "التالت" to 2, "تلاته" to 2,
+        )
         a.firstNotNullOfOrNull { ordinal[it] }?.let { idx -> candidates.getOrNull(idx)?.let { return it } }
         val hits = candidates.filter { c -> val t = tokens(c.name); a.any { w -> w in t || t.any { it.startsWith(w) && w.length >= 3 } } }
         if (hits.size == 1) return hits.single()

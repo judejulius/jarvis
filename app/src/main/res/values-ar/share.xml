@@ -1,0 +1,22 @@
+<resources>
+    <string name="share_to_jarvis">مشاركة مع جارفيس</string>
+    <string name="share_passage">النص المشارك</string>
+    <string name="share_read">اقرأ بصوت عالي</string>
+    <string name="share_summarize">لخّص</string>
+    <string name="share_reply">اكتب مسودة رد</string>
+    <string name="share_summary">الملخّص</string>
+    <string name="share_draft">مسودة الرد</string>
+    <string name="share_copy">نسخ</string>
+    <string name="share_copied">تم النسخ.</string>
+    <string name="share_empty">حدّد كلام في أي تطبيق تاني وشاركه مع جارفيس.</string>
+    <string name="share_too_long">حدّد لحد 64,000 حرف وشارك تاني.</string>
+    <string name="share_unlock">افتح قفل الموبايل عشان تكمّل.</string>
+    <string name="share_need_voice">نزّل صوت Kokoro في إعدادات جارفيس (للإنجليزي) أو ثبّت صوت عربي على موبايلك عشان القراءة أوفلاين.</string>
+    <string name="share_voice_failed">الصوت ما قدرش يقرأ النص ده. راجع إعدادات الصوت في جارفيس.</string>
+    <string name="share_reading">بيقرأ بصوت عالي…</string>
+    <string name="share_summarizing">بيلخّص…</string>
+    <string name="share_drafting">بيجهّز الرد…</string>
+    <string name="share_need_model">النموذج المحلي ما قدرش يرد. اتأكد إنه مفعّل ومتنزّل في إعدادات جارفيس، أو جرّب نص أقصر.</string>
+    <string name="share_model_failed">مفيش نموذج رجّع رد. راجع إعدادات النماذج أو جرّب نص أقصر.</string>
+    <string name="share_stopped">وقّف.</string>
+</resources>

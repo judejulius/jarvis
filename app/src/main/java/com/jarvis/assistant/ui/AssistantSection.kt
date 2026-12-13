@@ -2,6 +2,7 @@ package com.jarvis.assistant.ui
 
 import android.content.Context
 import android.content.Intent
+import android.speech.tts.TextToSpeech
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -9,6 +10,7 @@ import android.widget.TextView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.materialswitch.MaterialSwitch
+import com.jarvis.assistant.CLOUD_VOICES
 import com.jarvis.assistant.R
 import com.jarvis.assistant.Settings
 import com.jarvis.assistant.ai.AiMode
@@ -17,6 +19,7 @@ import com.jarvis.assistant.ai.LocalServerManager
 import com.jarvis.assistant.ai.ServerHealth
 import com.jarvis.assistant.contacts.PermissionActivity
 import com.jarvis.assistant.memory.MemoryActivity
+import com.jarvis.assistant.persona.ReplyLanguage
 import com.jarvis.assistant.runtime.EmbeddedRuntime
 
 /** The "Assistant" card on the Settings page: AI mode, voice language, safety and memory switches, on-phone model status. */
@@ -28,6 +31,46 @@ object AssistantSection {
 
         val modeChips = view.findViewById<ChipGroup>(R.id.aiModeChips)
         val modeHint = view.findViewById<TextView>(R.id.aiModeHint)
+        val langChips = view.findViewById<ChipGroup>(R.id.speechLangChips)
+        val langHint = view.findViewById<TextView>(R.id.speechLangHint)
+        val langWarning = view.findViewById<TextView>(R.id.speechLangWarning)
+        var ttsProbe: TextToSpeech? = null
+
+        fun refreshVoiceWarning() {
+            if (settings.speechLanguage != "ar") {
+                langWarning.visibility = View.GONE
+                return
+            }
+            if (hasArabicCloudVoice(settings)) {
+                langWarning.visibility = View.GONE
+                return
+            }
+            // Probe on-device Arabic TTS once; shut it down immediately inside the callback.
+            runCatching { ttsProbe?.shutdown() }
+            var created: TextToSpeech? = null
+            created = runCatching {
+                TextToSpeech(context.applicationContext) { status ->
+                    val available = status == TextToSpeech.SUCCESS && runCatching {
+                        val tts = created ?: return@runCatching false
+                        ReplyLanguage.ttsLocales("ar").any { tts.isLanguageAvailable(it) >= TextToSpeech.LANG_AVAILABLE }
+                    }.getOrDefault(false)
+                    runCatching { created?.shutdown() }
+                    if (ttsProbe === created) ttsProbe = null
+                    view.post {
+                        if (!view.isAttachedToWindow && langWarning.parent == null) return@post
+                        val show = settings.speechLanguage == "ar" && !hasArabicCloudVoice(settings) && !available
+                        langWarning.setText(R.string.arabic_no_voice_hint)
+                        langWarning.visibility = if (show) View.VISIBLE else View.GONE
+                    }
+                }
+            }.getOrNull()
+            ttsProbe = created
+            if (created == null) {
+                langWarning.setText(R.string.arabic_no_voice_hint)
+                langWarning.visibility = View.VISIBLE
+            }
+        }
+
         modeChips.addChoice(context.getString(R.string.mode_auto), AiMode.AUTO.name)
         modeChips.addChoice(context.getString(R.string.mode_online), AiMode.ONLINE.name)
         modeChips.addChoice(context.getString(R.string.mode_offline), AiMode.OFFLINE.name)
@@ -37,18 +80,20 @@ object AssistantSection {
             val mode = AiMode.parse(modeChips.selectedTag)
             settings.aiMode = mode
             modeHint.setText(modeText(mode))
+            refreshVoiceWarning()
         }
 
-        val langChips = view.findViewById<ChipGroup>(R.id.speechLangChips)
-        val langHint = view.findViewById<TextView>(R.id.speechLangHint)
         langChips.addChoice(context.getString(R.string.lang_en), "en")
         langChips.addChoice(context.getString(R.string.lang_hi), "hi")
+        langChips.addChoice(context.getString(R.string.lang_ar), "ar")
         langChips.select(settings.speechLanguage)
         langHint.setText(langText(settings.speechLanguage))
+        refreshVoiceWarning()
         langChips.setOnCheckedStateChangeListener { _, _ ->
             val lang = langChips.selectedTag ?: "en"
             settings.speechLanguage = lang
             langHint.setText(langText(lang))
+            refreshVoiceWarning()
         }
 
         view.findViewById<MaterialSwitch>(R.id.confirmSwitch).apply {
@@ -99,11 +144,27 @@ object AssistantSection {
         }
         view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) { v.post(ticker) }
-            override fun onViewDetachedFromWindow(v: View) { v.removeCallbacks(ticker) }
+            override fun onViewDetachedFromWindow(v: View) {
+                v.removeCallbacks(ticker)
+                runCatching { ttsProbe?.shutdown() }
+                ttsProbe = null
+            }
         })
 
         val status = view.findViewById<TextView>(R.id.localStatus)
-        return { refreshStatus(context, settings, view, status); showRuntime(runtime, runtimeStatus, runtimeButton) }
+        return {
+            refreshStatus(context, settings, view, status)
+            showRuntime(runtime, runtimeStatus, runtimeButton)
+            refreshVoiceWarning()
+        }
+    }
+
+    private fun hasArabicCloudVoice(settings: Settings): Boolean {
+        if (settings.aiMode == AiMode.OFFLINE) return false
+        val fishConfigured = settings.cloudVoice("fish").apiKey.isNotBlank() && settings.voiceEngine != "system"
+        if (fishConfigured) return true
+        val selected = CLOUD_VOICES.firstOrNull { it.id == settings.voiceEngine } ?: return false
+        return !selected.needsKey || settings.cloudVoice(selected.id).apiKey.isNotBlank()
     }
 
     private fun showRuntime(rt: EmbeddedRuntime, text: TextView, button: MaterialButton) {
@@ -151,6 +212,9 @@ object AssistantSection {
         AiMode.OFFLINE -> R.string.mode_offline_hint
     }
 
-    private fun langText(lang: String) =
-        if (lang == "hi") R.string.lang_hi_hint else R.string.lang_en_hint
+    private fun langText(lang: String) = when (lang) {
+        "hi" -> R.string.lang_hi_hint
+        "ar" -> R.string.lang_ar_hint
+        else -> R.string.lang_en_hint
+    }
 }

@@ -1,0 +1,19 @@
+<resources>
+    <string name="plan_create">اعمل حدث</string>
+    <string name="plan_review">راجع خطتك</string>
+    <string name="plan_title">عنوان الحدث</string>
+    <string name="plan_place">المكان</string>
+    <string name="plan_packing">حاجات تاخدها معاك</string>
+    <string name="plan_choose_date">اختار التاريخ</string>
+    <string name="plan_choose_time">اختار التوقيت المحلي</string>
+    <string name="plan_confirm_date">تأكيد التاريخ · %1$s</string>
+    <string name="plan_confirm_time">اختار التوقيت المحلي لـ «%1$s»</string>
+    <string name="plan_open">افتح الحدث في التقويم</string>
+    <string name="plan_reminder">اعمل مسودة تذكير للحاجات · قبلها بـ 30 دقيقة</string>
+    <string name="plan_bring">خد معاك %1$s</string>
+    <string name="plan_calendar_review">راجع كل مسودة، واختار التنبيه اللي تحبه، واحفظها في التقويم.</string>
+    <string name="plan_no_calendar">مفيش تطبيق تقويم قدر يفتح المسودة دي. تعديلاتك لسه موجودة هنا.</string>
+    <string name="plan_clock_gap">الساعة بتعدّي الوقت المحلي ده. اختار وقت تاني.</string>
+    <string name="plan_clock_overlap">الوقت ده بيتكرّر مرتين. اختار فرق التوقيت (UTC).</string>
+    <string name="plan_reopen">افتح «اعمل حدث» تاني عشان تراجع الرسالة.</string>
+</resources>

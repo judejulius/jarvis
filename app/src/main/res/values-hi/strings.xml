@@ -105,6 +105,7 @@
     <string name="mode_offline">ऑफ़लाइन</string>
     <string name="lang_en">अंग्रेज़ी · ऑफ़लाइन</string>
     <string name="lang_hi">हिंदी / हिंग्लिश · Google</string>
+    <string name="lang_ar">अरबी · Google</string>
     <string name="runtime_unsupported">इस बिल्ड में ऑन-डिवाइस रनटाइम नहीं है। इसकी जगह Termux वाला मॉडल या आपके क्लाउड मॉडल इस्तेमाल होते हैं।</string>
     <string name="runtime_downloading_percent">ऑन-डिवाइस मॉडल डाउनलोड हो रहा है: %1$d%% (%2$s)</string>
     <string name="runtime_downloading">ऑन-डिवाइस मॉडल डाउनलोड हो रहा है… (%1$s)</string>
@@ -119,10 +120,14 @@
     <string name="local_running">फ़ोन वाला मॉडल (%1$s): चल रहा है।</string>
     <string name="local_loading">फ़ोन वाला मॉडल (%1$s): लोड हो रहा है…</string>
     <string name="local_down">फ़ोन वाला मॉडल (%1$s): नहीं चल रहा। ज़रूरत पड़ने पर Jarvis इसे Termux से शुरू करता है।</string>
-    <string name="mode_auto_hint">छोटे, आसान सवाल आपके फ़ोन वाले मॉडल से। मुश्किल, ताज़ा ख़बरों वाले या हिंदी सवाल इंटरनेट होने पर आपके क्लाउड मॉडल से।</string>
+    <string name="mode_auto_hint">छोटे, आसान सवाल आपके फ़ोन वाले मॉडल से। मुश्किल, ताज़ा ख़बरों वाले, हिंदी या अरबी सवाल इंटरनेट होने पर आपके क्लाउड मॉडल से।</string>
     <string name="mode_online_hint">पहले क्लाउड मॉडल, इंटरनेट न हो तो फ़ोन वाला मॉडल।</string>
     <string name="mode_offline_hint">सिर्फ़ फ़ोन वाला मॉडल जवाब देता है। कुछ भी आपके फ़ोन से बाहर नहीं जाता।</string>
     <string name="lang_hi_hint">Google की आवाज़ पहचान इस्तेमाल होती है (Google ऐप चाहिए; यह इंटरनेट इस्तेमाल कर सकता है)। जगाने वाला शब्द अब भी ऑफ़लाइन काम करता है। जवाब अंग्रेज़ी में बोले जाते हैं।</string>
+    <string name="lang_ar_hint">मिस्र की अरबी में Google की आवाज़ पहचान इस्तेमाल होती है (फ़ॉलबैक मानक अरबी)। जगाने वाला शब्द अब भी ऑफ़लाइन काम करता है। जवाब Fish Audio से (अगर कुंजी जोड़ी हो) या फ़ोन की अरबी आवाज़ में बोले जाते हैं।</string>
+    <string name="arabic_no_voice_hint">अभी कोई अरबी आवाज़ तैयार नहीं है। ऊपर आवाज़ सेटिंग में Fish Audio (या कोई क्लाउड आवाज़) की API कुंजी जोड़ें, या अपने फ़ोन की Text-to-speech सेटिंग में अरबी आवाज़ इंस्टॉल करें।</string>
+    <string name="arabic_kokoro_note">Kokoro सिर्फ़ अंग्रेज़ी बोलता है। अरबी चुने होने पर, Jarvis इसकी जगह आपकी Fish Audio कुंजी या फ़ोन की अरबी आवाज़ इस्तेमाल करता है।</string>
+    <string name="arabic_voice_unavailable_error">कोई अरबी आवाज़ उपलब्ध नहीं है (Fish Audio कुंजी जोड़ें या फ़ोन पर अरबी TTS इंस्टॉल करें)।</string>
     <string name="lang_en_hint">आपके फ़ोन पर ऑफ़लाइन पहचान। सिर्फ़ अंग्रेज़ी।</string>
     <string name="models_title">मॉडल</string>
     <string name="models_intro">Jarvis आपका मुख्य मॉडल (★) इस्तेमाल करता है। किसी मॉडल को बदलने या मुख्य बनाने के लिए उस पर टैप करें।</string>

@@ -3,19 +3,59 @@ package com.jarvis.assistant.router
 import java.text.Normalizer
 
 /**
- * Turns what the speech recognizer heard (English, Hinglish in Roman letters, or Devanagari) into one plain,
- * lower-case Roman form the command parser can match. Pure logic, no Android classes.
+ * Turns what the speech recognizer heard (English, Hinglish/Devanagari, or Arabic) into one plain,
+ * lower-case form the command parser can match. Pure logic, no Android classes.
  */
 object Lexicon {
     private const val DEVANAGARI_DIGITS = "०१२३४५६७८९"
+    private const val ARABIC_INDIC_DIGITS = "٠١٢٣٤٥٦٧٨٩"
+    private const val EXTENDED_ARABIC_DIGITS = "۰۱۲۳۴۵۶۷۸۹"
+    private val ARABIC_MARKS = Regex("""[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]""")
     private val AM_PM = Regex("""\b([ap])\.\s?m\b\.?""")
     private val PUNCTUATION = Regex("""[^\p{L}\p{M}\p{N}:+\s]""")
-    private val LEADING_PHRASES = listOf("can you", "could you", "would you", "will you", "can u")
-    private val LEADING = setOf("hey", "hi", "ok", "okay", "jarvis", "please", "plz", "pls", "kindly", "zara", "jara", "mujhe")
-    private val TRAILING = setOf("please", "plz", "pls", "na", "yaar", "jaldi", "now", "abhi")
+    private val LEADING_PHRASES = listOf(
+        "can you", "could you", "would you", "will you", "can u",
+        "لو سمحت", "لو سمحتي", "من فضلك", "بعد اذنك", "يا ريت", "يا جارفيس",
+    )
+    private val TRAILING_PHRASES = listOf("لو سمحت", "لو سمحتي", "من فضلك", "بعد اذنك")
+    private val LEADING = setOf(
+        "hey", "hi", "ok", "okay", "jarvis", "please", "plz", "pls", "kindly", "zara", "jara", "mujhe",
+        "يا", "ممكن", "ياريت", "بقولك", "قولي",
+    )
+    private val TRAILING = setOf(
+        "please", "plz", "pls", "na", "yaar", "jaldi", "now", "abhi",
+        "بسرعه", "دلوقتي", "شويه", "كده",
+    )
 
     /** Devanagari spellings are matched without nukta, so keys and input go through [devKey]. */
-    private fun devKey(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).replace("\u093C", "")
+    private fun devKey(s: String): String = if (hasDevanagari(s)) {
+        Normalizer.normalize(Normalizer.normalize(s, Normalizer.Form.NFD).replace("\u093C", ""), Normalizer.Form.NFC)
+    } else s
+
+    /**
+     * Normalizes Arabic script: strips tashkeel and tatweel, unifies alef forms (أ إ آ ٱ -> ا),
+     * alef-maqsura/ya (ى ی -> ي), ta-marbuta (ة -> ه), kaf (ک -> ك), and converts Arabic-Indic digits to ASCII.
+     */
+    fun normalizeArabic(raw: String): String {
+        val stripped = ARABIC_MARKS.replace(raw, "")
+        return buildString(stripped.length) {
+            for (c in stripped) {
+                val arDigit = ARABIC_INDIC_DIGITS.indexOf(c)
+                val extDigit = if (arDigit < 0) EXTENDED_ARABIC_DIGITS.indexOf(c) else -1
+                when {
+                    arDigit >= 0 -> append('0' + arDigit)
+                    extDigit >= 0 -> append('0' + extDigit)
+                    c == 'أ' || c == 'إ' || c == 'آ' || c == 'ٱ' -> append('ا')
+                    c == 'ى' || c == 'ی' -> append('ي')
+                    c == 'ة' -> append('ه')
+                    c == 'ک' -> append('ك')
+                    else -> append(c)
+                }
+            }
+        }
+    }
+
+    private fun keyForm(s: String) = normalizeArabic(devKey(s))
 
     private val WORDS: Map<String, String> = mapOf(
         // verbs and helpers
@@ -41,7 +81,7 @@ object Lexicon {
         "टाइमर" to "timer", "अलार्म" to "alarm", "मिनट" to "minute", "घंटा" to "ghanta", "घंटे" to "ghante", "सेकंड" to "second",
         "सुबह" to "subah", "शाम" to "shaam", "रात" to "raat", "दोपहर" to "dopahar", "टाइम" to "time", "बैटरी" to "battery",
         "वाईफाई" to "wifi", "वाईफ़ाई" to "wifi", "वाई-फाई" to "wifi", "ब्लूटूथ" to "bluetooth", "जार्विस" to "jarvis", "जारविस" to "jarvis",
-        // apps
+        // Hindi apps
         "यूट्यूब" to "youtube", "व्हाट्सएप" to "whatsapp", "व्हाट्सऐप" to "whatsapp", "वाट्सएप" to "whatsapp", "वॉट्सएप" to "whatsapp",
         "व्हाट्सअप" to "whatsapp", "इंस्टाग्राम" to "instagram", "फेसबुक" to "facebook", "क्रोम" to "chrome", "कैमरा" to "camera",
         "सेटिंग" to "settings", "सेटिंग्स" to "settings", "सेटिंगस" to "settings", "गूगल" to "google", "मैप" to "maps", "मैप्स" to "maps",
@@ -49,11 +89,25 @@ object Lexicon {
         "फोटो" to "photos", "फोटोज" to "photos", "फोन" to "phone", "मैसेज" to "messages", "मैसेजेस" to "messages", "प्ले" to "play",
         "स्टोर" to "store", "नेटफ्लिक्स" to "netflix", "अमेज़न" to "amazon", "अमेजन" to "amazon", "पेटीएम" to "paytm", "फोनपे" to "phonepe",
         "ट्विटर" to "twitter", "स्नैपचैट" to "snapchat", "घड़ी" to "clock", "घडी" to "clock",
-    ).mapKeys { devKey(it.key) }
+        // Arabic assistant & apps (normalized via keyForm)
+        "جارفيس" to "jarvis", "جرفس" to "jarvis",
+        "يوتيوب" to "youtube", "اليوتيوب" to "youtube", "يوتوب" to "youtube",
+        "واتساب" to "whatsapp", "الواتساب" to "whatsapp", "واتس" to "whatsapp", "الواتس" to "whatsapp", "وتساب" to "whatsapp",
+        "فيسبوك" to "facebook", "الفيسبوك" to "facebook", "فيس" to "facebook", "الفيس" to "facebook",
+        "انستجرام" to "instagram", "الانستجرام" to "instagram", "انستقرام" to "instagram", "الانستقرام" to "instagram", "انستا" to "instagram", "الانستا" to "instagram",
+        "تيليجرام" to "telegram", "التيليجرام" to "telegram", "تليجرام" to "telegram", "التليجرام" to "telegram", "تلجرام" to "telegram", "التلجرام" to "telegram",
+        "كروم" to "chrome",
+        "كاميرا" to "camera", "الكاميرا" to "camera", "كميرا" to "camera",
+        "إعدادات" to "settings", "الإعدادات" to "settings", "اعدادات" to "settings", "الاعدادات" to "settings", "الضبط" to "settings", "ضبط" to "settings",
+        "جوجل" to "google", "غوغل" to "google",
+        "خرائط" to "maps", "خرايط" to "maps", "الخرائط" to "maps", "الخرايط" to "maps",
+        "جيميل" to "gmail", "الجيميل" to "gmail",
+        "سبوتيفاي" to "spotify", "نتفليكس" to "netflix", "ماسنجر" to "messenger", "تويتر" to "twitter", "أمازون" to "amazon",
+    ).mapKeys { keyForm(it.key) }
 
-    /** Lower-case, no punctuation, Devanagari words and digits turned into Roman, single spaces. */
+    /** Lower-case, no punctuation, Devanagari/Arabic normalized and digits turned into ASCII, single spaces. */
     fun normalize(raw: String): String {
-        var t = devKey(raw.lowercase())
+        var t = keyForm(raw.lowercase())
         t = buildString(t.length) {
             for (c in t) {
                 val d = DEVANAGARI_DIGITS.indexOf(c)
@@ -80,10 +134,29 @@ object Lexicon {
                 changed = true
             }
         }
-        while (words.isNotEmpty() && words.last() in TRAILING) words.removeAt(words.lastIndex)
+        var tailChanged = true
+        while (tailChanged && words.isNotEmpty()) {
+            tailChanged = false
+            val tail2 = words.takeLast(2).joinToString(" ")
+            if (words.size >= 2 && tail2 in TRAILING_PHRASES) {
+                repeat(2) { words.removeAt(words.lastIndex) }
+                tailChanged = true
+            } else if (words.last() in TRAILING) {
+                words.removeAt(words.lastIndex)
+                tailChanged = true
+            }
+        }
         return words.joinToString(" ")
     }
 
+    /** Maps a single word (e.g. Arabic app alias) to its canonical token if one exists. */
+    fun canonicalWord(word: String): String = keyForm(word.lowercase()).let { WORDS[it] ?: it }
+
     /** True if the text contains Devanagari letters. */
     fun hasDevanagari(text: String) = text.any { it in '\u0900'..'\u097F' }
+
+    /** True if the text contains Arabic script letters. */
+    fun hasArabic(text: String) = text.any {
+        it in '\u0600'..'\u06FF' || it in '\u0750'..'\u077F' || it in '\u08A0'..'\u08FF'
+    }
 }

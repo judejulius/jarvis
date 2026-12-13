@@ -59,6 +59,8 @@ class PhoneAgent(
     /** What was asked and answered just before, so follow-ups ("and tell her I'll be late") make sense. */
     private var earlier = ""
 
+    private val isAr get() = settings.speechLanguage == "ar"
+
     /**
      * Carries out [task]. [conversation] holds the previous requests and replies in this conversation
      * (oldest first), used only to understand references like "her" or "that one".
@@ -71,14 +73,24 @@ class PhoneAgent(
                 "continues the earlier one (for example \"search for X\" or \"open the first video\" after an app was opened), " +
                 "carry on from the current screen in that app instead of starting over.\n\n"
         val a11y = JarvisAccessibilityService.instance
-            ?: return AgentResult(false, "I can't control the phone yet. Please turn on phone control in the Jarvis app.")
+            ?: return AgentResult(
+                false,
+                if (isAr) "مقدرش أتحكم في الموبايل لسه. شغّل التحكم في الموبايل من تطبيق جارفيس."
+                else "I can't control the phone yet. Please turn on phone control in the Jarvis app.",
+            )
         userConfirmed = false
         val models = gate.plan(task, TaskKind.AGENT)
         if (models.isEmpty()) {
             return AgentResult(
                 false,
-                if (settings.modelsInOrder().isEmpty()) "No AI model is set up yet. Add one on the Models page in the Jarvis app."
-                else "None of your models can be used in ${settings.aiMode.name.lowercase()} mode.",
+                when {
+                    settings.modelsInOrder().isEmpty() ->
+                        if (isAr) "مفيش أي موديل ذكاء اصطناعي متضاف لسه. ضيف واحد من صفحة الموديلات في تطبيق جارفيس."
+                        else "No AI model is set up yet. Add one on the Models page in the Jarvis app."
+                    else ->
+                        if (isAr) "مفيش موديل متاح للاستخدام في الوضع الحالي."
+                        else "None of your models can be used in ${settings.aiMode.name.lowercase()} mode."
+                },
             )
         }
 
@@ -108,7 +120,10 @@ class PhoneAgent(
                 }
             }
         }
-        return AgentResult(false, limitMessage ?: "I couldn't reach any of your AI models. $lastError")
+        return AgentResult(
+            false,
+            limitMessage ?: if (isAr) "ما قدرتش أوصل لأي موديل ذكاء اصطناعي. $lastError" else "I couldn't reach any of your AI models. $lastError",
+        )
     }
 
     private sealed interface Outcome {
@@ -137,18 +152,21 @@ class PhoneAgent(
         var userText: String? = "${earlier}${contextNotes(task, profile)}Task: $task$handover\n\n${observe(a11y)}"
         var outputs = emptyList<ToolOutput>()
         var nudges = 0
+        val stoppedMsg = if (isAr) "تمام، وقفت." else "Okay, I stopped."
 
         for (step in 1..settings.maxSteps) {
-            if (host.isCancelled) return Outcome.Done(AgentResult(false, "Okay, I stopped."))
+            if (host.isCancelled) return Outcome.Done(AgentResult(false, stoppedMsg))
             host.status("Thinking with $name (step $step)…")
-            if (settings.aiMode == com.jarvis.assistant.ai.AiMode.OFFLINE && profile.runtimeClient == null) return Outcome.Done(AgentResult(false, "Offline mode is active."))
+            if (settings.aiMode == com.jarvis.assistant.ai.AiMode.OFFLINE && profile.runtimeClient == null) {
+                return Outcome.Done(AgentResult(false, if (isAr) "وضع الأوفلاين شغّال." else "Offline mode is active."))
+            }
             val modelStartedAt = android.os.SystemClock.elapsedRealtime()
             val turn = try {
                 session.send(userText, outputs)
             } catch (e: Exception) {
                 Log.i(TAG, "step=$step model_failed_after=${android.os.SystemClock.elapsedRealtime() - modelStartedAt}ms")
                 if (host.isCancelled) {
-                    return Outcome.Done(AgentResult(false, "Okay, I stopped."))
+                    return Outcome.Done(AgentResult(false, stoppedMsg))
                 }
                 Log.e(TAG, "model call failed", e)
                 return if (e is RateLimited) Outcome.ModelFailed(e.message.orEmpty(), limited = true)
@@ -161,7 +179,8 @@ class PhoneAgent(
             if (turn.toolCalls.isEmpty()) {
                 // Models occasionally answer in prose instead of calling finish. That is not a confirmed result, so it is
                 // never reported as done.
-                if (nudges++ >= 1) return Outcome.Done(AgentResult(false, turn.text.ifBlank { "I couldn't finish that." }))
+                val fallbackFail = if (isAr) "ما قدرتش أكمّل المهمة دي." else "I couldn't finish that."
+                if (nudges++ >= 1) return Outcome.Done(AgentResult(false, turn.text.ifBlank { fallbackFail }))
                 userText = "Continue the task using the tools. When the task is complete, call finish."
                 outputs = emptyList()
                 continue
@@ -176,17 +195,27 @@ class PhoneAgent(
             val results = mutableListOf<ToolOutput>()
             for (call in listOf(first)) {
                 if (call.name == "finish") {
-                    return Outcome.Done(AgentResult(call.arguments.optBoolean("success", true), call.arguments.optString("summary", "Done.")))
+                    val defaultSummary = if (isAr) "تم." else "Done."
+                    return Outcome.Done(AgentResult(call.arguments.optBoolean("success", true), call.arguments.optString("summary", defaultSummary)))
                 }
-                if (host.isCancelled) return Outcome.Done(AgentResult(false, "Okay, I stopped."))
+                if (host.isCancelled) return Outcome.Done(AgentResult(false, stoppedMsg))
                 val output = execute(a11y, call)
-                if (output.text == SensitiveActions.MANUAL) return Outcome.Done(AgentResult(false, SensitiveActions.MANUAL))
+                if (output.text == SensitiveActions.MANUAL) {
+                    val msg = if (isAr) "وقفت عند النقطة دي عشان تكمّلها بنفسك." else SensitiveActions.MANUAL
+                    return Outcome.Done(AgentResult(false, msg))
+                }
                 results += output
                 actionLog += call.name
             }
             outputs = results + skipped
         }
-        return Outcome.Done(AgentResult(false, "I ran out of steps before finishing. The task may be partly done."))
+        return Outcome.Done(
+            AgentResult(
+                false,
+                if (isAr) "الخطوات خلصت قبل ما أكمّل المهمة. ممكن يكون جزء منها اتعمل."
+                else "I ran out of steps before finishing. The task may be partly done.",
+            ),
+        )
     }
 
     private fun execute(a11y: JarvisAccessibilityService, call: ToolCall): ToolOutput {

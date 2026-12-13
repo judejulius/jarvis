@@ -23,11 +23,28 @@ class ReplyLanguageTest {
     }
 
     @Test
+    fun arabicModeListensInEgyptianArabicWithSaudiFallback() {
+        assertEquals("ar-EG", ReplyLanguage.recognizerTag("ar", Locale.US))
+        assertEquals("ar-SA", ReplyLanguage.recognizerFallbackTag("ar"))
+        assertEquals(null, ReplyLanguage.recognizerFallbackTag("hi"))
+        assertEquals(listOf(Locale("ar", "EG"), Locale("ar", "SA"), Locale("ar")), ReplyLanguage.ttsLocales("ar"))
+    }
+
+    @Test
     fun chatPromptAsksForEnglishInBothModes() {
         val en = JarvisService.chatPrompt("en")
         val hi = JarvisService.chatPrompt("hi")
         assertTrue(en.contains("Always answer in English"))
         assertTrue(hi.contains("always answer in English"))
         assertFalse(en.contains("Hindi or Hinglish."))
+    }
+
+    @Test
+    fun chatPromptAsksForUserArabicDialectAndShortSpeakableReplies() {
+        val ar = JarvisService.chatPrompt("ar")
+        assertTrue(ar.contains("Egyptian Arabic"))
+        assertTrue(ar.contains("Arabic script"))
+        assertTrue(ar.contains("never mix"))
+        assertTrue(ar.contains("no markdown"))
     }
 }
