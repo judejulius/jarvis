@@ -13,6 +13,9 @@ object TaskRouting {
         "do", "does", "did", "can", "could", "should", "would", "will", "tell", "explain", "define", "describe",
         "calculate", "translate", "summarize", "summarise", "write", "hello", "hi", "thanks", "thank", "good",
         "kya", "kaun", "kyun", "kyon", "kaise", "kab", "kahan", "kitna", "kitne", "kitni", "batao", "samjhao",
+        "ايه", "ليه", "ازاي", "ازيك", "ازيكم", "عامل", "عامله", "اخبارك", "فين", "امتي", "مين", "كم", "كام", "هل", "ما", "ماذا", "لماذا", "كيف", "متي", "اين",
+        "احكي", "احكيلي", "اشرح", "اشرحلي", "قولي", "قول", "ترجم", "لخص", "اكتبلي", "اهلا", "سلام", "صباح", "صباحو", "مساء",
+        "شكرا", "متشكر", "ممكن",
     )
 
     /** Words that point at something on the phone: such a request needs phone control even when phrased as a question. */
@@ -25,6 +28,13 @@ object TaskRouting {
         "phone", "volume", "brightness", "flashlight", "torch", "battery", "storage",
         // Current information is looked up on the phone (a search), not guessed by the chat model.
         "weather", "news", "score", "traffic", "price", "stock",
+        // Arabic phone-control cues
+        "شاشه", "الشاشه", "اشعار", "اشعارات", "الاشعارات", "رساله", "الرساله", "رسايل", "الرسايل", "رسائل",
+        "ابعت", "تبعت", "ارسل", "ترسل", "بعت", "اتصل", "تتصل", "كلم", "تكلم", "رن", "مكالمه", "مكالمات",
+        "افتح", "تفتح", "شغل", "تشغل", "دوس", "تدوس", "اضغط", "اسكرول", "اكتب", "تكتب", "تطبيق", "تطبيقات", "برنامج",
+        "صوره", "صور", "الصور", "المعرض", "كاميرا", "منبه", "المنبه", "مؤقت", "تايمر", "تذكير", "تقويم",
+        "واي فاي", "بلوتوث", "فيديو", "فيديوهات", "اغنيه", "اغاني", "موسيقي", "نزل", "ثبت",
+        "صوت", "الصوت", "كشاف", "الكشاف", "بطاريه", "البطاريه", "تخزين", "الطقس", "الجو", "اخبار", "الاخبار", "اسعار", "مرور",
     )
 
     /** "messaged", "called", "playing": a phone word in any of its common forms. */

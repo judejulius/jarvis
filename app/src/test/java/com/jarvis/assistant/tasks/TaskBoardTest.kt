@@ -115,7 +115,26 @@ class TaskBoardTest {
         assertEquals(TaskControl.Status, TaskControl.parse("what's running"))
         assertNull(TaskControl.parse("open youtube"))
         assertEquals(TaskControl.Cancel(null), TaskControl.parse("stop"))
+        assertEquals(TaskControl.Cancel(null), TaskControl.parse("وقف"))
+        assertEquals(TaskControl.Cancel(null), TaskControl.parse("كفاية"))
+        assertEquals(TaskControl.Cancel(null), TaskControl.parse("خلاص"))
+        assertEquals(TaskControl.Cancel("افتح يوتيوب"), TaskControl.parse("وقف، افتح يوتيوب"))
+        assertEquals(TaskControl.Cancel("افتح كروم"), TaskControl.parse("الغي المهمة وافتح كروم"))
+        assertEquals(TaskControl.Background(null), TaskControl.parse("خليه في الخلفية"))
+        assertEquals(TaskControl.Status, TaskControl.parse("بتعمل ايه دلوقتي"))
         assertNull(TaskControl.parse("play some music"))
         assertNull(TaskControl.parse(""))
+    }
+
+    @Test fun arabicMessagesAreLocalized() {
+        assertEquals("مفيش حاجة شغالة دلوقتي.", board.describeRunning(arabic = true))
+        val a = board.start(1, "افتح يوتيوب", TaskType.PHONE)
+        assertTrue(board.describeRunning(arabic = true).contains("افتح يوتيوب"))
+        assertEquals("تم الإلغاء.", board.cancel(1)!!.message(arabic = true))
+        board.start(2, "ابعت رسالة", TaskType.PHONE)
+        board.markIrreversible(2)
+        val d = Interrupt.forNewTask(TaskType.PHONE, board.foreground(), arabic = true)
+        assertTrue(d.note!!, d.note!!.contains("مقدرش أرجع"))
+        assertTrue(board.cancel(2)!!.message(arabic = true).contains("مقدرش أرجع"))
     }
 }

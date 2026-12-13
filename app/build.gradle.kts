@@ -18,12 +18,10 @@ android {
         versionName = "0.1.0"
     }
 
+    // ABI splits disabled so debug builds output app/build/outputs/apk/debug/app-debug.apk
     splits {
         abi {
-            isEnable = true
-            reset()
-            include("arm64-v8a", "armeabi-v7a", "x86_64")
-            isUniversalApk = true
+            isEnable = false
         }
     }
 
@@ -31,6 +29,12 @@ android {
     // secrets). Without them, release builds are unsigned and only debug builds can be installed.
     val keystore = System.getenv("JARVIS_KEYSTORE")
     signingConfigs {
+        create("debugConfig") {
+            storeFile = file("${rootDir}/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (keystore != null) {
             create("release") {
                 storeFile = file(keystore)
@@ -42,6 +46,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("debugConfig")
+        }
         release {
             isMinifyEnabled = false
             if (keystore != null) signingConfig = signingConfigs.getByName("release")

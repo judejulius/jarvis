@@ -32,6 +32,9 @@ class ContactMatcherTest {
         assertEquals(listOf(mummy), ContactMatcher.find("mom", all).matches)
         assertEquals(listOf(mummy), ContactMatcher.find("maa", all).matches)
         assertEquals(listOf(mummy), ContactMatcher.find("mummy", all).matches)
+        assertEquals(listOf(mummy), ContactMatcher.find("أمي", all).matches)
+        assertEquals(listOf(mummy), ContactMatcher.find("ماما", all).matches)
+        assertEquals(listOf(mummy), ContactMatcher.find("مَامَا", all).matches)
     }
 
     @Test fun mishearingsStillFindOneContact() {
@@ -61,6 +64,8 @@ class ContactMatcherTest {
         assertEquals(rahulS, ContactMatcher.pick("Rahul Sharma", two))
         assertEquals(rahulS, ContactMatcher.pick("the first one", two))
         assertEquals(rahulV, ContactMatcher.pick("second", two))
+        assertEquals(rahulS, ContactMatcher.pick("الأول", two))
+        assertEquals(rahulV, ContactMatcher.pick("التاني", two))
         assertNull(ContactMatcher.pick("rahul", two))
         assertNull(ContactMatcher.pick("", two))
         assertNull(ContactMatcher.pick("somebody else", two))

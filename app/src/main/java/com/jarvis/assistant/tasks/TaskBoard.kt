@@ -24,10 +24,18 @@ class TrackedTask(val id: Int, val text: String, val type: TaskType, val started
 
 data class CancelOutcome(val task: TrackedTask, val wasRunning: Boolean) {
     /** What can honestly be said about the cancel. Nothing is claimed to be undone. */
-    fun message(): String = when {
-        !wasRunning -> "That was already finished."
-        task.irreversibleDone -> "I stopped the rest, but part of it was already done and I can't undo that."
-        else -> "Cancelled."
+    fun message(arabic: Boolean = false): String = if (arabic) {
+        when {
+            !wasRunning -> "دي خلصت بالفعل."
+            task.irreversibleDone -> "وقفت الباقي، بس في جزء اتعمل بالفعل ومقدرش أرجع فيه."
+            else -> "تم الإلغاء."
+        }
+    } else {
+        when {
+            !wasRunning -> "That was already finished."
+            task.irreversibleDone -> "I stopped the rest, but part of it was already done and I can't undo that."
+            else -> "Cancelled."
+        }
     }
 }
 
@@ -102,12 +110,17 @@ class TaskBoard(private val now: () -> Long, private val keep: Int = 50) {
 
     /** One sentence about what is running, for "what are you doing?". */
     @Synchronized
-    fun describeRunning(): String {
+    fun describeRunning(arabic: Boolean = false): String {
         val r = tasks.filter { it.running }
-        if (r.isEmpty()) return "Nothing is running right now."
+        if (r.isEmpty()) return if (arabic) "مفيش حاجة شغالة دلوقتي." else "Nothing is running right now."
         return r.joinToString(" ") { t ->
-            val where = if (t.background) "in the background" else "now"
-            "I'm working on \"${t.text.take(60)}\" $where."
+            if (arabic) {
+                val where = if (t.background) "في الخلفية" else "دلوقتي"
+                "شغال على \"${t.text.take(60)}\" $where."
+            } else {
+                val where = if (t.background) "in the background" else "now"
+                "I'm working on \"${t.text.take(60)}\" $where."
+            }
         }
     }
 
@@ -118,9 +131,13 @@ class TaskBoard(private val now: () -> Long, private val keep: Int = 50) {
 object Interrupt {
     data class Decision(val cancel: TrackedTask?, val note: String?)
 
-    fun forNewTask(newType: TaskType, foreground: TrackedTask?): Decision = when {
+    fun forNewTask(newType: TaskType, foreground: TrackedTask?, arabic: Boolean = false): Decision = when {
         newType == TaskType.INSTANT || foreground == null -> Decision(null, null)
-        foreground.irreversibleDone -> Decision(foreground, "Part of the earlier task was already done, and I can't undo that.")
+        foreground.irreversibleDone -> Decision(
+            foreground,
+            if (arabic) "في جزء من المهمة اللي فاتت اتعمل بالفعل، ومقدرش أرجع فيه."
+            else "Part of the earlier task was already done, and I can't undo that.",
+        )
         else -> Decision(foreground, null)
     }
 }
@@ -133,13 +150,33 @@ sealed interface TaskControl {
 
     companion object {
         private val OPT = RegexOption.IGNORE_CASE
-        private val CANCEL = Regex("""^\W*(?:please\s+)?(?:cancel|stop|abort|drop|forget|never\s?mind|rehne\s+do|rehne\s+de|chhodo|chodo)(?:\s+(?:that|it|this))?(?:\s+(?:task|request|command|action))?(?:\s+karo)?\W*$""", OPT)
-        private val CANCEL_THEN = Regex("""^\W*(?:please\s+)?(?:cancel|stop|abort|drop|never\s?mind|rehne\s+do|rehne\s+de|chhodo|chodo)(?:\s+(?:that|it|this))?(?:\s+(?:task|request|command|action))?[\s,.;:-]+(?:and\s+|then\s+|aur\s+)?(.+?)\W*$""", OPT)
-        private val BACKGROUND = Regex("""^\W*(?:please\s+)?(?:(?:put|run|do|keep|move|send|leave)(?:\s+(?:that|it|this))?(?:\s+task)?\s+(?:in|to|into|on)\s+(?:the\s+)?background|background\s+(?:it|that|this)|(?:isko|usko|ise|use)?\s*background\s+(?:me|mein)\s+(?:daal\s+do|chalao|chalne\s+do|rakho))(?:[\s,.;:-]+(?:and\s+|then\s+|aur\s+)?(.+?))?\W*$""", OPT)
-        private val STATUS = Regex("""^\W*(?:what(?:'s| is| are)?\s+(?:you\s+doing|running|happening)|what\s+are\s+you\s+working\s+on|any\s+tasks?\s+running|task\s+status|status\s+of\s+(?:the\s+)?task|kya\s+kar\s+rahe\s+ho)\W*$""", OPT)
+        private val CANCEL = Regex(
+            """^[^\p{L}\p{N}]*(?:please\s+)?(?:cancel|stop|abort|drop|forget|never\s?mind|rehne\s+do|rehne\s+de|chhodo|chodo|""" +
+                """وقف|وقفي|كفايه|خلاص|بلاش|الغي|الغ|كنسل|اسكت|سيبك)(?:\s+(?:that|it|this|كده|ده|دي))?""" +
+                """(?:\s+(?:task|request|command|action|المهمه|الامر|الطلب))?(?:\s+karo)?[^\p{L}\p{N}]*$""",
+            OPT,
+        )
+        private val CANCEL_THEN = Regex(
+            """^[^\p{L}\p{N}]*(?:please\s+)?(?:cancel|stop|abort|drop|never\s?mind|rehne\s+do|rehne\s+de|chhodo|chodo|""" +
+                """وقف|وقفي|كفايه|خلاص|بلاش|الغي|الغ|كنسل)(?:\s+(?:that|it|this|ده|دي))?""" +
+                """(?:\s+(?:task|request|command|action|المهمه|الامر|الطلب))?[\s,.;:،\-]+(?:and\s+|then\s+|aur\s+|و\s*|وبعدين\s+)?(.+?)[^\p{L}\p{N}]*$""",
+            OPT,
+        )
+        private val BACKGROUND = Regex(
+            """^[^\p{L}\p{N}]*(?:please\s+)?(?:(?:put|run|do|keep|move|send|leave)(?:\s+(?:that|it|this))?(?:\s+task)?\s+(?:in|to|into|on)\s+(?:the\s+)?background|""" +
+                """background\s+(?:it|that|this)|(?:isko|usko|ise|use)?\s*background\s+(?:me|mein)\s+(?:daal\s+do|chalao|chalne\s+do|rakho)|""" +
+                """(?:خلي|كمل|شغل|حط|سيب)(?:ها|ه)?\s+(?:المهمه\s+)?في\s+الخلفيه)(?:[\s,.;:،\-]+(?:and\s+|then\s+|aur\s+|و\s*|وبعدين\s+)?(.+?))?[^\p{L}\p{N}]*$""",
+            OPT,
+        )
+        private val STATUS = Regex(
+            """^[^\p{L}\p{N}]*(?:what(?:'s| is| are)?\s+(?:you\s+doing|running|happening)|what\s+are\s+you\s+working\s+on|any\s+tasks?\s+running|""" +
+                """task\s+status|status\s+of\s+(?:the\s+)?task|kya\s+kar\s+rahe\s+ho|""" +
+                """(?:انت\s+)?(?:بتعمل\s+ايه|ايه\s+اللي\s+شغال|شغال\s+علي\s+ايه|حاله\s+المهمه)(?:\s+دلوقتي)?)[^\p{L}\p{N}]*$""",
+            OPT,
+        )
 
         fun parse(raw: String): TaskControl? {
-            val text = raw.trim()
+            val text = com.jarvis.assistant.router.Lexicon.normalizeArabic(raw.trim())
             if (text.isEmpty()) return null
             BACKGROUND.matchEntire(text)?.let { return Background(it.groupValues[1].trim().ifEmpty { null }) }
             if (STATUS.matches(text)) return Status

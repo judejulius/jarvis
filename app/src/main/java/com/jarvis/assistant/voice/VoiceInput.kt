@@ -565,8 +565,11 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
         /** Quiet needed when the words so far end mid-sentence ("... and", "... then", "search for"). */
         const val CONTINUATION_MS = 3500L
         /** Words after which a sentence is not finished. */
-        private val CONTINUES = setOf("and", "then", "also", "plus", "but", "after", "before", "so", "to", "for", "with",
-            "the", "a", "an", "of", "in", "on", "into", "aur", "phir", "fir", "uske", "baad", "ke")
+        private val CONTINUES = setOf(
+            "and", "then", "also", "plus", "but", "after", "before", "so", "to", "for", "with",
+            "the", "a", "an", "of", "in", "on", "into", "aur", "phir", "fir", "uske", "baad", "ke",
+            "و", "بعدين", "وبعدين", "ثم", "عن", "في", "علي", "الي", "من",
+        )
 
         /** True when [text] stops in the middle of a sentence, so more is coming. */
         fun endsMidSentence(text: String): Boolean = words(text).lastOrNull() in CONTINUES
@@ -583,11 +586,17 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
         private const val MAX_BLOCKED_RESTARTS = 2   // after that, assume the phone really outputs digital silence
 
         /** Words that mean "be quiet" when said over Jarvis. */
-        val STOP_WORDS = setOf("stop", "wait", "cancel", "quiet", "enough", "pause", "hold", "shush")
+        val STOP_WORDS = setOf(
+            "stop", "wait", "cancel", "quiet", "enough", "pause", "hold", "shush",
+            "وقف", "وقفي", "اسكت", "اسكتي", "كفايه", "بلاش", "الغي", "خلاص", "كنسل",
+        )
 
-        /** Lower-case words, letters and apostrophes only. */
+        /** Lower-case words, letters and apostrophes only (with Arabic normalized). */
         fun words(text: String): List<String> =
-            text.lowercase().split(Regex("\\s+")).map { w -> w.filter { it.isLetter() || it == '\'' } }.filter { it.isNotEmpty() }
+            com.jarvis.assistant.router.Lexicon.normalizeArabic(text.lowercase())
+                .split(Regex("\\s+"))
+                .map { w -> w.filter { it.isLetter() || it == '\'' } }
+                .filter { it.isNotEmpty() }
 
         /**
          * Whether a sentence Jarvis is about to say contains something the "stop" keyword could mistake
@@ -623,11 +632,15 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
             return ws.drop(i).joinToString(" ")
         }
 
-        /** "Stop", "never mind" and the like: the user wants Jarvis to stop, not to do something. */
+        /** "Stop", "never mind", "وقف", "كفاية" and the like: the user wants Jarvis to stop, not to do something. */
         fun isStopCommand(text: String): Boolean {
             val t = words(text).joinToString(" ")
-            return t in setOf("stop", "stop it", "stop that", "stop talking", "cancel", "cancel that", "never mind", "nevermind",
-                "shut up", "be quiet", "quiet", "enough", "that's enough", "thats enough", "okay stop", "ok stop", "wait", "hold on", "no stop")
+            return t in setOf(
+                "stop", "stop it", "stop that", "stop talking", "cancel", "cancel that", "never mind", "nevermind",
+                "shut up", "be quiet", "quiet", "enough", "that's enough", "thats enough", "okay stop", "ok stop", "wait", "hold on", "no stop",
+                "وقف", "وقفي", "اسكت", "اسكتي", "كفايه", "كده كفايه", "خلاص", "خلاص وقف", "خلاص كفايه", "بلاش",
+                "الغي", "الغ", "الغ ده", "الغي ده", "كنسل", "استني", "ثانيه", "لا وقف", "بس",
+            )
         }
         private const val MIN_SPEECH_LEVEL = 0.02f
 

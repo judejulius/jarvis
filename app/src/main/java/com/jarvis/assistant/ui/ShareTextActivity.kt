@@ -139,9 +139,10 @@ class ShareTextActivity : AppCompatActivity() {
     }
 
     private fun readAloud() {
+        val passage = ui.passage.text.toString().trim()
         val mode = settings.aiMode
         val voice = Speaker(this, offlineOnly = mode == AiMode.OFFLINE)
-        if (mode == AiMode.OFFLINE && !voice.canSpeakOffline) {
+        if (mode == AiMode.OFFLINE && !voice.canSpeakOffline && !com.jarvis.assistant.router.Lexicon.hasArabic(passage)) {
             ui.status.setText(R.string.share_need_voice)
             return
         }
@@ -160,7 +161,7 @@ class ShareTextActivity : AppCompatActivity() {
             val (piece, rest) = SpeechChunks.take(remaining, 1500)
             voice.speak(piece) { readNext(rest) }
         }
-        readNext(ui.passage.text.toString().trim())
+        readNext(passage)
     }
 
     private fun generate(action: TextAction) {

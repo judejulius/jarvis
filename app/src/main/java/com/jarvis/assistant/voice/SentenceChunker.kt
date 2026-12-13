@@ -27,7 +27,7 @@ class SentenceChunker(private val minLength: Int = 24, private val maxLength: In
         return piece.ifEmpty { null }
     }
 
-    private fun isEnd(c: Char) = c == '.' || c == '!' || c == '?' || c == '।' || c == '\n'
+    private fun isEnd(c: Char) = c == '.' || c == '!' || c == '?' || c == '।' || c == '؟' || c == '\n'
 
     private fun nextCut(): Int? {
         // a sentence end followed by whitespace (so "3.5" and "e.g." are not cut), once the piece is long enough
@@ -39,7 +39,9 @@ class SentenceChunker(private val minLength: Int = 24, private val maxLength: In
         }
         if (buf.length > maxLength) {
             // a very long sentence: cut at the last comma or space instead of making the user wait
-            val at = (maxLength downTo minLength).firstOrNull { buf[it] == ',' || buf[it] == ';' } ?: (maxLength downTo minLength).firstOrNull { buf[it] == ' ' }
+            val at = (maxLength downTo minLength).firstOrNull {
+                buf[it] == ',' || buf[it] == ';' || buf[it] == '،' || buf[it] == '؛'
+            } ?: (maxLength downTo minLength).firstOrNull { buf[it] == ' ' }
             if (at != null) return at + 1
         }
         return null

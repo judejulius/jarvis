@@ -215,4 +215,75 @@ class CloudVoiceTest {
         settings.saveProfile(com.jarvis.assistant.ModelProfile(id = "m1", name = "GPT", providerId = "openai", baseUrl = "https://api.openai.com/v1", apiKey = "sk-from-model", model = "gpt-5", effort = ""))
         assertEquals("sk-from-model", settings.cloudVoice("openai").apiKey)
     }
+
+    @Test
+    fun arabicSpeechRoutesToFishAudioEvenWhenKokoroIsSelected() {
+        server.enqueue(MockResponse().setBody(pcm()))
+        val settings = Settings(ctx)
+        settings.speechLanguage = "ar"
+        settings.voiceEngine = "kokoro"
+        settings.saveCloudVoice(CloudVoiceConfig("fish", "fish-key", "s2.1-pro", "ar-voice-id", com.jarvis.assistant.CLOUD_VOICES.first { it.id == "fish" }.defaultBaseUrl))
+
+        var done = false
+        val speaker = Speaker(ctx, online = { true }, cloudVoice = testVoice())
+        assertFalse(speaker.usingKokoro)
+        speaker.speak("أهلاً بيك.") { done = true }
+
+        val req = server.takeRequest(2, TimeUnit.SECONDS)!!
+        assertEquals("/v1/tts", req.path)
+        assertEquals("Bearer fish-key", req.getHeader("Authorization"))
+        assertEquals("أهلاً بيك.", JSONObject(req.body.readUtf8()).getString("text"))
+        waitFor { done }
+        assertTrue(done)
+    }
+
+    @Test
+    fun arabicSpeechFallsBackToArabicSystemVoiceAndNeverUsesKokoroWhenOfflineOrWithoutKey() {
+        val kokoroDir = Kokoro.modelDir(ctx).apply { mkdirs() }
+        java.io.File(kokoroDir, "voices.bin").writeBytes(byteArrayOf(1))
+        java.io.File(kokoroDir, "model.int8.onnx").writeBytes(byteArrayOf(1))
+        org.robolectric.shadows.ShadowTextToSpeech.addLanguageAvailability(java.util.Locale("ar", "EG"))
+
+        val settings = Settings(ctx)
+        settings.speechLanguage = "ar"
+        settings.voiceEngine = "kokoro"
+        settings.saveCloudVoice(CloudVoiceConfig("fish", "fish-key", "s2.1-pro", "ar-voice-id", com.jarvis.assistant.CLOUD_VOICES.first { it.id == "fish" }.defaultBaseUrl))
+
+        var done = false
+        // Network is unavailable: Fish Audio must be skipped and SystemVoice (with Arabic locale) used, never Kokoro.
+        val speaker = Speaker(ctx, online = { false }, cloudVoice = testVoice())
+        assertFalse(speaker.usingKokoro)
+        assertTrue(speaker.canSpeakOffline)
+        speaker.speak("أهلاً بيك.") { done = true }
+
+        waitFor { org.robolectric.shadows.ShadowTextToSpeech.getLastTextToSpeechInstance() != null }
+        val tts = org.robolectric.shadows.ShadowTextToSpeech.getLastTextToSpeechInstance()!!
+        shadowOf(tts).onInitListener.onInit(android.speech.tts.TextToSpeech.SUCCESS)
+        waitFor { shadowOf(tts).lastSpokenText != null }
+        assertEquals(0, server.requestCount)
+        assertEquals("أهلاً بيك.", shadowOf(tts).lastSpokenText)
+        assertEquals("ar", shadowOf(tts).currentLanguage?.language)
+        waitFor { done }
+        assertTrue(done)
+        assertNull(speaker.lastError)
+    }
+
+    @Test
+    fun arabicSpeechReportsErrorWhenArabicSystemVoiceIsUnavailable() {
+        org.robolectric.shadows.ShadowTextToSpeech.reset()
+        val settings = Settings(ctx)
+        settings.speechLanguage = "ar"
+        settings.voiceEngine = "system"
+
+        var done = false
+        val speaker = Speaker(ctx, online = { false }, cloudVoice = testVoice())
+        speaker.speak("أهلاً بيك.") { done = true }
+
+        waitFor { org.robolectric.shadows.ShadowTextToSpeech.getLastTextToSpeechInstance() != null }
+        val tts = org.robolectric.shadows.ShadowTextToSpeech.getLastTextToSpeechInstance()!!
+        shadowOf(tts).onInitListener.onInit(android.speech.tts.TextToSpeech.SUCCESS)
+        waitFor { done }
+        assertTrue(done)
+        assertEquals(ctx.getString(com.jarvis.assistant.R.string.arabic_voice_unavailable_error), speaker.lastError)
+    }
 }

@@ -59,8 +59,8 @@ Phone assistants can answer questions, but most of them can't use your apps for 
 - **"Hey Jarvis" wake word.** Offline keyword spotting with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), so no audio leaves the phone while it waits.
 - **Talk naturally.** Talk over Jarvis to interrupt it, or just say "stop". After it answers, carry on without the wake word ("...and tell her I'll be late"); it remembers the last few exchanges. Say "Hey Jarvis" during a task to stop or redirect it.
 - **One-breath commands.** "Hey Jarvis, turn on the flashlight" works without waiting for a prompt. If you pause after "Hey Jarvis", it asks "Yes?".
-- **Offline speech recognition** with a streaming Zipformer model. Quiet voices, like someone across the room, are boosted automatically. Google's recognizer is used only if you skip that download.
-- **Your choice of voice.** [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) runs on the phone with 11 voices (British and American), or use a cloud voice from **Google Gemini** (reuses your Gemini key), **OpenAI**, **ElevenLabs**, **Fish Audio** or any OpenAI-compatible server. If a cloud voice can't be reached, Jarvis falls back to Kokoro or the phone's own voice.
+- **Speech recognition.** Offline English recognition runs on-device with a streaming Zipformer model (quiet voices are boosted automatically). When **Hindi** (`hi-IN`) or **Arabic** (`ar-EG`, with `ar-SA` fallback) is selected in **Settings → Assistant → Language**, Google's recognizer handles listening while the wake word remains *"Hey Jarvis"*.
+- **Your choice of voice.** [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) runs on the phone with 11 voices (British and American, English only), or use a cloud voice from **Google Gemini** (reuses your Gemini key), **OpenAI**, **ElevenLabs**, **Fish Audio** (recommended for Arabic) or any OpenAI-compatible server. For Arabic, Jarvis routes speech to Fish Audio (or your selected external voice) and falls back to Android's Arabic system voice if offline or unconfigured—never Kokoro. If a cloud voice can't be reached, Jarvis falls back to Kokoro (English) or the phone's own voice.
 - **A voice that keeps up with the conversation.** Kokoro starts speaking after the first clause of a reply and makes each next sentence while the current one plays, so there is no silence between them. It measures how fast your phone makes speech and adjusts to it. See [Voice speed](#voice-speed).
 - Jarvis uses the phone's echo cancellation and tells its own voice apart from yours, so it doesn't interrupt itself.
 
@@ -157,9 +157,9 @@ Small local models struggle with long, multi-step phone tasks. If results are un
 
 ## Instant commands, memory and AI modes
 
-Simple commands run without the AI model, so they are fast and work offline: "open YouTube", "go back", "scroll down", "volume up", "turn on the flashlight", "pause the music", "set a timer for 5 minutes", "what time is it", "search for pizza near me". Hinglish ("YouTube kholo", "awaaz kam karo") and Devanagari Hindi work too. Anything else goes to the AI as before.
+Simple commands run without the AI model, so they are fast and work offline: "open YouTube", "go back", "scroll down", "volume up", "turn on the flashlight", "pause the music", "set a timer for 5 minutes", "what time is it", "search for pizza near me". Hinglish ("YouTube kholo", "awaaz kam karo"), Devanagari Hindi, and Arabic—both Egyptian Arabic ("افتح يوتيوب", "شغّل الكشاف", "اتصل بماما", "ابعت لماما إني جاي", "وقف", "كفاية") and Modern Standard Arabic—work too. Anything else goes to the AI as before.
 
-- **AI mode** (Settings > Assistant): *Auto* uses the on-phone model for short simple questions and cloud models for hard, current-events or Hindi ones; *Online* prefers the cloud; *Offline* never leaves the phone. Say "offline mode" / "online mode" / "automatic mode" to switch.
+- **AI mode** (Settings > Assistant): *Auto* uses the on-phone model for short simple questions and cloud models for hard, current-events, Hindi or Arabic ones; *Online* prefers the cloud; *Offline* never leaves the phone. Say "offline mode" / "online mode" / "automatic mode" (or "الوضع الأوفلاين" / "الوضع الأونلاين" / "الوضع التلقائي") to switch.
 - **Memory**: "when I say yt, open YouTube", "remember that I prefer short answers", "forget my wifi name", "what do you remember". Manage everything in Settings > Assistant > Memories. It stays on the phone.
 - **On-phone model**: Offline mode uses the built-in runtime. Install its model and the English recognition and Kokoro assets before going offline. Typed commands and on-screen replies are available when a speech asset is missing. For an optional HTTPS Termux profile in Auto or Online mode, see [docs/INSTALL.md](docs/INSTALL.md) for the one-time Termux setup that lets Jarvis start and restart `llama-server`.
 - Design notes and honest limits: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
@@ -288,7 +288,7 @@ Ideas we'd love help with:
 - [x] 32-bit ARM and x86_64 builds
 - [x] Task history with replay of each step. Open **Home → Task history**, choose a task, and use **Previous** and **Next** to review what happened. The latest 100 saved tasks stay on your phone. You can delete individual entries, clear the history, or turn off recording in Settings.
 - [x] Per-app tips that help the model. Common apps such as WhatsApp, YouTube and Gmail have built-in tips. Add your own in **Settings → About you → Tips for apps**, one per line, e.g. `WhatsApp: the search icon is at the top right`.
-- [x] Translations of the app interface. The app is available in English and Hindi; it follows the phone's language, and on Android 13+ you can choose it per app. See [CONTRIBUTING.md](CONTRIBUTING.md#translating-the-app) to add another language.
+- [x] Translations of the app interface. The app is available in English, Hindi, and Arabic (with full RTL layout and Egyptian Arabic voice support); it follows the phone's language, and on Android 13+ you can choose it per app. See [CONTRIBUTING.md](CONTRIBUTING.md#translating-the-app) to add another language.
 
 ## Contributing
 

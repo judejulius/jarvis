@@ -342,8 +342,20 @@ class JarvisService : Service() {
      * so Jarvis never hears itself. While the phone is locked only [public] lines are spoken (the time, the volume,
      * "I didn't catch that"); answers that may hold private details wait for an unlock.
      */
+    private val isAr get() = settings.speechLanguage == "ar"
+
+    private fun str(id: Int, vararg args: Any): String {
+        val ctx = if (!isAr) this else {
+            val cfg = android.content.res.Configuration(resources.configuration).apply { setLocale(java.util.Locale("ar")) }
+            createConfigurationContext(cfg)
+        }
+        return ctx.getString(id, *args)
+    }
+
+    private fun unlockPrompt() = if (isAr) UNLOCK_PROMPT_AR else UNLOCK_PROMPT
+
     private fun say(text: String, interruptible: Boolean = false, public: Boolean = false, then: () -> Unit = {}) {
-        if (locked && !public && text != UNLOCK_PROMPT) { main.post(then); return }
+        if (locked && !public && text != UNLOCK_PROMPT && text != UNLOCK_PROMPT_AR) { main.post(then); return }
         val id = ++speechId
         val bargeIn = interruptible && settings.interruptByTalking && voice.canTranscribe && voice.isListening
         if (bargeIn) voice.listenWhileSpeaking(text) { stop -> onBargeIn(stop) } else voice.muted = true
@@ -447,24 +459,29 @@ class JarvisService : Service() {
         } else if (settings.aiMode == AiMode.OFFLINE || locked) {
             state = State.IDLE
             resumeListening()
-            update("Unlock Jarvis and type your command, or install offline English recognition.")
+            update(
+                if (isAr) "افتح قفل الموبايل واكتب أمرك، أو نزّل التعرّف الصوتي الإنجليزي."
+                else "Unlock Jarvis and type your command, or install offline English recognition.",
+            )
         } else {
             voice.stop() // Google's recognizer needs the microphone
             val heard: (String?) -> Unit = { text -> onHeard(text, followUp) }
             val listenOnline = {
-                if (!locked && settings.aiMode != AiMode.OFFLINE) google.listen(googleLanguage(), heard) else heard(null)
+                if (!locked && settings.aiMode != AiMode.OFFLINE) google.listen(googleLanguage(), googleFallbackLanguage(), heard) else heard(null)
             }
             if (followUp) listenOnline() else say(wakePrompt(), then = listenOnline)
         }
     }
 
     /** What Jarvis says when woken and the user has not started speaking: the day's first greeting, otherwise "Yes?". */
-    private fun wakePrompt(): String = greeting.takeGreeting() ?: "Yes?"
+    private fun wakePrompt(): String = greeting.takeGreeting(settings.speechLanguage) ?: if (isAr) "أيوه؟" else "Yes?"
 
-    /** Offline English recognition, unless the user chose Hindi/Hinglish (then Google's recognizer is used). */
+    /** Offline English recognition, unless the user chose Hindi/Hinglish or Arabic (then Google's recognizer is used). */
     private val useOfflineAsr get() = voice.canTranscribe && settings.speechLanguage == "en"
 
     private fun googleLanguage(): String = ReplyLanguage.recognizerTag(settings.speechLanguage)
+
+    private fun googleFallbackLanguage(): String? = ReplyLanguage.recognizerFallbackTag(settings.speechLanguage)
 
     private fun onHeard(text: String?, followUp: Boolean = false, interrupted: Boolean = false) {
         if (state != State.LISTENING_COMMAND) return
@@ -483,8 +500,9 @@ class JarvisService : Service() {
             }
             text.isNullOrBlank() -> {
                 state = State.IDLE
-                update("Didn't catch that")
-                say("Sorry, I didn't catch that.", interruptible = true, public = true) { island { it.hide() }; resumeListening() }
+                update(if (isAr) "ما سمعتش كويس" else "Didn't catch that")
+                val msg = if (isAr) "معلش، ما سمعتش كويس." else "Sorry, I didn't catch that."
+                say(msg, interruptible = true, public = true) { island { it.hide() }; resumeListening() }
             }
             VoiceInput.isStopCommand(text) -> {
                 val said = cancelForeground()
@@ -492,8 +510,12 @@ class JarvisService : Service() {
                 heldDelivery = null
                 state = State.IDLE
                 island { it.hide() }
-                update(said ?: "Okay")
-                if (said != null && said != "Cancelled.") say(said, interruptible = true, public = true) { resumeListening() } else resumeListening()
+                update(said ?: if (isAr) "تمام" else "Okay")
+                if (said != null && said != "Cancelled." && said != "تم الإلغاء.") {
+                    say(said, interruptible = true, public = true) { resumeListening() }
+                } else {
+                    resumeListening()
+                }
             }
             else -> runTask(text)
         }
@@ -511,8 +533,13 @@ class JarvisService : Service() {
         if (models.isEmpty()) {
             return AgentResult(
                 false,
-                if (settings.modelsInOrder().isEmpty()) "No AI model is set up yet."
-                else "None of your models can be used in ${settings.aiMode.name.lowercase()} mode.",
+                when {
+                    settings.modelsInOrder().isEmpty() ->
+                        if (isAr) "مفيش أي موديل ذكاء اصطناعي متضاف لسه." else "No AI model is set up yet."
+                    else ->
+                        if (isAr) "مفيش موديل متاح للاستخدام في الوضع الحالي."
+                        else "None of your models can be used in ${settings.aiMode.name.lowercase()} mode."
+                },
             )
         }
 
@@ -522,7 +549,7 @@ class JarvisService : Service() {
         fun note(error: String) { if (lastError.isEmpty()) lastError = error }
         for ((index, profile) in models.withIndex()) {
             if (isStale(id)) {
-                return AgentResult(false, "Cancelled.")
+                return AgentResult(false, if (isAr) "تم الإلغاء." else "Cancelled.")
             }
 
             val config = profile.toConfig()
@@ -546,7 +573,7 @@ class JarvisService : Service() {
                 }
 
                 // Notes the user asked Jarvis to keep go in the message, not the system prompt, so the system prompt stays cacheable.
-                if (locked || isStale(id)) return AgentResult(false, UNLOCK_PROMPT)
+                if (locked || isStale(id)) return AgentResult(false, unlockPrompt())
                 val memory = aiRouter.memoryContext(task, profile)
                 val message = if (memory.isEmpty()) task else "$memory\n\n$task"
 
@@ -567,7 +594,9 @@ class JarvisService : Service() {
                 streamerFor = streamer?.let { id to it }
                 history.step(id, "Requested an answer from ${profile.name}.")
                 val turn = try {
-                    if (locked || isStale(id) || (settings.aiMode == AiMode.OFFLINE && profile.runtimeClient == null)) return AgentResult(false, "Task stopped.")
+                    if (locked || isStale(id) || (settings.aiMode == AiMode.OFFLINE && profile.runtimeClient == null)) {
+                        return AgentResult(false, if (isAr) "المهمة اتوقفت." else "Task stopped.")
+                    }
                     session.send(message, emptyList()) { delta -> streamer?.onDelta(delta) }
                 } finally {
                     if (activeSession === session) activeSession = null
@@ -590,7 +619,7 @@ class JarvisService : Service() {
             } catch (e: Throwable) {
                 history.step(id, "The model request failed.")
                 if (isStale(id)) {
-                    return AgentResult(false, "Okay, I stopped.")
+                    return AgentResult(false, if (isAr) "تمام، وقفت." else "Okay, I stopped.")
                 }
                 dropStreamer()
                 aiRouter.report(profile, false)
@@ -601,7 +630,9 @@ class JarvisService : Service() {
         }
 
         return AgentResult(
-            false, limitMessage ?: "I couldn't reach any of your AI models. $lastError"
+            false,
+            limitMessage ?: if (isAr) "ما قدرتش أوصل لأي موديل ذكاء اصطناعي. $lastError"
+            else "I couldn't reach any of your AI models. $lastError",
         )
     }
 
@@ -653,7 +684,7 @@ class JarvisService : Service() {
         activeSession?.cancel()
         activeSession = null
         cancelAck()
-        return outcome?.message() ?: getString(R.string.routine_stopped).takeIf { wasPaused }
+        return outcome?.message(isAr) ?: str(R.string.routine_stopped).takeIf { wasPaused }
     }
 
     private fun typeOf(c: FastCommand) = when (c) {
@@ -687,14 +718,14 @@ class JarvisService : Service() {
         interruptedWork = false
         heldDelivery = null
         if (then != null) {
-            if (said != null && said != "Cancelled.") pendingNote = said
+            if (said != null && said != "Cancelled." && said != "تم الإلغاء.") pendingNote = said
             runTask(then)
             return
         }
         state = State.IDLE
         island { it.hide() }
-        update(said ?: "Nothing to cancel")
-        say(said ?: "There's nothing running.", interruptible = true) { resumeListening() }
+        update(said ?: if (isAr) "مفيش حاجة تتلغي" else "Nothing to cancel")
+        say(said ?: if (isAr) "مفيش حاجة شغالة دلوقتي." else "There's nothing running.", interruptible = true) { resumeListening() }
     }
 
     /** "Put that in the background (and open WhatsApp)". Only a spoken-answer task can; a screen task needs the screen. */
@@ -711,7 +742,11 @@ class JarvisService : Service() {
             moved && then != null -> runTask(then)
             !moved && fg != null && then != null -> handleCancel(then) // a screen task cannot wait in the background: the new command replaces it
             else -> {
-                val msg = when {
+                val msg = if (isAr) when {
+                    fg == null -> "مفيش حاجة شغالة دلوقتي."
+                    moved -> "تمام، هكمّلها في الخلفية."
+                    else -> "المهمة دي بتستخدم الشاشة، فمش هينفع تتنقل للخلفية. قول إلغاء عشان أوقفها."
+                } else when {
                     fg == null -> "Nothing is running."
                     moved -> "Okay, I'll keep working on it in the background."
                     else -> "That task is using the screen, so it can't run in the background. Say cancel to stop it."
@@ -751,9 +786,9 @@ class JarvisService : Service() {
             worker.execute { if (!locked) runCatching { phraseMap = memoryStore.phraseCorrections() } }
         }
         val key = Routine.key(spoken)
-        if (key == "cancel routine" || key == "रूटीन रोकें") { handleCancel(null); return }
-        val resume = key == "continue routine" || key == "रूटीन जारी रखें"
-        val prefix = listOf("run routine", "रूटीन चलाओ").firstOrNull { key == it || key.startsWith("$it ") }
+        if (key in setOf("cancel routine", "रूटीन रोकें", "الغي الروتين", "الغاء الروتين", "وقف الروتين")) { handleCancel(null); return }
+        val resume = key in setOf("continue routine", "रूटीन जारी रखें", "كمل الروتين", "استمر في الروتين")
+        val prefix = listOf("run routine", "रूटीन चलाओ", "شغل روتين", "تشغيل روتين").firstOrNull { key == it || key.startsWith("$it ") }
         val explicitRoutine = resume || prefix != null
         val task = if (explicitRoutine) spoken else PhraseCorrector.apply(spoken, phraseMap)
         // Phrases about the tasks themselves are never tasks: "cancel", "stop that, open YouTube", "what are you doing".
@@ -764,7 +799,7 @@ class JarvisService : Service() {
                 val running = board.foreground() != null
                 state = if (running) State.WORKING else State.IDLE
                 interruptedWork = false
-                say(board.describeRunning(), interruptible = true) { if (!running) { island { it.hide() }; resumeListening() } }
+                say(board.describeRunning(isAr), interruptible = true) { if (!running) { island { it.hide() }; resumeListening() } }
                 return
             }
             null -> Unit
@@ -807,7 +842,7 @@ class JarvisService : Service() {
         }
 
         // A new command replaces the task in front, except instant ones (volume, flashlight, time) that run alongside it.
-        val decision = Interrupt.forNewTask(type, board.foreground())
+        val decision = Interrupt.forNewTask(type, board.foreground(), isAr)
         decision.cancel?.let { replaced ->
             board.cancel(replaced.id)
             history.finish(replaced.id, "Cancelled")
@@ -845,11 +880,13 @@ class JarvisService : Service() {
         if (memoryIntent != null || fast != null) {
             trace.mark("routed")
             worker.execute {
-                val busy = FastActionExecutor.Result(true, false, "I'm still finishing the previous task. Please try again in a moment.")
+                val busyMsg = if (isAr) "لسه بخلّص المهمة اللي فاتت. جرّب تاني بعد لحظة."
+                else "I'm still finishing the previous task. Please try again in a moment."
+                val busy = FastActionExecutor.Result(true, false, busyMsg)
                 val outcome = try {
                     if (memoryIntent != null) {
                         if (!waitForUnlock(id)) {
-                            main.post { deliver(task, id, AgentResult(false, UNLOCK_PROMPT), false, "instant") }
+                            main.post { deliver(task, id, AgentResult(false, unlockPrompt()), false, "instant") }
                             return@execute
                         }
                         fastActions.handleMemory(memoryIntent).also {
@@ -859,13 +896,13 @@ class JarvisService : Service() {
                         withUi(type == TaskType.PHONE, busy) {
                             val command = requireNotNull(fast)
                             val requiresUnlock = needsUnlock(command)
-                            if ((requiresUnlock && !waitForUnlock(id)) || destroyed || isStale(id)) return@withUi FastActionExecutor.Result(true, false, UNLOCK_PROMPT)
+                            if ((requiresUnlock && !waitForUnlock(id)) || destroyed || isStale(id)) return@withUi FastActionExecutor.Result(true, false, unlockPrompt())
                             fastActions.execute(command, canAct = { !destroyed && !isStale(id) && (!requiresUnlock || !locked) }, recordStep = { history.step(id, it) }) { question -> hostFor(id).ask(question) }
                         }
                     }
                 } catch (e: Throwable) {
                     Log.e(TAG, "instant action failed", e)
-                    FastActionExecutor.Result(true, false, "Something went wrong.")
+                    FastActionExecutor.Result(true, false, if (isAr) "حصل خطأ." else "Something went wrong.")
                 }
                 trace.mark("acted")
                 if (outcome.irreversible) board.markIrreversible(id)
@@ -887,15 +924,15 @@ class JarvisService : Service() {
 
     private fun runRoutine(task: String, id: Int, run: RoutineRun?, resuming: Boolean) {
         worker.execute {
-            val busy = RoutineRun.Result(false, getString(R.string.routine_busy))
+            val busy = RoutineRun.Result(false, str(R.string.routine_busy))
             val host = hostFor(id)
             val result = withUi(true, busy) {
                 val unlocked = try { waitForUnlock(id) } catch (_: InterruptedException) {
                     Thread.currentThread().interrupt()
                     false
                 }
-                if (!unlocked) return@withUi RoutineRun.Result(false, UNLOCK_PROMPT)
-                if (run == null) return@withUi RoutineRun.Result(false, getString(
+                if (!unlocked) return@withUi RoutineRun.Result(false, unlockPrompt())
+                if (run == null) return@withUi RoutineRun.Result(false, str(
                     if (resuming) R.string.routine_not_paused else R.string.routine_not_found))
                 run.execute(this, { !host.isCancelled }) { step, progress ->
                     host.status(progress)
@@ -931,7 +968,8 @@ class JarvisService : Service() {
         if (outcome.how !in setOf("exact", "builtin", "learned", "prefix")) return outcome.message
         if (!AppMatcher.similar(failed.first, entry.label)) return outcome.message
         fastActions.learnAlias(failed.first, entry)
-        return "${outcome.message} I'll remember that \"${failed.first}\" means ${entry.label}."
+        return if (isAr) "${outcome.message} هفتكر إن \"${failed.first}\" معناها ${entry.label}."
+        else "${outcome.message} I'll remember that \"${failed.first}\" means ${entry.label}."
     }
 
     /** The model path: acknowledge, then let the phone agent or the chat model answer on the worker thread. */
@@ -943,18 +981,20 @@ class JarvisService : Service() {
         worker.execute {
             val result = try {
                 if (phoneAction) {
-                    withUi(true, AgentResult(false, "I'm still finishing the previous task. Please try again in a moment.")) {
-                        if (!waitForUnlock(id)) return@withUi AgentResult(false, UNLOCK_PROMPT)
+                    val busyMsg = if (isAr) "لسه بخلّص المهمة اللي فاتت. جرّب تاني بعد لحظة."
+                    else "I'm still finishing the previous task. Please try again in a moment."
+                    withUi(true, AgentResult(false, busyMsg)) {
+                        if (!waitForUnlock(id)) return@withUi AgentResult(false, unlockPrompt())
                         // Tapping through apps doesn't count as using the phone, so without this the screen timed out
                         // and locked part way through a longer task, which stopped it after the first steps.
                         keepScreenOn { PhoneAgent(settings, hostFor(id), aiRouter).run(task, earlier) }
                     }
                 } else {
-                    if (waitForUnlock(id)) runChatTask(task, earlier, id) else AgentResult(false, UNLOCK_PROMPT)
+                    if (waitForUnlock(id)) runChatTask(task, earlier, id) else AgentResult(false, unlockPrompt())
                 }
             } catch (e: Throwable) {
                 Log.e(TAG, "task failed", e)
-                AgentResult(false, "Something went wrong: ${e.message}")
+                AgentResult(false, if (isAr) "حصل خطأ: ${e.message}" else "Something went wrong: ${e.message}")
             }
             trace.mark("model")
             main.post { deliver(task, id, result, keepInHistory = true, via = "model") }
@@ -969,7 +1009,7 @@ class JarvisService : Service() {
         cancelAck()
         val r = Runnable {
             pendingAck = null
-            if (!destroyed && !isStale(id) && state == State.WORKING) say(acks.next())
+            if (!destroyed && !isStale(id) && state == State.WORKING) say(acks.next(settings.speechLanguage))
         }
         pendingAck = r
         main.postDelayed(r, ACK_DELAY_MS)
@@ -1000,7 +1040,7 @@ class JarvisService : Service() {
     }
 
     private fun announceBackground(text: String, result: AgentResult) {
-        val line = "Finished: ${result.summary}"
+        val line = if (isAr) "خلصت: ${result.summary}" else "Finished: ${result.summary}"
         if (state == State.IDLE) say(line, interruptible = true) else backgroundDone.addLast(line)
         Log.i(TAG, "background task finished: ${text.length} chars")
     }
@@ -1012,7 +1052,7 @@ class JarvisService : Service() {
         streamerFor = null
         val streamed = streamer != null && streamer.spoken > 0
         // A streamed answer was already spoken piece by piece, so the greeting and notes are kept for the next reply.
-        val prefix = if (streamed) null else greeting.takePrefix()
+        val prefix = if (streamed) null else greeting.takePrefix(settings.speechLanguage)
         val note = if (streamed) null else pendingNote.also { pendingNote = null }
         val result = AgentResult(result0.success, listOfNotNull(prefix, note, result0.summary).joinToString(" "))
         lastResult = result.summary.takeUnless { locked }
@@ -1123,7 +1163,7 @@ class JarvisService : Service() {
         val pm = getSystemService(PowerManager::class.java)
         pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, "jarvis:wake")
             .acquire(3000)
-        main.post { if (!destroyed && !isStale(id) && locked) say(UNLOCK_PROMPT) }
+        main.post { if (!destroyed && !isStale(id) && locked) say(unlockPrompt()) }
         val deadline = SystemClock.elapsedRealtime() + 30_000
         while (locked && SystemClock.elapsedRealtime() < deadline && !destroyed && !isStale(id)) Thread.sleep(200)
         return !destroyed && !isStale(id) && !locked
@@ -1166,7 +1206,7 @@ class JarvisService : Service() {
                     if (isCancelled) got(null)
                     else if (useOfflineAsr) voice.listenForCommand(10_000) { got(it) }
                     else if (settings.aiMode == AiMode.OFFLINE) got(null)
-                    else { voice.stop(); google.listen(googleLanguage()) { got(it); if (voice.hasWakeWord) voice.start() } }
+                    else { voice.stop(); google.listen(googleLanguage(), googleFallbackLanguage()) { got(it); if (voice.hasWakeWord) voice.start() } }
                 }
             }
             // Give up after a minute, or straight away if the task is stopped.
@@ -1233,6 +1273,7 @@ class JarvisService : Service() {
 
     companion object {
         private const val UNLOCK_PROMPT = "Please unlock your phone to continue."
+        private const val UNLOCK_PROMPT_AR = "من فضلك افتح قفل الموبايل عشان أكمّل."
         private const val TAG = "JarvisService"
         private const val CHANNEL = "jarvis"
         private const val NOTIFICATION_ID = 1

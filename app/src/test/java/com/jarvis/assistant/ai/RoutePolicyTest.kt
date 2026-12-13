@@ -43,9 +43,12 @@ class RoutePolicyTest {
         assertFalse(RoutePolicy.preferLocalForChat("what is the weather today"))
         assertFalse(RoutePolicy.preferLocalForChat("मुझे एक कहानी सुनाओ"))
         assertFalse(RoutePolicy.preferLocalForChat("mujhe batao ye kya hai"))
+        assertFalse(RoutePolicy.preferLocalForChat("احكيلي قصة قصيرة"))
+        assertFalse(RoutePolicy.preferLocalForChat("ezayak ya jarvis 3amel eh"))
         assertFalse(RoutePolicy.preferLocalForChat("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen"))
         assertTrue(RoutePolicy.preferLocalForChat("how are you"))
         assertEquals("groq", ids(RoutePolicy.order(all, AiMode.AUTO, true, TaskKind.CHAT, "explain gravity"))[0])
+        assertEquals("groq", ids(RoutePolicy.order(all, AiMode.AUTO, true, TaskKind.CHAT, "ازيك يا جارفيس"))[0])
     }
 
     @Test fun trippedProvidersAreDemotedNotDropped() {

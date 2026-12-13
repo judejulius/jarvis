@@ -7,8 +7,8 @@ package com.jarvis.assistant.voice
  * A piece ends at the end of a sentence when one fits, otherwise at a comma, otherwise at a space.
  */
 object SpeechChunks {
-    /** A sentence ends at . ! ? followed by a space, so decimals like 0.5 stay whole. */
-    private val SENTENCE = Regex(".+?(?:[.!?…]+[\"')\\]]*(?=\\s|$)|$)\\s*", RegexOption.DOT_MATCHES_ALL)
+    /** A sentence ends at . ! ? or Arabic ؟ followed by whitespace or end, so decimals like 0.5 stay whole. */
+    private val SENTENCE = Regex(".+?(?:[.!?…؟]+[\"')\\]»]*(?=\\s|$)|$)\\s*", RegexOption.DOT_MATCHES_ALL)
 
     /**
      * The next piece of [text], at most [limit] characters, and what is left after it. Takes as
@@ -42,7 +42,10 @@ object SpeechChunks {
     /** Where to cut [s] so the first part is at most [limit] long: at a comma if there is one, else a space. */
     private fun cutPoint(s: String, limit: Int): Int {
         val head = s.substring(0, minOf(s.length, limit + 1))
-        val clause = maxOf(head.lastIndexOf(", "), head.lastIndexOf("; "), head.lastIndexOf(": "))
+        val clause = maxOf(
+            head.lastIndexOf(", "), head.lastIndexOf("; "), head.lastIndexOf(": "),
+            head.lastIndexOf("، "), head.lastIndexOf("؛ "),
+        )
         if (clause >= limit / 3.0) return clause + 1
         val space = head.lastIndexOf(' ')
         return if (space > 0) space else limit

@@ -15,13 +15,15 @@ import com.jarvis.assistant.tasks.TaskControl
 class CommandListener(private val context: Context) {
     private var recognizer: SpeechRecognizer? = null
 
-    fun listen(onResult: (String?) -> Unit) = listen(null, onResult)
+    fun listen(onResult: (String?) -> Unit) = listen(null, null, onResult)
+
+    fun listen(language: String?, onResult: (String?) -> Unit) = listen(language, null, onResult)
 
     /**
-     * [language] is a BCP-47 tag such as "hi-IN". Google's Hindi recognizer also understands Hinglish (English words
-     * inside Hindi sentences) and may answer in Devanagari or Roman letters; the command router accepts both.
+     * [language] is a BCP-47 tag such as "hi-IN" or "ar-EG". When [fallbackLanguage] is set (such as "ar-SA"),
+     * recognizer errors reporting that the primary language isn't supported or available retry once with the fallback.
      */
-    fun listen(language: String?, onResult: (String?) -> Unit) {
+    fun listen(language: String?, fallbackLanguage: String?, onResult: (String?) -> Unit) {
         cancel()
         if (!SpeechRecognizer.isRecognitionAvailable(context)) { onResult(null); return }
         val r = SpeechRecognizer.createSpeechRecognizer(context)
@@ -44,7 +46,19 @@ class CommandListener(private val context: Context) {
                     },
                 )
             }
-            override fun onError(error: Int) = deliver(null)
+            override fun onError(error: Int) {
+                val canFallback = (error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED ||
+                    error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE) &&
+                    !fallbackLanguage.isNullOrBlank() && fallbackLanguage != language
+                if (canFallback && !delivered) {
+                    delivered = true
+                    r.destroy()
+                    if (recognizer === r) recognizer = null
+                    listen(fallbackLanguage, null, onResult)
+                } else {
+                    deliver(null)
+                }
+            }
             override fun onReadyForSpeech(params: Bundle?) = Unit
             override fun onBeginningOfSpeech() = Unit
             override fun onRmsChanged(rmsdB: Float) = Unit

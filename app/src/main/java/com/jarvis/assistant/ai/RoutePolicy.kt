@@ -71,18 +71,27 @@ object RoutePolicy {
         "hota", "hoti", "sakte", "sakta", "chahiye",
     )
 
+    private val ARABIZI = setOf(
+        "ezay", "ezayak", "ezayek", "ezzay", "3amel", "3amla", "eh", "eih", "feen", "meen", "leeh", "emta", "imta",
+        "keda", "awi", "ya3ni", "momken", "aywa", "la2", "mashi", "shokran", "marhaba", "ahlan", "salam", "bos",
+        "shouf", "oli", "2olli", "ulli", "3ayez", "3ayza", "mehtag", "bardo", "delwa2ty",
+    )
+
     /**
      * Short, simple English chat can be answered by the small local model. Anything that needs current facts, real
-     * reasoning, or Hindi/Hinglish goes to a stronger cloud model when the internet is available.
+     * reasoning, or Hindi/Hinglish/Arabic goes to a stronger cloud model when the internet is available.
      */
     fun preferLocalForChat(text: String): Boolean {
         val t = text.lowercase().trim()
         if (t.isEmpty()) return true
-        if (t.any { it in '\u0900'..'\u097F' }) return false
+        if (t.any { it in '\u0900'..'\u097F' || it in '\u0600'..'\u06FF' || it in '\u0750'..'\u077F' || it in '\u08A0'..'\u08FF' }) {
+            return false
+        }
         val words = t.split(Regex("\\s+"))
         if (words.size > 14) return false
         if (CURRENT_INFO.containsMatchIn(t) || COMPLEX.containsMatchIn(t)) return false
-        if (words.count { it.trim(',', '.', '?', '!') in HINGLISH } >= 2) return false
+        if (words.count { it.trim(',', '.', '?', '!', '؟', '،') in HINGLISH } >= 2) return false
+        if (words.count { it.trim(',', '.', '?', '!', '؟', '،') in ARABIZI } >= 2) return false
         return true
     }
 

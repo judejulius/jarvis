@@ -8,9 +8,10 @@ package com.jarvis.assistant.router
 object MultiStep {
     /** A comma between words; not one inside a number such as 1,000. */
     private val COMMA = Regex(""",(?!\d)""")
-    private val CONNECTORS = Regex("""\s+(?:(?:and then|and also|after that|uske baad|and|then|also|aur|phir|fir)\s+)+""")
+    private val CONNECTORS = Regex("""\s+(?:(?:and then|and also|after that|uske baad|وبعدين|و بعدين|بعد كده|بعدين|and|then|also|aur|phir|fir|ثم)\s+)+""")
+    private val AR_ATTACHED_AND = Regex("""\s+و(?=(?:افتح|شغل|ابحث|دور|ابعت|ارسل|اتصل|كلم|اعمل|اكتب|دوس|اضغط|انزل|اطلع|اقفل|وطي|علي)(?=\s|$))""")
 
-    /** Verbs that start an English step. */
+    /** Verbs that start an English or Arabic step. */
     private val VERBS = setOf(
         "open", "launch", "start", "close", "exit", "search", "find", "look", "google", "play", "watch", "pause", "stop",
         "skip", "tap", "click", "press", "select", "choose", "type", "enter", "send", "text", "message", "call", "dial",
@@ -18,6 +19,8 @@ object MultiStep {
         "unmute", "go", "scroll", "swipe", "take", "show", "read", "check", "subscribe", "like", "share", "download",
         "install", "add", "remove", "delete", "copy", "paste", "reply", "navigate", "put", "make", "create", "write",
         "record", "lock", "unlock", "save", "book", "order", "move", "change", "pick",
+        "افتح", "شغل", "اقفل", "ابحث", "دور", "ابعت", "ارسل", "اتصل", "كلم", "رن", "اعمل", "اكتب", "دوس", "اضغط",
+        "اختار", "انزل", "اطلع", "اسكرول", "وطي", "علي", "اكتم", "صور", "وريني", "قولي", "احذف", "امسح", "ظبط", "حط",
     )
 
     /** Verbs that end a Hinglish step ("youtube kholo", "ccna course search karo"). */
@@ -29,9 +32,11 @@ object MultiStep {
 
     /** The steps in what the user said, or a single step when it is one command. A comma separates steps like "and". */
     fun steps(raw: String): List<String> {
-        val cleaned = Lexicon.clean(raw.replace(COMMA, " and ")).removePrefix("and ")
-        val parts = cleaned.split(CONNECTORS).map { it.trim() }.filter { it.isNotEmpty() }
-        if (parts.size < 2) return listOf(cleaned)
+        val withConnectors = Lexicon.clean(raw.replace(COMMA, " and ").replace('،', ',').replace(COMMA, " and "))
+            .replace(AR_ATTACHED_AND, " and ")
+            .removePrefix("and ")
+        val parts = withConnectors.split(CONNECTORS).map { it.trim() }.filter { it.isNotEmpty() }
+        if (parts.size < 2) return listOf(withConnectors)
         // "turn on wifi and bluetooth", "search for tom and jerry": a part with no verb belongs to the one before.
         val steps = mutableListOf<String>()
         for (part in parts) {
