@@ -77,11 +77,22 @@ jobs:
           SIGNER_SHA256: ${{ vars.RELEASE_SIGNER_SHA256 }}
         run: |
           build_tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          echo "apksigner from $build_tools"
           for apk in Jarvis-"${GITHUB_REF_NAME}"*.apk; do
+            echo "== $apk"
             certificates="$("$build_tools/apksigner" verify --print-certs "$apk")"
             digest="$(sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p' <<< "$certificates")"
-            [[ "${digest,,}" == "${SIGNER_SHA256,,}" ]]
-            [[ "$(apkanalyzer manifest debuggable "$apk")" == false ]]
+            if [[ "${digest,,}" != "${SIGNER_SHA256,,}" ]]; then
+              echo "$certificates"
+              echo "::error::$apk is signed by '$digest', expected RELEASE_SIGNER_SHA256"
+              exit 1
+            fi
+            debuggable="$("$build_tools/aapt2" dump xmltree --file AndroidManifest.xml "$apk" | grep -c 'android:debuggable.*=true' || true)"
+            if [[ "$debuggable" != 0 ]]; then
+              echo "::error::$apk is debuggable"
+              exit 1
+            fi
+            echo "signer ok, not debuggable"
           done
 
       - name: Publish release
